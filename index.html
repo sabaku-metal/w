@@ -8,7 +8,7 @@
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=20261122">
 </head>
 
 <body>
@@ -17,7 +17,7 @@
             <div class="brand-area">
                 <div class="brand-badge">W LEAGUE PREMIER ANALYTICS</div>
                 <h1>Wリーグ26−27シーズン 選手・チーム総合分析ダッシュボード</h1>
-                <p class="subtitle">ポジションレス指標・個人ゲームログ・チーム傾向・NBAヒーブルール補正を統合したインタラクティブ分析</p>
+                <p class="subtitle">ポジションレス指標・個人ゲームログ・チーム傾向・NBA「ヒーブ・ルール（Heave Rule）」補正を統合したインタラクティブ分析</p>
             </div>
             <div class="header-actions">
                 <div class="global-rule-toggle" title="全体のシュート効率指標（3P%, eFG%, TS%）の計算ルールを切り替えます">
@@ -28,7 +28,7 @@
                     </label>
                     <label class="pill-radio">
                         <input type="radio" name="rule" value="nba">
-                        <span>NBAルール (ヒーブ除外)</span>
+                        <span>NBA ヒーブ・ルール (Heave Rule)</span>
                     </label>
                 </div>
                 <div class="csv-upload-box">
@@ -51,7 +51,7 @@
                 🏀 3. チーム別・リーグ傾向
             </button>
             <button class="tab-btn" data-tab="tab-nba">
-                🎯 4. NBAルール(ヒーブ除外)特化分析
+                🎯 4. NBA「ヒーブ・ルール」特化分析
             </button>
         </nav>
     </header>
@@ -471,15 +471,15 @@
         </section>
 
         <!-- =========================================================
-             TAB 4: NBAルール（ヒーブ除外）特化分析
+             TAB 4: NBA「ヒーブ・ルール（Heave Rule）」特化分析
              ========================================================= -->
         <section id="tab-nba" class="tab-panel">
             <div class="nba-explainer-banner">
                 <div class="nba-banner-text">
-                    <h2>🎯 NBAルール（ヒーブ除外）によるシュート効率変化の特化分析</h2>
+                    <h2>🎯 NBA「ヒーブ・ルール（Heave Rule）」によるシュート効率変化の特化分析</h2>
                     <p>
                         クォーター終了間際に自陣やディープエリアから放つタフなブザービーター狙いのロングシュート（ヒーブ）は、公式記録では通常の3P試投ミスとして計上されるため、果敢にシュートを狙う選手ほど3P%やeFG%が不当に低下してしまいます。<br>
-                        本分析では、<strong>『3ポイント』と『3ポイント(NBAルール)』の差分</strong>からヒーブ試投を特定し、真のシュート効率を可視化します。
+                        本分析では、NBAの「ヒーブ・ルール（Heave Rule）」に基づき、<strong>『3ポイント』と『3ポイント(NBAルール)』の差分</strong>からヒーブ試投を特定し、真のシュート効率を可視化します。
                     </p>
                 </div>
                 <div id="nba-summary-stats" class="nba-mini-kpis"></div>
@@ -685,10 +685,10 @@
 
                     <div class="glossary-item-card">
                         <div class="g-card-head">
-                            <span class="g-tag warn">NBAルール（ヒーブ除外）</span>
+                            <span class="g-tag warn">NBA ヒーブ・ルール（Heave Rule）</span>
                             <strong>クォーター終了間際のタフなロングシュート除外補正</strong>
                         </div>
-                        <p>クォーター残り数秒で自陣等から放つブザービーター狙いの超長距離シュート（ヒーブ）のミスを個人の試投数から除外するルールです。<code>3ポイント(NBAルール)</code> を用いて真のシュート効率を算出します。</p>
+                        <p>クォーター残り数秒で自陣等から放つブザービーター狙いの超長距離シュート（ヒーブ）のミスを個人の試投数から除外するNBAの「ヒーブ・ルール（Heave Rule）」です。<code>3ポイント(NBAルール)</code> を用いて真のシュート効率を算出します。</p>
                     </div>
 
                     <div class="glossary-item-card">
@@ -735,9 +735,9 @@
     </div>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル -->
-    <script src="js/data.js"></script>
-    <!-- メインアプリケーションロジック -->
-    <script src="js/main.js"></script>
+    <script src="js/data.js?v=20261122"></script>
+    <!-- 外部JS (メインロジック) -->
+    <script src="js/main.js?v=20261122"></script>
 </body>
 
 </html>
