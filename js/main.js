@@ -46,7 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
 // 1. データ読み込み (fetch + ローカル file:// 用 JSバンドルフォールバック)
 // -------------------------------------------------------------------------
 function loadInitialData() {
-    fetch('data/w_premire_full_data.json')
+    const cacheBuster = Date.now();
+    fetch(`data/w_premire_full_data.json?t=${cacheBuster}`, { cache: 'no-store' })
         .then(res => {
             if (!res.ok) throw new Error('HTTP status ' + res.status);
             return res.json();
@@ -663,7 +664,7 @@ function renderComparisonCharts() {
         };
     });
 
-    const ruleBadgeText = APP_STATE.rule === 'nba' ? 'NBAルール (ヒーブ除外)' : 'Wリーグ公式ルール';
+    const ruleBadgeText = APP_STATE.rule === 'nba' ? 'NBA ヒーブ・ルール (Heave Rule)' : 'Wリーグ公式ルール';
     Plotly.newPlot('radar-chart', radarTraces, {
         title: {
             text: `<b>ポジションレス・6軸レーダーチャート</b><br><span style="font-size:11px;color:#64748b;">[${ruleBadgeText}] 基準最大値=100として正規化</span>`,
@@ -898,8 +899,8 @@ function renderPlayerProfileCard(player) {
     const heaves = player['通算']?.['ヒーブ除外数'] || 0;
 
     const heaveBanner = heaves > 0
-        ? `<span class="heave-tag">⚡ NBAルール補正対象: ヒーブ除外 ${heaves}本 (3P%: ${player['3P%'].toFixed(1)}% → ${player['3P%_NBA'].toFixed(1)}% / eFG%: +${player['eFG%_diff'].toFixed(1)}%)</span>`
-        : `<span class="wl-badge wl-w">ヒーブ試投なし (公式 = NBAルール)</span>`;
+        ? `<span class="heave-tag">⚡ NBA「ヒーブ・ルール」補正対象: ヒーブ除外 ${heaves}本 (3P%: ${player['3P%'].toFixed(1)}% → ${player['3P%_NBA'].toFixed(1)}% / eFG%: +${player['eFG%_diff'].toFixed(1)}%)</span>`
+        : `<span class="wl-badge wl-w">ヒーブ試投なし (公式 = NBA ヒーブ・ルール)</span>`;
 
     container.innerHTML = `
         <div class="profile-top">
