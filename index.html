@@ -403,30 +403,30 @@
                     <table id="team-stats-table">
                         <thead>
                             <tr>
-                                <th>順位</th>
-                                <th>チーム名</th>
-                                <th>試合</th>
-                                <th>勝-敗</th>
-                                <th>勝率</th>
-                                <th>得点</th>
-                                <th>失点</th>
-                                <th>得失点差</th>
-                                <th>2P%</th>
-                                <th>3P%</th>
-                                <th>3P%(NBA)</th>
-                                <th>FT%</th>
-                                <th>eFG%</th>
-                                <th>TS%</th>
-                                <th>OR</th>
-                                <th>DR</th>
-                                <th>TR</th>
-                                <th>AST</th>
-                                <th>STL</th>
-                                <th>BLK</th>
-                                <th>TO</th>
-                                <th>攻撃権創出</th>
-                                <th>守備的圧力</th>
-                                <th>堅実性</th>
+                                <th data-sort="rank">順位</th>
+                                <th data-sort="チーム名">チーム名</th>
+                                <th data-sort="試合数">試合</th>
+                                <th data-sort="勝利">勝-敗</th>
+                                <th data-sort="勝率">勝率</th>
+                                <th data-sort="得点">得点</th>
+                                <th data-sort="失点">失点</th>
+                                <th data-sort="得失点差">得失点差</th>
+                                <th data-sort="2P%">2P%</th>
+                                <th data-sort="3P%">3P%</th>
+                                <th data-sort="3P%_NBA">3P%(NBA)</th>
+                                <th data-sort="FT%">FT%</th>
+                                <th data-sort="eFG%">eFG%</th>
+                                <th data-sort="TS%">TS%</th>
+                                <th data-sort="オフェンスリバウンド数">OR</th>
+                                <th data-sort="ディフェンスリバウンド数">DR</th>
+                                <th data-sort="トータルリバウンド数">TR</th>
+                                <th data-sort="アシスト数">AST</th>
+                                <th data-sort="スティール数">STL</th>
+                                <th data-sort="ブロック数">BLK</th>
+                                <th data-sort="ターンオーバー数">TO</th>
+                                <th data-sort="攻撃権創出">攻撃権創出</th>
+                                <th data-sort="守備的圧力">守備的圧力</th>
+                                <th data-sort="堅実性">堅実性</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -479,7 +479,8 @@
                     <h2>🎯 NBA「ヒーブ・ルール（Heave Rule）」によるシュート効率変化の特化分析</h2>
                     <p>
                         クォーター終了間際に自陣やディープエリアから放つタフなブザービーター狙いのロングシュート（ヒーブ）は、公式記録では通常の3P試投ミスとして計上されるため、果敢にシュートを狙う選手ほど3P%やeFG%が不当に低下してしまいます。<br>
-                        本分析では、NBAの「ヒーブ・ルール（Heave Rule）」に基づき、<strong>『3ポイント』と『3ポイント(NBAルール)』の差分</strong>からヒーブ試投を特定し、真のシュート効率を可視化します。
+                        本分析では、NBAの「ヒーブ・ルール（Heave
+                        Rule）」に基づき、<strong>『3ポイント』と『3ポイント(NBAルール)』の差分</strong>からヒーブ試投を特定し、真のシュート効率を可視化します。
                     </p>
                 </div>
                 <div id="nba-summary-stats" class="nba-mini-kpis"></div>
@@ -688,7 +689,8 @@
                             <span class="g-tag warn">NBA ヒーブ・ルール（Heave Rule）</span>
                             <strong>クォーター終了間際のタフなロングシュート除外補正</strong>
                         </div>
-                        <p>クォーター残り数秒で自陣等から放つブザービーター狙いの超長距離シュート（ヒーブ）のミスを個人の試投数から除外するNBAの「ヒーブ・ルール（Heave Rule）」です。<code>3ポイント(NBAルール)</code> を用いて真のシュート効率を算出します。</p>
+                        <p>クォーター残り数秒で自陣等から放つブザービーター狙いの超長距離シュート（ヒーブ）のミスを個人の試投数から除外するNBAの「ヒーブ・ルール（Heave
+                            Rule）」です。<code>3ポイント(NBAルール)</code> を用いて真のシュート効率を算出します。</p>
                     </div>
 
                     <div class="glossary-item-card">
@@ -697,7 +699,8 @@
                             <strong>Efficiency（総合貢献度指数）</strong>
                         </div>
                         <p>プラス貢献（得点・リバウンド・アシスト・スティール・ブロック）からマイナス要素（シュート失敗・FT失敗・ターンオーバー）を差し引いた総合評価値です。</p>
-                        <div class="g-formula">計算式: <code>(PTS + TR + AST + STL + BLK) - (FG失敗数 + FT失敗数 + TO)</code></div>
+                        <div class="g-formula">計算式: <code>(PTS + TR + AST + STL + BLK) - (FG失敗数 + FT失敗数 + TO)</code>
+                        </div>
                     </div>
                 </div>
 
@@ -735,9 +738,9 @@
     </div>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル -->
-    <script src="js/data.js?v=20261122"></script>
+    <script src="js/data.js?v=20261123"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=20261122"></script>
+    <script src="js/main.js?v=20261123"></script>
 </body>
 
 </html>
