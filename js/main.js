@@ -33,6 +33,8 @@ let APP_STATE = {
     searchQuery: '',
     rankingSortKey: 'ポイント',
     rankingSortAsc: false,
+    teamSortKey: '勝率',
+    teamSortAsc: false,
     detailPlayerName: null,
     activeTab: 'tab-compare'
 };
@@ -247,6 +249,21 @@ function bindGlobalEvents() {
     });
 
     // Tab 3: チーム傾向
+    document.querySelectorAll('#team-stats-table th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+            const key = th.dataset.sort;
+            if (key === 'rank') return;
+            if (APP_STATE.teamSortKey === key) {
+                APP_STATE.teamSortAsc = !APP_STATE.teamSortAsc;
+            } else {
+                APP_STATE.teamSortKey = key;
+                // チーム名は昇順、失点・ターンオーバーは少ない方が上位になりやすいが直感的にクリック初回は降順（チーム名のみ昇順）
+                APP_STATE.teamSortAsc = (key === 'チーム名');
+            }
+            renderTeamStatsTable();
+        });
+    });
+
     document.getElementById('team-share-metric').addEventListener('change', () => {
         renderTeamPlayerShareChart();
     });
@@ -1216,43 +1233,65 @@ function renderTeamStatsTable() {
     const tbody = document.querySelector('#team-stats-table tbody');
     tbody.innerHTML = '';
 
+    const sortKey = APP_STATE.teamSortKey || '勝率';
+    const asc = APP_STATE.teamSortAsc;
+
+    const getTeamSortVal = (t, key) => {
+        if (key === 'eFG%') return APP_STATE.rule === 'nba' ? t['eFG%_NBA'] : t['eFG%'];
+        if (key === 'TS%') return APP_STATE.rule === 'nba' ? t['TS%_NBA'] : t['TS%'];
+        return Number(t[key] || 0);
+    };
+
     const sortedTeams = [...APP_STATE.teams].sort((a, b) => {
-        if (b['勝率'] !== a['勝率']) return b['勝率'] - a['勝率'];
+        if (sortKey === 'チーム名') {
+            return asc
+                ? a['チーム名'].localeCompare(b['チーム名'], 'ja')
+                : b['チーム名'].localeCompare(a['チーム名'], 'ja');
+        }
+        const va = getTeamSortVal(a, sortKey);
+        const vb = getTeamSortVal(b, sortKey);
+        if (va !== vb) {
+            return asc ? va - vb : vb - va;
+        }
+        // 同値の場合は得失点差でタイブレーク
         return b['得失点差'] - a['得失点差'];
     });
+
+    const cellClass = (k) => (sortKey === k ? ' class="highlight-col"' : '');
 
     sortedTeams.forEach((t, i) => {
         const tr = document.createElement('tr');
         const diffSign = t['得失点差'] > 0 ? `+${t['得失点差'].toFixed(1)}` : t['得失点差'].toFixed(1);
         const diffClass = t['得失点差'] >= 0 ? 'diff-pos' : 'diff-neg';
+        const diffHighlight = sortKey === '得失点差' ? ' highlight-col' : '';
         const efgVal = APP_STATE.rule === 'nba' ? t['eFG%_NBA'] : t['eFG%'];
         const tsVal = APP_STATE.rule === 'nba' ? t['TS%_NBA'] : t['TS%'];
 
         tr.innerHTML = `
             <td style="text-align:center; font-weight:800;">${i + 1}</td>
-            <td style="text-align:left; font-weight:700;">${t['チーム名']}</td>
-            <td style="text-align:center;">${t['試合数']}</td>
-            <td style="text-align:center; font-weight:700;">${t['勝利']}勝 ${t['敗戦']}敗</td>
-            <td>${t['勝率'].toFixed(1)}%</td>
-            <td style="font-weight:700;">${t['得点'].toFixed(1)}</td>
-            <td>${t['失点'].toFixed(1)}</td>
-            <td class="${diffClass}">${diffSign}</td>
-            <td>${t['2P%'].toFixed(1)}%</td>
-            <td>${t['3P%'].toFixed(1)}%</td>
-            <td class="highlight-col">${t['3P%_NBA'].toFixed(1)}% <small>(+${t['3P%_diff'].toFixed(2)}%)</small></td>
-            <td>${t['FT%'].toFixed(1)}%</td>
-            <td>${efgVal.toFixed(1)}%</td>
-            <td>${tsVal.toFixed(1)}%</td>
-            <td>${t['オフェンスリバウンド数'].toFixed(1)}</td>
-            <td>${t['ディフェンスリバウンド数'].toFixed(1)}</td>
-            <td>${t['トータルリバウンド数'].toFixed(1)}</td>
-            <td>${t['アシスト数'].toFixed(1)}</td>
-            <td>${t['スティール数'].toFixed(1)}</td>
-            <td>${t['ブロック数'].toFixed(1)}</td>
-            <td>${t['ターンオーバー数'].toFixed(1)}</td>
-            <td>${t['攻撃権創出'].toFixed(1)}</td>
-            <td>${t['守備的圧力'].toFixed(1)}</td>
-            <td>${t['堅実性'].toFixed(2)}</td>
+            <td style="text-align:left; font-weight:700;"${cellClass('チーム名')}>${t['チーム名']}</td>
+            <td style="text-align:center;"${cellClass('試合数')}>${t['試合数']}</td>
+            <td style="text-align:center; font-weight:700;"${cellClass('勝利')}>${t['勝利']}勝 ${t['敗戦']}敗</td>
+            <td${cellClass('勝率')}>${t['勝率'].toFixed(1)}%</td>
+            <td style="font-weight:700;"${cellClass('得点')}>${t['得点'].toFixed(1)}</td>
+            <td${cellClass('失点')}>${t['失点'].toFixed(1)}</td>
+            <td class="${diffClass}${diffHighlight}">${diffSign}</td>
+            <td${cellClass('2P%')}>${t['2P%'].toFixed(1)}%</td>
+            <td${cellClass('3P%')}>${t['3P%'].toFixed(1)}%</td>
+            <td${cellClass('3P%_NBA')}>${t['3P%_NBA'].toFixed(1)}% <small>(+${t['3P%_diff'].toFixed(2)}%)</small></td>
+            <td${cellClass('FT%')}>${t['FT%'].toFixed(1)}%</td>
+            <td${cellClass('eFG%')}>${efgVal.toFixed(1)}%</td>
+            <td${cellClass('TS%')}>${tsVal.toFixed(1)}%</td>
+            <td${cellClass('オフェンスリバウンド数')}>${t['オフェンスリバウンド数'].toFixed(1)}</td>
+            <td${cellClass('ディフェンスリバウンド数')}>${t['ディフェンスリバウンド数'].toFixed(1)}</td>
+            <td${cellClass('トータルリバウンド数')}>${t['トータルリバウンド数'].toFixed(1)}</td>
+            <td${cellClass('アシスト数')}>${t['アシスト数'].toFixed(1)}</td>
+            <td${cellClass('スティール数')}>${t['スティール数'].toFixed(1)}</td>
+            <td${cellClass('ブロック数')}>${t['ブロック数'].toFixed(1)}</td>
+            <td${cellClass('ターンオーバー数')}>${t['ターンオーバー数'].toFixed(1)}</td>
+            <td${cellClass('攻撃権創出')}>${t['攻撃権創出'].toFixed(1)}</td>
+            <td${cellClass('守備的圧力')}>${t['守備的圧力'].toFixed(1)}</td>
+            <td${cellClass('堅実性')}>${t['堅実性'].toFixed(2)}</td>
         `;
         tbody.appendChild(tr);
     });
