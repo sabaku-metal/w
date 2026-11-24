@@ -1,6 +1,6 @@
 // 自動生成ファイル: w_player_data.py により生成
 window.W_LEAGUE_BUNDLE = {
-  "updated_at": "2026-11-23 09:52:25",
+  "updated_at": "2026-11-24 13:14:38",
   "source_file": "W_League_Stats_Premire.csv",
   "players": [
     {
