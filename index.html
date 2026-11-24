@@ -633,7 +633,7 @@
                     </div>
                 </div>
 
-                <!-- 注目2選手の4象限 & 2-man / 5-man相性 -->
+                <!-- 注目2選手の4象限 & 2-man相性 (左右2列) -->
                 <div class="charts-grid two-col" style="margin-top: 16px;">
                     <div class="pbp-subcard">
                         <h3 id="pbp-quad-title" class="pbp-subtitle">注目ペアの4象限（同時出場 vs 別出場）</h3>
@@ -651,7 +651,10 @@
                                 <tbody></tbody>
                             </table>
                         </div>
-                        <h3 id="pbp-partner-title" class="pbp-subtitle" style="margin-top:16px;">注目選手Aと他チームメイトの2-man相性</h3>
+                    </div>
+
+                    <div class="pbp-subcard">
+                        <h3 id="pbp-partner-title" class="pbp-subtitle">注目選手Aと他チームメイトの2-man相性</h3>
                         <div class="stats-table-container max-h-240">
                             <table id="pbp-2man-table">
                                 <thead>
@@ -667,23 +670,43 @@
                             </table>
                         </div>
                     </div>
+                </div>
 
-                    <div class="pbp-subcard">
-                        <h3 class="pbp-subtitle">5-man ラインナップ（5人組ユニット）出場時間上位 &amp; 得失点差</h3>
-                        <div class="stats-table-container max-h-380">
-                            <table id="pbp-5man-table">
-                                <thead>
-                                    <tr>
-                                        <th>オンコート5人組ユニット</th>
-                                        <th>出場時間</th>
-                                        <th>スコア</th>
-                                        <th>得失点差</th>
-                                        <th>10分換算</th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
+                <!-- 5-man ラインナップ 2種（横幅100%で上下に配置） -->
+                <div class="pbp-subcard" style="margin-top: 16px;">
+                    <h3 class="pbp-subtitle">5-man ラインナップ（5人組ユニット）出場時間上位 &amp; 得失点差（選択中の試合）</h3>
+                    <div class="stats-table-container max-h-380">
+                        <table id="pbp-5man-table">
+                            <thead>
+                                <tr>
+                                    <th>オンコート5人組ユニット</th>
+                                    <th>出場時間</th>
+                                    <th>スコア</th>
+                                    <th>得失点差</th>
+                                    <th>10分換算</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="pbp-subcard" style="margin-top: 16px;">
+                    <h3 class="pbp-subtitle">🏆 5-man ラインナップ（5人組ユニット）全試合平均 &amp; 通算データ（これまでの全試合）</h3>
+                    <div class="stats-table-container max-h-380">
+                        <table id="pbp-season-5man-table">
+                            <thead>
+                                <tr>
+                                    <th data-sort="label">オンコート5人組ユニット</th>
+                                    <th data-sort="games">起用試合</th>
+                                    <th data-sort="avg_sec">1試合平均時間 (通算)</th>
+                                    <th data-sort="avg_gf">1試合平均スコア (通算)</th>
+                                    <th data-sort="avg_pm">平均得失点差 (通算)</th>
+                                    <th data-sort="per10">10分換算 +/-</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -834,56 +857,30 @@
                 </div>
             </div>
 
-            <!-- 軸6: タイムアウト直後(ATO) & クォーター終了間際ヒーブ判定 + Markdownレポート出力 -->
-            <div class="charts-grid two-col" style="margin-top: 20px;">
-                <div class="card-section" style="margin-bottom:0;">
-                    <div class="section-header">
-                        <div>
-                            <h2 class="section-title">6. タイムアウト直後（ATO）の設計 &amp; 終了間際3P（ヒーブ候補）</h2>
-                            <p class="section-desc">タイムアウト明け直後のセットプレーで誰に託し、何点獲得したかの全記録です。</p>
-                        </div>
-                    </div>
-                    <div class="stats-table-container max-h-380">
-                        <table id="pbp-ato-table">
-                            <thead>
-                                <tr>
-                                    <th>Q / TO時刻</th>
-                                    <th>TO時スコア</th>
-                                    <th>直後プレー時刻</th>
-                                    <th>託された選手</th>
-                                    <th>プレー内容</th>
-                                    <th>獲得得点</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                    <div id="pbp-buzzer-box" class="stint-timeline-box" style="margin-top:12px;"></div>
-                </div>
-
-                <div class="card-section" style="margin-bottom:0;">
-                    <div class="section-header">
-                        <div>
-                            <h2 class="section-title">🏆 5-man ラインナップ（5人組ユニット）全試合平均 &amp; 通算データ</h2>
-                            <p class="section-desc">これまでの全試合を通じた5人組ユニット別の1試合平均出場時間・平均スコア・平均得失点差・10分換算効率です（列クリックでソート可能）。</p>
-                        </div>
-                    </div>
-                    <div class="stats-table-container max-h-380">
-                        <table id="pbp-season-5man-table">
-                            <thead>
-                                <tr>
-                                    <th data-sort="label">オンコート5人組ユニット</th>
-                                    <th data-sort="games">起用試合</th>
-                                    <th data-sort="avg_sec">1試合平均時間 (通算)</th>
-                                    <th data-sort="avg_gf">1試合平均スコア (通算)</th>
-                                    <th data-sort="avg_pm">平均得失点差 (通算)</th>
-                                    <th data-sort="per10">10分換算 +/-</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
+            <!-- 軸6: タイムアウト直後(ATO) & クォーター終了間際ヒーブ判定 -->
+            <div class="card-section" style="margin-top: 20px;">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">6. タイムアウト直後（ATO）の設計 &amp; 終了間際3P（ヒーブ候補）</h2>
+                        <p class="section-desc">タイムアウト明け直後のセットプレーで誰に託し、何点獲得したかの全記録です。</p>
                     </div>
                 </div>
+                <div class="stats-table-container max-h-380">
+                    <table id="pbp-ato-table">
+                        <thead>
+                            <tr>
+                                <th>Q / TO時刻</th>
+                                <th>TO時スコア</th>
+                                <th>直後プレー時刻</th>
+                                <th>託された選手</th>
+                                <th>プレー内容</th>
+                                <th>獲得得点</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div id="pbp-buzzer-box" class="stint-timeline-box" style="margin-top:12px;"></div>
             </div>
         </section>
     </main>
