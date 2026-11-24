@@ -864,12 +864,25 @@
                 <div class="card-section" style="margin-bottom:0;">
                     <div class="section-header">
                         <div>
-                            <h2 class="section-title">📝 『Geminiの分析例.md』形式 レポート表示・コピー</h2>
-                            <p class="section-desc">現在選択中の試合・注目選手ペアの6軸分析Markdownレポートです（<code>pbp_reports/</code> にも自動保存済み）。</p>
+                            <h2 class="section-title">🏆 5-man ラインナップ（5人組ユニット）全試合平均 &amp; 通算データ</h2>
+                            <p class="section-desc">これまでの全試合を通じた5人組ユニット別の1試合平均出場時間・平均スコア・平均得失点差・10分換算効率です（列クリックでソート可能）。</p>
                         </div>
-                        <button type="button" id="copy-pbp-md-btn" class="btn-secondary">📋 Markdownをコピー</button>
                     </div>
-                    <textarea id="pbp-markdown-preview" class="pbp-md-textarea" readonly></textarea>
+                    <div class="stats-table-container max-h-380">
+                        <table id="pbp-season-5man-table">
+                            <thead>
+                                <tr>
+                                    <th data-sort="label">オンコート5人組ユニット</th>
+                                    <th data-sort="games">起用試合</th>
+                                    <th data-sort="avg_sec">1試合平均時間 (通算)</th>
+                                    <th data-sort="avg_gf">1試合平均スコア (通算)</th>
+                                    <th data-sort="avg_pm">平均得失点差 (通算)</th>
+                                    <th data-sort="per10">10分換算 +/-</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </section>
