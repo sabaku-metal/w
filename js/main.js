@@ -1915,7 +1915,9 @@ let PBP_STATE = {
     bundle: null,
     selectedGameId: '20261122',
     focusP1: '#26 田中',
-    focusP2: '#10 今野'
+    focusP2: '#10 今野',
+    season5ManSortKey: 'avg_sec',
+    season5ManSortAsc: false
 };
 
 function loadPbpAnalysisData() {
@@ -1978,18 +1980,18 @@ function initPbpTab(bundle) {
         renderPbpTab();
     });
 
-    const copyBtn = document.getElementById('copy-pbp-md-btn');
-    if (copyBtn) {
-        copyBtn.addEventListener('click', () => {
-            const ta = document.getElementById('pbp-markdown-preview');
-            if (!ta) return;
-            navigator.clipboard.writeText(ta.value).then(() => {
-                const orig = copyBtn.textContent;
-                copyBtn.textContent = '✔ コピーしました！';
-                setTimeout(() => { copyBtn.textContent = orig; }, 1800);
-            });
+    document.querySelectorAll('#pbp-season-5man-table th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+            const key = th.dataset.sort;
+            if (PBP_STATE.season5ManSortKey === key) {
+                PBP_STATE.season5ManSortAsc = !PBP_STATE.season5ManSortAsc;
+            } else {
+                PBP_STATE.season5ManSortKey = key;
+                PBP_STATE.season5ManSortAsc = (key === 'label');
+            }
+            renderSeason5ManTable();
         });
-    }
+    });
 
     populatePbpPlayerSelects();
     renderPbpTab();
@@ -2330,11 +2332,78 @@ function renderPbpTab() {
             : '<div class="stint-item">該当する終了間際3P試投はありません</div>'
     );
 
-    // 7. Markdown 動的生成プレビュー
-    const mdPreview = document.getElementById('pbp-markdown-preview');
-    if (mdPreview) {
-        mdPreview.value = buildClientSideMarkdownReport(gData, p1, p2);
-    }
+    // 7. 全試合平均・通算 5-man ラインナップテーブル
+    renderSeason5ManTable();
+}
+
+function fmtSecToMinSec(sec) {
+    const s = Math.round(sec);
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${m}分${String(rem).padStart(2, '0')}秒`;
+}
+
+function renderSeason5ManTable() {
+    if (!PBP_STATE.bundle || !PBP_STATE.bundle.season) return;
+    const tbody = document.querySelector('#pbp-season-5man-table tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const games = PBP_STATE.bundle.games || [];
+    const totalGames = Math.max(games.length, 1);
+    const seasonLineups = PBP_STATE.bundle.season.lineups_5man || [];
+
+    // 各5人組が何試合で起用されたかをカウント
+    const gamesPlayedMap = {};
+    games.forEach(g => {
+        (g.lineups_5man || []).forEach(lu => {
+            if (lu.sec > 0) {
+                gamesPlayedMap[lu.label] = (gamesPlayedMap[lu.label] || 0) + 1;
+            }
+        });
+    });
+
+    const enriched = seasonLineups.map(lu => {
+        const gp = gamesPlayedMap[lu.label] || 1;
+        return {
+            ...lu,
+            games: gp,
+            avg_sec: lu.sec / totalGames,
+            avg_gf: lu.gf / totalGames,
+            avg_ga: lu.ga / totalGames,
+            avg_pm: lu.pm / totalGames
+        };
+    });
+
+    const sortKey = PBP_STATE.season5ManSortKey || 'avg_sec';
+    const asc = PBP_STATE.season5ManSortAsc;
+    enriched.sort((a, b) => {
+        if (sortKey === 'label') {
+            return asc ? a.label.localeCompare(b.label, 'ja') : b.label.localeCompare(a.label, 'ja');
+        }
+        const va = Number(a[sortKey] || 0);
+        const vb = Number(b[sortKey] || 0);
+        if (va !== vb) return asc ? va - vb : vb - va;
+        return b.sec - a.sec;
+    });
+
+    const cellClass = (k) => (sortKey === k ? ' class="highlight-col"' : '');
+
+    enriched.forEach(lu => {
+        const cls = lu.pm >= 0 ? 'diff-pos' : 'diff-neg';
+        const pmHighlight = sortKey === 'avg_pm' ? ' highlight-col' : '';
+        const p10Highlight = sortKey === 'per10' ? ' highlight-col' : '';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td style="font-size:12px; font-weight:600;"${cellClass('label')}>${lu.label}</td>
+            <td style="text-align:center;"${cellClass('games')}>${lu.games}/${totalGames}試合</td>
+            <td${cellClass('avg_sec')}><b>${fmtSecToMinSec(lu.avg_sec)}</b> <small style="color:#64748b;">(計${lu.time_str})</small></td>
+            <td style="text-align:center;"${cellClass('avg_gf')}><b>${lu.avg_gf.toFixed(1)} - ${lu.avg_ga.toFixed(1)}</b> <small style="color:#64748b;">(${lu.gf}-${lu.ga})</small></td>
+            <td class="${cls}${pmHighlight}"><b>${fmtSigned(lu.avg_pm, 1)}</b> <small>(${fmtSigned(lu.pm)})</small></td>
+            <td class="${cls}${p10Highlight}">${fmtSigned(lu.per10, 2)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
 }
 
 function renderPlayerQuarterAndStints(gData, player, suffix) {
@@ -2381,75 +2450,4 @@ function renderPlayerQuarterAndStints(gData, player, suffix) {
     }).join('');
 }
 
-function buildClientSideMarkdownReport(gData, p1, p2) {
-    const lines = [
-        `# ENEOS Play-by-Play 6軸高度解析レポート（${gData.date} vs ${gData.opponent}）`,
-        `最終スコア: ENEOS ${gData.eneos_score} - ${gData.opp_score} ${gData.opponent} (${gData.result})`,
-        ``,
-        `## 1. On/Offコート得失点差（+/-）と「ラインナップ相性」解析`,
-        `|**選手**|**出場時間**|**On-Court（得失点差）**|**Off-Court（得失点差）**|**On 10分換算**|**Off 10分換算**|`,
-        `|---|---|---|---|---|---|`
-    ];
-    [...(gData.on_off || [])].filter(x => x.player === p1 || x.player === p2).forEach(item => {
-        lines.push(`|**${item.player}**|${item.on_time_str}|${item.on_gf} - ${item.on_ga}（**${fmtSigned(item.on_pm)}**）|${item.off_gf} - ${item.off_ga}（**${fmtSigned(item.off_pm)}**）|${fmtSigned(item.on_per10, 2)}|${fmtSigned(item.off_per10, 2)}|`);
-    });
-
-    const pk1 = `${p1}__${p2}`;
-    const pk2 = `${p2}__${p1}`;
-    const qObj = gData.pair_matrix[pk1] || gData.pair_matrix[pk2];
-    if (qObj) {
-        const isFlipped = !gData.pair_matrix[pk1];
-        const pA = p1.split(' ').slice(-1)[0];
-        const pB = p2.split(' ').slice(-1)[0];
-        lines.push(``, `### ${p1} × ${p2} の4象限（同時出場 vs 別出場）`);
-        lines.push(`|**組み合わせ**|**時間**|**スコア**|**得失点差**|**10分換算**|`, `|---|---|---|---|---|`);
-        [
-            [`**${pA} ON / ${pB} ON**`, qObj.both_on],
-            [`**${pA} ON / ${pB} OFF**`, isFlipped ? qObj.p1_off_p2_on : qObj.p1_on_p2_off],
-            [`**${pA} OFF / ${pB} ON**`, isFlipped ? qObj.p1_on_p2_off : qObj.p1_off_p2_on],
-            [`**${pA} OFF / ${pB} OFF**`, qObj.both_off]
-        ].forEach(([lbl, d]) => {
-            lines.push(`|${lbl}|${d.time_str}|${d.gf} - ${d.ga}|**${fmtSigned(d.pm)}**|${fmtSigned(d.per10, 2)}|`);
-        });
-    }
-
-    lines.push(``, `## 2. アシストネットワーク＆「得点関与率（Points Created）」`);
-    [p1, p2].forEach(p => {
-        const pc = (gData.player_creation || []).find(x => x.player === p);
-        if (pc) {
-            lines.push(`- **${pc.player}（${pc.own_pts}得点・${pc.ast_count}アシスト）**: アシスト創出得点 ${pc.ast_pts_created}点（3P×${pc.ast_3p}・2P×${pc.ast_2p}）。計${pc.total_pts_created}得点に関与（チーム総得点の${pc.team_pts_share}%）。FG ${pc.fgm}/${pc.fga}（Assisted: ${pc.assisted_fgm} / Unassisted: ${pc.unassisted_fgm}）`);
-        }
-    });
-
-    lines.push(``, `## 3. クォーター別・スティント別の「役割シフト」`);
-    [p1, p2].forEach(p => {
-        const qs = (gData.player_quarters || {})[p] || [];
-        lines.push(``, `### ${p} クォーター別`, `|**Q**|**出場時間**|**PTS**|**2P**|**3P**|**FT**|**AST**|**TO**|**傾向**|`, `|---|---|---|---|---|---|---|---|---|`);
-        qs.forEach(q => {
-            lines.push(`|**${q.q}**|${q.time_str}|${q.pts}|${q['2p']}|${q['3p']}|${q.ft}|${q.ast}|${q.to}|${q.note}|`);
-        });
-        const sts = ((gData.player_stints || {})[p]) || [];
-        sts.forEach((st, i) => {
-            lines.push(`- **スティント${i + 1}（${st.q_start} ${st.start_time_str}〜${st.q_end} ${st.end_time_str} / ${st.duration_str} / ${st.gf}-${st.ga}, ${fmtSigned(st.plus_minus)}）**: ${(st.events || []).join(' → ') || 'イベントなし'} ➔ 【${st.exit_trigger}】`);
-        });
-    });
-
-    lines.push(``, `## 4. 被ファウル獲得（ファウルドローン）`);
-    (gData.fouls_drawn_summary || []).forEach(fd => {
-        const opps = Object.entries(fd.from_opponents || {}).map(([k, v]) => `${k}×${v}`).join('、');
-        lines.push(`- **${fd.player}**: 被ファウル ${fd.total}回 / FT獲得 ${fd.ft_pts}点（相手: ${opps}）`);
-    });
-
-    lines.push(``, `## 5. ターンオーバーの「痛さ（Live-ball TO & 直後失点）」`);
-    (gData.to_summary || []).forEach(td => {
-        lines.push(`- **${td.player}（TO ${td.total}本 → 直後失点 ${td.pts_allowed}点）**: Live-ball ${td.live_ball}本 / Dead-ball ${td.dead_ball}本`);
-    });
-
-    lines.push(``, `## 6. タイムアウト直後（ATO）の設計`);
-    (gData.ato_events || []).forEach(ato => {
-        lines.push(`- ${ato.q_label} ${ato.timeout_time}（${ato.score_at_to}）➔ ${ato.action_time} **${ato.player}**: ${ato.action_desc}（+${ato.pts_scored}点）`);
-    });
-
-    return lines.join('\n');
-}
 
