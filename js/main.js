@@ -27,9 +27,10 @@ let APP_STATE = {
     selectedPlayers: [],
     rule: 'normal',       // 'normal' | 'nba'
     statMode: 'avg',      // 'avg' | 'total' | 'per40'
-    minMinutes: 10,
+    minMinutes: 0,
     radarNorm: 'filtered_max',
     teamFilter: 'all',
+    cohortFilter: 'all',
     searchQuery: '',
     rankingSortKey: 'ポイント',
     rankingSortAsc: false,
@@ -177,6 +178,16 @@ function bindGlobalEvents() {
         renderLeagueRankingTable();
         renderScatterPlot();
     });
+
+    const cohortSelect = document.getElementById('cohort-select');
+    if (cohortSelect) {
+        cohortSelect.addEventListener('change', (e) => {
+            APP_STATE.cohortFilter = e.target.value;
+            renderPlayerCheckboxList();
+            renderLeagueRankingTable();
+            renderScatterPlot();
+        });
+    }
 
     document.getElementById('player-search-input').addEventListener('input', (e) => {
         APP_STATE.searchQuery = e.target.value.trim().toLowerCase();
@@ -327,6 +338,26 @@ function populateSelectMenus() {
         teamSelect.appendChild(opt);
     });
 
+    // Tab 1 学年別（4/2〜翌4/1生まれ）選択
+    const cohortSelect = document.getElementById('cohort-select');
+    if (cohortSelect) {
+        const cohortCounts = {};
+        APP_STATE.players.forEach(p => {
+            const cy = getPlayerCohortYear(p);
+            if (cy) {
+                cohortCounts[cy] = (cohortCounts[cy] || 0) + 1;
+            }
+        });
+        const sortedYears = Object.keys(cohortCounts).map(Number).sort((a, b) => b - a);
+        cohortSelect.innerHTML = `<option value="all">すべての学年 (全世代)</option>`;
+        sortedYears.forEach(yr => {
+            const opt = document.createElement('option');
+            opt.value = String(yr);
+            opt.textContent = `${yr}年度世代 (${yr}/4/2〜${yr + 1}/4/1生) [${cohortCounts[yr]}名]`;
+            cohortSelect.appendChild(opt);
+        });
+    }
+
     // Tab 2 チーム選択
     const detailTeamFilter = document.getElementById('detail-team-filter');
     detailTeamFilter.innerHTML = `<option value="all">すべてのチーム (${teams.length}チーム)</option>`;
@@ -380,13 +411,14 @@ function renderPlayerCheckboxList() {
     const sorted = [...APP_STATE.players].sort((a, b) => b['ポイント'] - a['ポイント']);
     sorted.forEach(player => {
         const matchTeam = APP_STATE.teamFilter === 'all' || player['チーム名'] === APP_STATE.teamFilter;
+        const matchCohort = APP_STATE.cohortFilter === 'all' || String(getPlayerCohortYear(player)) === APP_STATE.cohortFilter;
         const matchMin = player['出場時間_分'] >= APP_STATE.minMinutes;
         const matchSearch = !APP_STATE.searchQuery ||
             player['選手名'].toLowerCase().includes(APP_STATE.searchQuery) ||
             player['チーム名'].toLowerCase().includes(APP_STATE.searchQuery);
 
         const isChecked = APP_STATE.selectedPlayers.includes(player['選手名']);
-        if (!matchTeam || (!matchMin && !isChecked) || !matchSearch) {
+        if (!matchTeam || !matchCohort || (!matchMin && !isChecked) || !matchSearch) {
             return;
         }
 
@@ -429,8 +461,11 @@ function renderPlayerCheckboxList() {
 }
 
 function applyPresetSelection(presetType) {
-    const pool = APP_STATE.players.filter(p => p['出場時間_分'] >= APP_STATE.minMinutes &&
-        (APP_STATE.teamFilter === 'all' || p['チーム名'] === APP_STATE.teamFilter));
+    const pool = APP_STATE.players.filter(p =>
+        p['出場時間_分'] >= APP_STATE.minMinutes &&
+        (APP_STATE.teamFilter === 'all' || p['チーム名'] === APP_STATE.teamFilter) &&
+        (APP_STATE.cohortFilter === 'all' || String(getPlayerCohortYear(p)) === APP_STATE.cohortFilter)
+    );
 
     let sorted = [];
     const efgKey = getRuleKey('eFG%');
@@ -465,6 +500,50 @@ function getRuleKey(baseKey) {
         if (baseKey === 'FG%') return 'FG%_NBA';
     }
     return baseKey;
+}
+
+function getPlayerPhotoHtml(player, cssClass = 'table-avatar') {
+    const file = player['選手画像ファイル'];
+    const remote = player['選手画像URL'];
+    if (!file && !remote) return '';
+    const localSrc = file ? `org_data/player_images/${file}` : `https://www.wjbl.org${remote}`;
+    const fallbackAttr = remote ? ` onerror="this.onerror=null;this.src='https://www.wjbl.org${remote}';"` : '';
+    return `<img src="${localSrc}" class="${cssClass}" alt="${player['選手名']}" loading="lazy"${fallbackAttr}>`;
+}
+
+function getTeamLogoHtml(obj, cssClass = 'team-logo-inline') {
+    const file = obj['ロゴ画像ファイル'];
+    const remote = obj['ロゴ画像URL'];
+    if (!file && !remote) return '';
+    const localSrc = file ? `org_data/team_logos/${file}` : `https://www.wjbl.org${remote}`;
+    const fallbackAttr = remote ? ` onerror="this.onerror=null;this.src='https://www.wjbl.org${remote}';"` : '';
+    return `<img src="${localSrc}" class="${cssClass}" alt="${obj['チーム名'] || ''}" loading="lazy"${fallbackAttr}>`;
+}
+
+function calcAgeFromBirthday(bdayStr) {
+    if (!bdayStr || bdayStr === '-' || !bdayStr.includes('/')) return '';
+    const parts = bdayStr.split('/').map(Number);
+    if (parts.length < 3 || !parts[0]) return '';
+    const today = new Date();
+    let age = today.getFullYear() - parts[0];
+    const m = today.getMonth() + 1 - parts[1];
+    if (m < 0 || (m === 0 && today.getDate() < parts[2])) {
+        age--;
+    }
+    return age > 0 ? ` (${age}歳)` : '';
+}
+
+function getPlayerCohortYear(player) {
+    const bdayStr = player['生年月日'];
+    if (!bdayStr || bdayStr === '-' || !bdayStr.includes('/')) return null;
+    const parts = bdayStr.split('/').map(Number);
+    if (parts.length < 3 || !parts[0]) return null;
+    const [y, m, d] = parts;
+    // 4月2日〜翌年4月1日生まれを同一学年（年度世代）とする
+    if (m < 4 || (m === 4 && d === 1)) {
+        return y - 1;
+    }
+    return y;
 }
 
 function getStatVal(player, key) {
@@ -587,8 +666,13 @@ function renderComparisonTable() {
 
         tr.innerHTML = `
             <td>
-                <a class="player-link" data-player="${player['選手名']}">${player['選手名']}</a>
-                <span class="team-sub">#${player['背番号']} ${player['チーム名'].split(' ')[0]}</span>
+                <div class="table-player-cell">
+                    ${getPlayerPhotoHtml(player, 'table-avatar')}
+                    <div>
+                        <a class="player-link" data-player="${player['選手名']}">${player['選手名']}</a>
+                        <span class="team-sub">${getTeamLogoHtml(player, 'team-logo-inline')}#${player['背番号']} ${player['チーム名'].split(' ')[0]}</span>
+                    </div>
+                </div>
             </td>
             <td style="text-align:center;">${player['出場試合数']}(${player['先発試合数']})</td>
             <td>${getStatVal(player, '出場時間_分').toFixed(1)}</td>
@@ -735,7 +819,8 @@ function renderScatterPlot() {
 
     const pool = APP_STATE.players.filter(p =>
         p['出場時間_分'] >= APP_STATE.minMinutes &&
-        (APP_STATE.teamFilter === 'all' || p['チーム名'] === APP_STATE.teamFilter)
+        (APP_STATE.teamFilter === 'all' || p['チーム名'] === APP_STATE.teamFilter) &&
+        (APP_STATE.cohortFilter === 'all' || String(getPlayerCohortYear(p)) === APP_STATE.cohortFilter)
     );
 
     if (pool.length === 0) {
@@ -816,10 +901,11 @@ function renderLeagueRankingTable() {
     const filtered = APP_STATE.players.filter(p => {
         const matchMin = p['出場時間_分'] >= APP_STATE.minMinutes;
         const matchTeam = APP_STATE.teamFilter === 'all' || p['チーム名'] === APP_STATE.teamFilter;
+        const matchCohort = APP_STATE.cohortFilter === 'all' || String(getPlayerCohortYear(p)) === APP_STATE.cohortFilter;
         const matchSearch = !APP_STATE.searchQuery ||
             p['選手名'].toLowerCase().includes(APP_STATE.searchQuery) ||
             p['チーム名'].toLowerCase().includes(APP_STATE.searchQuery);
-        return matchMin && matchTeam && matchSearch;
+        return matchMin && matchTeam && matchCohort && matchSearch;
     });
 
     filtered.sort((a, b) => {
@@ -845,8 +931,13 @@ function renderLeagueRankingTable() {
                 <input type="checkbox" class="rank-cb" value="${p['選手名']}" ${isSelected ? 'checked' : ''}>
             </td>
             <td style="text-align:center; font-weight:700; color:#64748b;">${idx + 1}</td>
-            <td><a class="player-link" data-player="${p['選手名']}">#${p['背番号']} ${p['選手名']}</a></td>
-            <td style="text-align:left;">${p['チーム名'].split(' ')[0]}</td>
+            <td>
+                <div class="table-player-cell">
+                    ${getPlayerPhotoHtml(p, 'table-avatar')}
+                    <a class="player-link" data-player="${p['選手名']}">#${p['背番号']} ${p['選手名']}</a>
+                </div>
+            </td>
+            <td style="text-align:left;">${getTeamLogoHtml(p, 'team-logo-inline')}${p['チーム名'].split(' ')[0]}</td>
             <td style="text-align:center;"${cellClass('出場試合数')}>${p['出場試合数']}</td>
             <td style="text-align:center;"${cellClass('先発試合数')}>${p['先発試合数']}</td>
             <td${cellClass('出場時間_分')}>${getStatVal(p, '出場時間_分').toFixed(1)}</td>
@@ -920,13 +1011,43 @@ function renderPlayerProfileCard(player) {
         ? `<span class="heave-tag">⚡ NBA「ヒーブ・ルール」補正対象: ヒーブ除外 ${heaves}本 (3P%: ${player['3P%'].toFixed(1)}% → ${player['3P%_NBA'].toFixed(1)}% / eFG%: +${player['eFG%_diff'].toFixed(1)}%)</span>`
         : `<span class="wl-badge wl-w">ヒーブ試投なし (公式 = NBA ヒーブ・ルール)</span>`;
 
+    const avatarHtml = (player['選手画像ファイル'] || player['選手画像URL'])
+        ? `<div class="profile-avatar-wrap">
+               ${getPlayerPhotoHtml(player, 'profile-photo')}
+               <span class="jersey-badge-mini">#${player['背番号']}</span>
+           </div>`
+        : `<div class="jersey-circle">#${player['背番号']}</div>`;
+
+    const bday = player['生年月日'] || '-';
+    const ageStr = calcAgeFromBirthday(bday);
+    const cohortYr = getPlayerCohortYear(player);
+    const cohortBadge = cohortYr ? ` / ${cohortYr}年度学年` : '';
+    const hometown = player['出身地'] || '-';
+    const career = player['プレイ歴'] || '-';
+
     container.innerHTML = `
         <div class="profile-top">
             <div class="profile-identity">
-                <div class="jersey-circle">#${player['背番号']}</div>
+                ${avatarHtml}
                 <div>
                     <h2 class="profile-name">${player['選手名']}</h2>
-                    <div class="profile-team">${player['チーム名']} | 出場: ${player['出場試合数']}試合 (先発 ${player['先発試合数']}試合 / ベンチ入り ${player['ベンチ入り試合数']}試合)</div>
+                    <div class="profile-team">
+                        ${getTeamLogoHtml(player, 'team-logo-profile')}${player['チーム名']} | 出場: ${player['出場試合数']}試合 (先発 ${player['先発試合数']}試合 / ベンチ入り ${player['ベンチ入り試合数']}試合)
+                    </div>
+                    <div class="profile-bio-grid">
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">生年月日</span>
+                            <span>${bday}${ageStr}${cohortBadge}</span>
+                        </div>
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">出身地</span>
+                            <span>${hometown}</span>
+                        </div>
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">プレイ歴</span>
+                            <span>${career}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="profile-badges">
@@ -1270,7 +1391,7 @@ function renderTeamStatsTable() {
 
         tr.innerHTML = `
             <td style="text-align:center; font-weight:800;">${i + 1}</td>
-            <td style="text-align:left; font-weight:700;"${cellClass('チーム名')}>${t['チーム名']}</td>
+            <td style="text-align:left; font-weight:700;"${cellClass('チーム名')}>${getTeamLogoHtml(t, 'team-logo-inline')}${t['チーム名']}</td>
             <td style="text-align:center;"${cellClass('試合数')}>${t['試合数']}</td>
             <td style="text-align:center; font-weight:700;"${cellClass('勝利')}>${t['勝利']}勝 ${t['敗戦']}敗</td>
             <td${cellClass('勝率')}>${t['勝率'].toFixed(1)}%</td>
