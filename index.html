@@ -8,7 +8,7 @@
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=20261122">
+    <link rel="stylesheet" href="css/style.css?v=20261125">
 </head>
 
 <body>
@@ -82,9 +82,9 @@
                         <div class="sub-field">
                             <span class="sub-label">最低出場時間 (平均):</span>
                             <select id="min-filter-select">
-                                <option value="0">すべて表示 (0分〜)</option>
+                                <option value="0" selected>すべて表示 (0分〜)</option>
                                 <option value="5">5分以上 / 試合</option>
-                                <option value="10" selected>10分以上 / 試合 (推奨)</option>
+                                <option value="10">10分以上 / 試合 (推奨)</option>
                                 <option value="15">15分以上 / 試合</option>
                                 <option value="20">20分以上 / 試合 (主力)</option>
                             </select>
@@ -100,12 +100,18 @@
                 </div>
 
                 <div class="control-group">
-                    <label class="group-label">2. チーム絞り込み &amp; クイックプリセット</label>
+                    <label class="group-label">2. 絞り込み &amp; クイックプリセット</label>
                     <div class="filter-stack">
                         <div class="sub-field">
                             <span class="sub-label">チーム:</span>
                             <select id="team-select">
                                 <option value="all">すべてのチーム (8チーム)</option>
+                            </select>
+                        </div>
+                        <div class="sub-field">
+                            <span class="sub-label">学年別 (4/2〜翌4/1生まれ):</span>
+                            <select id="cohort-select">
+                                <option value="all">すべての学年 (全世代)</option>
                             </select>
                         </div>
                         <div class="sub-field">
@@ -1053,10 +1059,10 @@
     </div>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル -->
-    <script src="js/data.js?v=20261124"></script>
-    <script src="js/pbp_data.js?v=20261124"></script>
+    <script src="js/data.js?v=20261125"></script>
+    <script src="js/pbp_data.js?v=20261125"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=20261124"></script>
+    <script src="js/main.js?v=20261125"></script>
 </body>
 
 </html>
