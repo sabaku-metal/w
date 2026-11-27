@@ -74,6 +74,7 @@ function hydrateBundle(bundle, sourceLabel) {
     APP_STATE.players = bundle.players || [];
     APP_STATE.teams = bundle.teams || [];
     APP_STATE.heaveEvents = bundle.heave_events || [];
+    APP_STATE.schedule = bundle.schedule || [];
 
     const badge = document.getElementById('data-source-badge');
     if (badge) badge.textContent = sourceLabel;
@@ -103,10 +104,12 @@ function hydrateBundle(bundle, sourceLabel) {
 // 2. イベントバインディング
 // -------------------------------------------------------------------------
 function bindGlobalEvents() {
-    // タブ切替
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    // タブ切替 (ナビゲーションバー + ヘッダーのNBAヒーブ・ルール特化分析ボタン)
+    document.querySelectorAll('.tab-btn, #open-nba-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            switchTab(btn.dataset.tab);
+            if (btn.dataset.tab) {
+                switchTab(btn.dataset.tab);
+            }
         });
     });
 
@@ -300,7 +303,7 @@ function bindGlobalEvents() {
         renderNbaTab();
     });
 
-    // Tab 6: ファンゾーン
+    // Tab 4: ファンゾーン
     const fzDateSelect = document.getElementById('fanzone-date-select');
     if (fzDateSelect) {
         fzDateSelect.addEventListener('change', () => renderFanZoneBest5AndHot());
@@ -311,6 +314,12 @@ function bindGlobalEvents() {
         matchupA.addEventListener('change', () => renderFanZoneMatchup());
         matchupB.addEventListener('change', () => renderFanZoneMatchup());
     }
+    ['fanzone-sched-league', 'fanzone-sched-week', 'fanzone-sched-team', 'fanzone-sched-status'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('change', () => renderFanZoneSchedule());
+        }
+    });
     const fzSchoolType = document.getElementById('fanzone-school-type');
     if (fzSchoolType) {
         fzSchoolType.addEventListener('change', () => renderFanZoneSchoolRanking());
@@ -322,6 +331,10 @@ function switchTab(tabId) {
     document.querySelectorAll('.tab-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.tab === tabId);
     });
+    const nbaHeaderBtn = document.getElementById('open-nba-tab-btn');
+    if (nbaHeaderBtn) {
+        nbaHeaderBtn.classList.toggle('active', tabId === 'tab-nba');
+    }
     document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.toggle('active', panel.id === tabId);
     });
@@ -660,48 +673,70 @@ function renderAll() {
 
 function renderKpiSummaryBar() {
     const bar = document.getElementById('kpi-summary-bar');
+    if (!bar) return;
     const activePlayers = APP_STATE.players.filter(p => p['出場試合数'] > 0);
-    const totalGames = APP_STATE.teams.reduce((acc, t) => acc + t['試合数'], 0) / 2;
 
     const topScorer = [...activePlayers].sort((a, b) => b['ポイント'] - a['ポイント'])[0];
     const topReb = [...activePlayers].sort((a, b) => b['トータルリバウンド数'] - a['トータルリバウンド数'])[0];
     const topAst = [...activePlayers].sort((a, b) => b['アシスト数'] - a['アシスト数'])[0];
+    const topStl = [...activePlayers].sort((a, b) => {
+        if (b['スティール数'] !== a['スティール数']) return b['スティール数'] - a['スティール数'];
+        return (b['通算']?.['スティール数'] || 0) - (a['通算']?.['スティール数'] || 0);
+    })[0];
+    const top3PM = [...activePlayers].sort((a, b) => {
+        const bAvg = (b['通算']?.['3P_成功'] || 0) / Math.max(b['出場試合数'], 1);
+        const aAvg = (a['通算']?.['3P_成功'] || 0) / Math.max(a['出場試合数'], 1);
+        if (bAvg !== aAvg) return bAvg - aAvg;
+        return (b['通算']?.['3P_成功'] || 0) - (a['通算']?.['3P_成功'] || 0);
+    })[0];
 
-    const total3PM = APP_STATE.teams.reduce((s, t) => s + t['3P_成功_合計'], 0);
-    const total3PA = APP_STATE.teams.reduce((s, t) => s + t['3P_試投_合計'], 0);
-    const total3PA_NBA = APP_STATE.teams.reduce((s, t) => s + t['3P_NBA_試投_合計'], 0);
-    const totalHeaves = APP_STATE.teams.reduce((s, t) => s + t['ヒーブ除外数_合計'], 0);
+    const renderLeaderSub = (p) => {
+        if (!p) return '<div class="kpi-sub">-</div>';
+        return `
+            <div class="kpi-player-row">
+                ${getPlayerPhotoHtml(p, 'kpi-leader-avatar')}
+                <div>
+                    <div class="kpi-player-name">#${p['背番号']} ${p['選手名']}</div>
+                    <div class="kpi-player-team">${getTeamLogoHtml(p, 'team-logo-inline')}${p['チーム名'].split(' ')[0]}</div>
+                </div>
+            </div>
+        `;
+    };
 
-    const lg3P_normal = total3PA > 0 ? ((total3PM / total3PA) * 100).toFixed(1) : '0.0';
-    const lg3P_nba = total3PA_NBA > 0 ? ((total3PM / total3PA_NBA) * 100).toFixed(1) : '0.0';
+    const top3PMAvg = top3PM ? ((top3PM['通算']?.['3P_成功'] || 0) / Math.max(top3PM['出場試合数'], 1)).toFixed(1) : '-';
+    const top3PMTot = top3PM ? (top3PM['通算']?.['3P_成功'] || 0) : 0;
 
     bar.innerHTML = `
-        <div class="kpi-card">
-            <div class="kpi-label">収録試合・出場選手数</div>
-            <div class="kpi-value">${totalGames}試合 / ${activePlayers.length}名</div>
-            <div class="kpi-sub">プレミア全${APP_STATE.teams.length}チーム (登録${APP_STATE.players.length}名)</div>
-        </div>
-        <div class="kpi-card accent-red">
+        <div class="kpi-card accent-red clickable-kpi" ${topScorer ? `data-jump="${topScorer['選手名']}"` : ''}>
             <div class="kpi-label">得点リーダー (1試合平均)</div>
             <div class="kpi-value">${topScorer ? topScorer['ポイント'].toFixed(1) : '-'} <small>PPG</small></div>
-            <div class="kpi-sub">${topScorer ? `${topScorer['選手名']} (${topScorer['チーム名'].split(' ')[0]})` : '-'}</div>
+            ${renderLeaderSub(topScorer)}
         </div>
-        <div class="kpi-card accent-green">
-            <div class="kpi-label">リバウンドリーダー</div>
+        <div class="kpi-card accent-green clickable-kpi" ${topReb ? `data-jump="${topReb['選手名']}"` : ''}>
+            <div class="kpi-label">リバウンドリーダー (1試合平均)</div>
             <div class="kpi-value">${topReb ? topReb['トータルリバウンド数'].toFixed(1) : '-'} <small>RPG</small></div>
-            <div class="kpi-sub">${topReb ? `${topReb['選手名']} (${topReb['チーム名'].split(' ')[0]})` : '-'}</div>
+            ${renderLeaderSub(topReb)}
         </div>
-        <div class="kpi-card">
-            <div class="kpi-label">アシストリーダー</div>
+        <div class="kpi-card clickable-kpi" ${topAst ? `data-jump="${topAst['選手名']}"` : ''}>
+            <div class="kpi-label">アシストリーダー (1試合平均)</div>
             <div class="kpi-value">${topAst ? topAst['アシスト数'].toFixed(1) : '-'} <small>APG</small></div>
-            <div class="kpi-sub">${topAst ? `${topAst['選手名']} (${topAst['チーム名'].split(' ')[0]})` : '-'}</div>
+            ${renderLeaderSub(topAst)}
         </div>
-        <div class="kpi-card accent-amber">
-            <div class="kpi-label">リーグ全体 3P% (NBAヒーブ補正)</div>
-            <div class="kpi-value">${lg3P_normal}% → ${lg3P_nba}%</div>
-            <div class="kpi-sub">ヒーブ除外: 計${totalHeaves}本 (${APP_STATE.heaveEvents.length}試合レコード)</div>
+        <div class="kpi-card accent-amber clickable-kpi" ${topStl ? `data-jump="${topStl['選手名']}"` : ''}>
+            <div class="kpi-label">スティールリーダー (1試合平均)</div>
+            <div class="kpi-value">${topStl ? topStl['スティール数'].toFixed(1) : '-'} <small>SPG</small></div>
+            ${renderLeaderSub(topStl)}
+        </div>
+        <div class="kpi-card accent-red clickable-kpi" ${top3PM ? `data-jump="${top3PM['選手名']}"` : ''}>
+            <div class="kpi-label">3P成功数リーダー (1試合平均)</div>
+            <div class="kpi-value">${top3PMAvg} <small>3PM/G (計${top3PMTot}本)</small></div>
+            ${renderLeaderSub(top3PM)}
         </div>
     `;
+
+    bar.querySelectorAll('[data-jump]').forEach(card => {
+        card.addEventListener('click', () => jumpToPlayerDetail(card.dataset.jump));
+    });
 }
 
 // -------------------------------------------------------------------------
@@ -1396,9 +1431,18 @@ function renderPlayerGameLogTable(player) {
         const efgVal = APP_STATE.rule === 'nba' ? g['eFG%_NBA'] : g['eFG%'];
         const tsVal = APP_STATE.rule === 'nba' ? g['TS%_NBA'] : g['TS%'];
 
+        const weekLabel = g['週'] ? `<small style="color:#64748b; margin-left:4px;">(${g['週']}${g['曜日'] ? '・' + g['曜日'] : ''})</small>` : '';
+        const venueLabel = g['会場名']
+            ? `<span class="venue-tag">📍${g['会場名']}${g['開催都市'] ? ` <small style="color:#64748b;">(${g['開催都市']})</small>` : ''}</span>`
+            : '<span style="color:#94a3b8;">-</span>';
+        const haBadge = g['ホームアウェイ']
+            ? `<span style="font-size:10.5px; font-weight:800; padding:1px 5px; border-radius:4px; margin-right:4px; background:${g['ホームアウェイ'] === 'HOME' ? '#dbeafe; color:#1e40af;' : '#f1f5f9; color:#475569;'}">${g['ホームアウェイ']}</span>`
+            : '';
+
         tr.innerHTML = `
-            <td>${g['試合日']}</td>
-            <td style="text-align:left;">${g['対戦相手']}</td>
+            <td>${g['試合日']}${weekLabel}</td>
+            <td style="text-align:left;">${venueLabel}</td>
+            <td style="text-align:left;">${haBadge}${g['対戦相手']}</td>
             <td style="text-align:center;"><span class="wl-badge ${wlClass}">${g['勝敗']} ${g['スコア']}</span></td>
             <td style="text-align:center;">${g['先発'] ? '★先発' : (g['出場フラグ'] ? 'ベンチ' : 'DNP')}</td>
             <td>${g['出場時間']}</td>
@@ -2848,21 +2892,33 @@ function renderPlayerConnectionsCard(player) {
 }
 
 // -------------------------------------------------------------------------
-// TAB 6: ファンゾーン（ベスト5・急上昇・対戦カード予習・学閥ランキング）
+// TAB 4: ファンゾーン（ベスト5・急上昇・対戦カード予習・公式日程&会場・学閥ランキング）
 // -------------------------------------------------------------------------
 function initFanZoneSelects() {
     const dateSelect = document.getElementById('fanzone-date-select');
     if (dateSelect) {
-        const allDates = new Set();
+        const dateMetaMap = {};
         APP_STATE.players.forEach(p => {
-            (p['試合ログ'] || []).forEach(g => allDates.add(g['試合日']));
+            (p['試合ログ'] || []).forEach(g => {
+                const d = g['試合日'];
+                if (!dateMetaMap[d]) {
+                    dateMetaMap[d] = { week: g['週'] || '', dow: g['曜日'] || '', cities: new Set() };
+                }
+                if (g['週'] && !dateMetaMap[d].week) dateMetaMap[d].week = g['週'];
+                if (g['曜日'] && !dateMetaMap[d].dow) dateMetaMap[d].dow = g['曜日'];
+                if (g['開催都市']) dateMetaMap[d].cities.add(g['開催都市']);
+            });
         });
-        const sortedDates = [...allDates].sort().reverse();
+        const sortedDates = Object.keys(dateMetaMap).sort().reverse();
         dateSelect.innerHTML = '';
         sortedDates.forEach(d => {
+            const meta = dateMetaMap[d];
+            const dowPart = meta.dow ? `(${meta.dow})` : '';
+            const weekPart = meta.week ? ` [${meta.week}]` : '';
+            const cityPart = meta.cities.size > 0 ? ` 📍${[...meta.cities].join('・')}` : '';
             const opt = document.createElement('option');
             opt.value = d;
-            opt.textContent = `${d} 開催試合`;
+            opt.textContent = `${d}${dowPart}${weekPart} 開催試合${cityPart}`;
             dateSelect.appendChild(opt);
         });
     }
@@ -2873,7 +2929,7 @@ function initFanZoneSelects() {
         const teams = APP_STATE.teams.map(t => t['チーム名']);
         teamA.innerHTML = '';
         teamB.innerHTML = '';
-        teams.forEach((t, idx) => {
+        teams.forEach((t) => {
             const opt1 = document.createElement('option');
             opt1.value = t;
             opt1.textContent = t;
@@ -2889,11 +2945,53 @@ function initFanZoneSelects() {
             teamB.value = teams.includes('富士通 レッドウェーブ') ? '富士通 レッドウェーブ' : teams[1];
         }
     }
+
+    // スケジュール表のフィルタセレクト初期化
+    const schedWeekSel = document.getElementById('fanzone-sched-week');
+    const schedTeamSel = document.getElementById('fanzone-sched-team');
+    if (schedWeekSel && APP_STATE.schedule) {
+        const weeks = [...new Set(APP_STATE.schedule.map(s => s['週']).filter(Boolean))];
+        schedWeekSel.innerHTML = `<option value="all">すべての週 (全${weeks.length}節)</option>`;
+        weeks.forEach(w => {
+            const opt = document.createElement('option');
+            opt.value = w;
+            opt.textContent = w;
+            schedWeekSel.appendChild(opt);
+        });
+    }
+    if (schedTeamSel && APP_STATE.schedule) {
+        const premTeams = [...new Set(APP_STATE.schedule.filter(s => s['リーグ'] === 'プレミア').flatMap(s => [s['HOME正式名'], s['AWAY正式名']]))];
+        const futTeams = [...new Set(APP_STATE.schedule.filter(s => s['リーグ'] !== 'プレミア').flatMap(s => [s['HOME正式名'], s['AWAY正式名']]))];
+        schedTeamSel.innerHTML = `<option value="all">すべてのチーム</option>`;
+        if (premTeams.length > 0) {
+            const grpP = document.createElement('optgroup');
+            grpP.label = '🏆 Wリーグ プレミア';
+            premTeams.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                grpP.appendChild(opt);
+            });
+            schedTeamSel.appendChild(grpP);
+        }
+        if (futTeams.length > 0) {
+            const grpF = document.createElement('optgroup');
+            grpF.label = '🌱 Wリーグ フューチャー';
+            futTeams.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                grpF.appendChild(opt);
+            });
+            schedTeamSel.appendChild(grpF);
+        }
+    }
 }
 
 function renderFanZoneTab() {
     renderFanZoneBest5AndHot();
     renderFanZoneMatchup();
+    renderFanZoneSchedule();
     renderFanZoneSchoolRanking();
 }
 
@@ -2922,12 +3020,16 @@ function renderFanZoneBest5AndHot() {
         const p = item.player;
         const g = item.game;
         const wlBadge = `<span class="wl-badge ${g['勝敗'] === 'W' ? 'wl-w' : 'wl-l'}">${g['勝敗']} ${g['スコア']}</span>`;
+        const venueLine = g['会場名']
+            ? `<div style="font-size:11px; color:#475569; margin-bottom:6px;">📍${g['会場名']}${g['開催都市'] ? ` (${g['開催都市']})` : ''}${g['開始時間'] ? ` 🕒${g['開始時間']}` : ''}</div>`
+            : '';
         return `
             <div class="best5-card" data-jump="${p['選手名']}">
                 <span class="best5-rank-ribbon">${idx === 0 ? '👑 MVP' : `BEST #${idx + 1}`}</span>
                 ${getPlayerPhotoHtml(p, 'best5-avatar')}
                 <div class="best5-name">#${p['背番号']} ${p['選手名']}</div>
                 <div class="best5-team">${getTeamLogoHtml(p, 'team-logo-inline')}${p['チーム名'].split(' ')[0]} | vs ${g['対戦相手'].split(' ')[0]} ${wlBadge}</div>
+                ${venueLine}
                 <div class="best5-statline">
                     <span style="color:#e11d48; font-size:14px;">${g['ポイント']} PTS</span> /
                     ${g['トータルリバウンド数']} REB / ${g['アシスト数']} AST<br>
@@ -3001,11 +3103,35 @@ function renderFanZoneMatchup() {
     const teamB = APP_STATE.teams.find(t => t['チーム名'] === teamBName);
     if (!teamA || !teamB) return;
 
-    // 直接対決ログ
+    // 直接対決ログ（試合結果＋会場名・開催都市）
     const h2hLogs = (teamA['試合ログ'] || []).filter(g => g['対戦相手'] === teamBName);
     const h2hHtml = h2hLogs.length > 0
-        ? h2hLogs.map(g => `<span class="wl-badge ${g['勝敗'] === 'W' ? 'wl-w' : 'wl-l'}" style="margin:0 4px;">${g['試合日'].slice(5)}: ${teamAName.split(' ')[0]} ${g['得点']} - ${g['失点']} ${teamBName.split(' ')[0]}</span>`).join('')
-        : `<span style="color:#64748b; font-size:12.5px;">今シーズンの直接対決データはまだありません</span>`;
+        ? `<div class="matchup-sched-list">` + h2hLogs.map(g => {
+            const vInfo = g['会場名'] ? `<span style="color:#475569;">📍${g['会場名']}${g['開催都市'] ? `(${g['開催都市']})` : ''}</span>` : '';
+            return `<div class="matchup-sched-chip played">
+                <span class="wl-badge ${g['勝敗'] === 'W' ? 'wl-w' : 'wl-l'}">${g['試合日'].slice(5)}${g['曜日'] ? `(${g['曜日']})` : ''}: ${teamAName.split(' ')[0]} ${g['得点']} - ${g['失点']} ${teamBName.split(' ')[0]}</span>
+                ${vInfo}
+            </div>`;
+        }).join('') + `</div>`
+        : `<span style="color:#64748b; font-size:12.5px;">今シーズンの直接対決結果データはまだありません</span>`;
+
+    // 今後の対戦スケジュール（開始時間・会場名・開催都市）
+    const upcomingH2H = (APP_STATE.schedule || []).filter(s =>
+        !s['実施済'] &&
+        ((s['HOME正式名'] === teamAName && s['AWAY正式名'] === teamBName) ||
+         (s['HOME正式名'] === teamBName && s['AWAY正式名'] === teamAName))
+    );
+    const upcomingHtml = upcomingH2H.length > 0
+        ? `<div class="matchup-sched-list">` + upcomingH2H.map(s => `
+            <div class="matchup-sched-chip">
+                <strong>${s['週']} ${s['試合日'].slice(5)}(${s['曜日']})</strong>
+                <span class="tipoff-pill">🕒 ${s['開始時間']}</span>
+                <span>[HOME] <b>${s['HOME']}</b> vs <b>${s['AWAY']}</b></span>
+                <span class="venue-tag">📍${s['会場名']} <span class="city-pill">${s['開催都市']}</span></span>
+                ${s['備考'] ? `<small style="color:#b45309;">(${s['備考']})</small>` : ''}
+            </div>
+        `).join('') + `</div>`
+        : `<span style="color:#64748b; font-size:12.5px;">今後の予定カードはありません</span>`;
 
     overviewBox.innerHTML = `
         <div class="matchup-header-vs">
@@ -3026,7 +3152,8 @@ function renderFanZoneMatchup() {
             </div>
         </div>
         <div style="text-align:center; padding-top:10px; border-top:1px dashed #cbd5e1;">
-            <strong style="font-size:12.5px;">📊 今季の直接対決結果:</strong> ${h2hHtml}
+            <div><strong style="font-size:12.5px;">📊 今季の直接対決結果 (会場付き):</strong> ${h2hHtml}</div>
+            <div style="margin-top:10px;"><strong style="font-size:12.5px;">🗓️ 今後の直接対決スケジュール (開始時間・会場・開催都市):</strong> ${upcomingHtml}</div>
         </div>
     `;
 
@@ -3107,6 +3234,87 @@ function renderFanZoneMatchup() {
     storyBox.innerHTML = stories.length > 0
         ? stories.join('')
         : `<div class="story-item">特筆すべき古巣・同窓重複はありません。フレッシュな対決に注目！</div>`;
+}
+
+function renderFanZoneSchedule() {
+    const tbody = document.querySelector('#fanzone-schedule-table tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const leagueVal = document.getElementById('fanzone-sched-league')?.value || 'プレミア';
+    const weekVal = document.getElementById('fanzone-sched-week')?.value || 'all';
+    const teamVal = document.getElementById('fanzone-sched-team')?.value || 'all';
+    const statusVal = document.getElementById('fanzone-sched-status')?.value || 'all';
+
+    const teamObjMap = {};
+    APP_STATE.teams.forEach(t => { teamObjMap[t['チーム名']] = t; });
+
+    const filtered = (APP_STATE.schedule || []).filter(s => {
+        if (leagueVal !== 'all' && s['リーグ'] !== leagueVal) return false;
+        if (weekVal !== 'all' && s['週'] !== weekVal) return false;
+        if (teamVal !== 'all' && s['HOME正式名'] !== teamVal && s['AWAY正式名'] !== teamVal) return false;
+        if (statusVal === 'upcoming' && s['実施済']) return false;
+        if (statusVal === 'played' && !s['実施済']) return false;
+        return true;
+    });
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:20px; color:#64748b;">条件に一致する試合スケジュールがありません。</td></tr>`;
+        return;
+    }
+
+    filtered.forEach(s => {
+        const homeTeamObj = teamObjMap[s['HOME正式名']];
+        const awayTeamObj = teamObjMap[s['AWAY正式名']];
+        const homeLogo = homeTeamObj ? getTeamLogoHtml(homeTeamObj, 'team-logo-inline') : '';
+        const awayLogo = awayTeamObj ? getTeamLogoHtml(awayTeamObj, 'team-logo-inline') : '';
+
+        let scoreHtml = `<span style="color:#64748b; font-size:11.5px; font-weight:700;">開催予定</span>`;
+        if (s['実施済']) {
+            const hWin = (s['HOME得点'] || 0) > (s['AWAY得点'] || 0);
+            scoreHtml = `<span class="wl-badge ${hWin ? 'wl-w' : 'wl-l'}" style="font-size:12px;">${s['HOME得点']} - ${s['AWAY得点']}</span>`;
+        }
+
+        const canPreview = Boolean(homeTeamObj && awayTeamObj);
+        const previewBtnHtml = canPreview
+            ? `<button type="button" class="btn-matchup-jump" data-home="${s['HOME正式名']}" data-away="${s['AWAY正式名']}">⚔️ 対戦予習</button>`
+            : `<span style="color:#94a3b8; font-size:11px;">-</span>`;
+
+        const leagueBadge = s['リーグ'] === 'プレミア'
+            ? `<span style="background:#dbeafe; color:#1e40af; font-weight:800; font-size:11px; padding:2px 7px; border-radius:999px;">プレミア</span>`
+            : `<span style="background:#dcfce7; color:#166534; font-weight:800; font-size:11px; padding:2px 7px; border-radius:999px;">${s['リーグ']}</span>`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td style="text-align:center; font-weight:700;">${s['週']}</td>
+            <td style="text-align:center;">${leagueBadge}</td>
+            <td style="text-align:center; font-weight:700;">${s['試合日']} (${s['曜日']})</td>
+            <td style="text-align:center;"><span class="tipoff-pill">🕒 ${s['開始時間']}</span></td>
+            <td style="text-align:left; font-weight:800;">${homeLogo}${s['HOME']}</td>
+            <td style="text-align:center;">${scoreHtml}</td>
+            <td style="text-align:left; font-weight:800;">${awayLogo}${s['AWAY']}</td>
+            <td style="text-align:left;"><span class="venue-tag">📍 ${s['会場名']}</span></td>
+            <td style="text-align:center;"><span class="city-pill">${s['開催都市']}</span></td>
+            <td style="text-align:left; font-size:11.5px; color:#b45309;">${s['備考'] || ''}</td>
+            <td style="text-align:center;">${previewBtnHtml}</td>
+        `;
+
+        const btn = tr.querySelector('.btn-matchup-jump');
+        if (btn) {
+            btn.addEventListener('click', () => {
+                const selA = document.getElementById('matchup-team-a');
+                const selB = document.getElementById('matchup-team-b');
+                if (selA && selB) {
+                    selA.value = btn.dataset.home;
+                    selB.value = btn.dataset.away;
+                    renderFanZoneMatchup();
+                    const sec = document.getElementById('fanzone-matchup-section');
+                    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        }
+        tbody.appendChild(tr);
+    });
 }
 
 function renderFanZoneSchoolRanking() {
