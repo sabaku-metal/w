@@ -8,7 +8,7 @@
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=20261125">
+    <link rel="stylesheet" href="css/style.css?v=20261127">
 </head>
 
 <body>
@@ -55,6 +55,9 @@
             </button>
             <button class="tab-btn" data-tab="tab-pbp">
                 ⚡ 5. ENEOS PBP高度分析 (6軸解析)
+            </button>
+            <button class="tab-btn" data-tab="tab-fanzone">
+                🌟 6. ファンゾーン (ベスト5・対戦予習・学閥)
             </button>
         </nav>
     </header>
@@ -112,6 +115,12 @@
                             <span class="sub-label">学年別 (4/2〜翌4/1生まれ):</span>
                             <select id="cohort-select">
                                 <option value="all">すべての学年 (全世代)</option>
+                            </select>
+                        </div>
+                        <div class="sub-field">
+                            <span class="sub-label">出身校別 (高校・大学):</span>
+                            <select id="school-select">
+                                <option value="all">すべての出身校</option>
                             </select>
                         </div>
                         <div class="sub-field">
@@ -326,6 +335,9 @@
 
             <!-- 選手プロフィール＆KPIカード -->
             <div id="player-profile-card" class="profile-card"></div>
+
+            <!-- 類似タイプ選手TOP3 & 同窓（高校・大学）・同期つながりカード -->
+            <div id="player-connections-card" class="connections-grid"></div>
 
             <!-- 個人レーダー(対リーグ平均/チーム平均) & シュート内訳 -->
             <div class="charts-grid two-col">
@@ -722,7 +734,8 @@
                 <div class="section-header">
                     <div>
                         <h2 class="section-title">2. アシストネットワーク＆「得点関与率（Points Created）」</h2>
-                        <p class="section-desc">「誰のどのシュート（2P/3P）を何点分アシストで生み出したか」と「自身のFGがパス経由（Assisted）か単独クリエイト（Unassisted）か」を分離します。</p>
+                        <p class="section-desc">
+                            「誰のどのシュート（2P/3P）を何点分アシストで生み出したか」と「自身のFGがパス経由（Assisted）か単独クリエイト（Unassisted）か」を分離します。</p>
                     </div>
                 </div>
                 <div class="charts-grid two-col">
@@ -887,6 +900,96 @@
                     </table>
                 </div>
                 <div id="pbp-buzzer-box" class="stint-timeline-box" style="margin-top:12px;"></div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 6: ファンゾーン（節別ベスト5・急上昇選手・対戦カード予習・学閥勢力図）
+             ========================================================= -->
+        <section id="tab-fanzone" class="tab-panel">
+            <!-- 1. 試合日別ベスト5 & 急上昇(Hot)選手 -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">🔥 試合日別「ベスト5（Team of the Day）」＆「急上昇ブレイク選手（Hot Players）」</h2>
+                        <p class="section-desc">指定した試合日において総合貢献度（EFF）が最も高かった5名と、直近2試合でシーズン平均から大きく得点を伸ばしている注目選手です。</p>
+                    </div>
+                    <div class="ranking-controls">
+                        <label>📅 対象試合日:
+                            <select id="fanzone-date-select"></select>
+                        </label>
+                    </div>
+                </div>
+
+                <h3 class="fanzone-subhead">👑 Team of the Day（当日ベスト5）</h3>
+                <div id="fanzone-best5-grid" class="best5-grid"></div>
+
+                <h3 class="fanzone-subhead" style="margin-top: 22px;">📈 直近2試合の急上昇・ブレイク選手 TOP6（Hot Players / 対シーズン平均比）</h3>
+                <div id="fanzone-hot-grid" class="hot-players-grid"></div>
+            </div>
+
+            <!-- 2. 対戦カード・マッチアップ予習 (Team A vs Team B) -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">⚔️ 観戦のお供に！「対戦カード・マッチアップ予習（Team A vs Team B）」</h2>
+                        <p class="section-desc">2チームを選択すると、直接対決スコア・主力選手マッチアップ・古巣対決や同じ高校/大学出身の「同窓・同期因縁ストーリー」を自動抽出します。</p>
+                    </div>
+                    <div class="matchup-selectors">
+                        <select id="matchup-team-a"></select>
+                        <span class="vs-badge">VS</span>
+                        <select id="matchup-team-b"></select>
+                    </div>
+                </div>
+
+                <!-- 直接対決結果 & チーム比較 -->
+                <div id="matchup-overview-box" class="matchup-overview-box"></div>
+
+                <div class="charts-grid two-col" style="margin-top: 16px;">
+                    <div class="pbp-subcard">
+                        <h3 class="pbp-subtitle">🌟 両チーム主力選手（得点上位3名）マッチアップ</h3>
+                        <div id="matchup-key-players" class="matchup-players-wrap"></div>
+                    </div>
+                    <div class="pbp-subcard">
+                        <h3 class="pbp-subtitle">💡 この対戦カードの注目ストーリー（古巣対決・同窓対決・同期対決）</h3>
+                        <div id="matchup-storylines" class="storylines-box"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 出身高校・出身大学「学閥パワーランキング＆所属選手一覧」 -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">🎓 出身高校・出身大学別「学閥パワーランキング＆現役選手一覧」</h2>
+                        <p class="section-desc">Wリーグプレミアで躍動する選手たちの出身高校・出身大学ごとの人数・総得点・平均スタッツと所属選手一覧です（選手クリックで個人詳細へ移動）。</p>
+                    </div>
+                    <div class="ranking-controls">
+                        <label>区分切替:
+                            <select id="fanzone-school-type">
+                                <option value="出身高校" selected>🏫 出身高校別 勢力図</option>
+                                <option value="出身大学">🎓 出身大学別 勢力図</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <div class="stats-table-container max-h-table">
+                    <table id="fanzone-school-table">
+                        <thead>
+                            <tr>
+                                <th>順位</th>
+                                <th>出身校名</th>
+                                <th>現役人数</th>
+                                <th>総得点 (通算)</th>
+                                <th>1人あたり平均PPG</th>
+                                <th>総リバウンド</th>
+                                <th>総アシスト</th>
+                                <th>所属選手一覧 (クリックで詳細へ)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </div>
         </section>
     </main>
@@ -1059,10 +1162,10 @@
     </div>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル -->
-    <script src="js/data.js?v=20261125"></script>
-    <script src="js/pbp_data.js?v=20261125"></script>
+    <script src="js/data.js?v=20261127"></script>
+    <script src="js/pbp_data.js?v=20261127"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=20261125"></script>
+    <script src="js/main.js?v=20261127"></script>
 </body>
 
 </html>
