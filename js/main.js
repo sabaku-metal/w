@@ -2915,10 +2915,9 @@ function initFanZoneSelects() {
             const meta = dateMetaMap[d];
             const dowPart = meta.dow ? `(${meta.dow})` : '';
             const weekPart = meta.week ? ` [${meta.week}]` : '';
-            const cityPart = meta.cities.size > 0 ? ` 📍${[...meta.cities].join('・')}` : '';
             const opt = document.createElement('option');
             opt.value = d;
-            opt.textContent = `${d}${dowPart}${weekPart} 開催試合${cityPart}`;
+            opt.textContent = `${d}${dowPart}${weekPart} 開催試合`;
             dateSelect.appendChild(opt);
         });
     }
@@ -3259,7 +3258,7 @@ function renderFanZoneSchedule() {
     });
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:20px; color:#64748b;">条件に一致する試合スケジュールがありません。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">条件に一致する試合スケジュールがありません。</td></tr>`;
         return;
     }
 
@@ -3295,7 +3294,6 @@ function renderFanZoneSchedule() {
             <td style="text-align:left; font-weight:800;">${awayLogo}${s['AWAY']}</td>
             <td style="text-align:left;"><span class="venue-tag">📍 ${s['会場名']}</span></td>
             <td style="text-align:center;"><span class="city-pill">${s['開催都市']}</span></td>
-            <td style="text-align:left; font-size:11.5px; color:#b45309;">${s['備考'] || ''}</td>
             <td style="text-align:center;">${previewBtnHtml}</td>
         `;
 
