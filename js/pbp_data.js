@@ -41684,28 +41684,6 @@ window.ENEOS_PBP_BUNDLE = {
             "duration_str": "1分56秒"
           }
         ],
-        "#25 山下": [
-          {
-            "q_start": "Q4",
-            "q_idx_start": 4,
-            "start_sec": 53,
-            "start_time_str": "0:53",
-            "e_score_start": 58,
-            "o_score_start": 78,
-            "sec": 53,
-            "gf": 0,
-            "ga": 2,
-            "events": [],
-            "exit_trigger": "試合終了",
-            "q_end": "Q4",
-            "end_sec": 0,
-            "end_time_str": "0:00",
-            "e_score_end": 58,
-            "o_score_end": 80,
-            "plus_minus": -2,
-            "duration_str": "0分53秒"
-          }
-        ],
         "#7 宮城": [
           {
             "q_start": "Q4",
@@ -41726,6 +41704,28 @@ window.ENEOS_PBP_BUNDLE = {
             "o_score_end": 80,
             "plus_minus": -2,
             "duration_str": "0分41秒"
+          }
+        ],
+        "#25 山下": [
+          {
+            "q_start": "Q4",
+            "q_idx_start": 4,
+            "start_sec": 53,
+            "start_time_str": "0:53",
+            "e_score_start": 58,
+            "o_score_start": 78,
+            "sec": 53,
+            "gf": 0,
+            "ga": 2,
+            "events": [],
+            "exit_trigger": "試合終了",
+            "q_end": "Q4",
+            "end_sec": 0,
+            "end_time_str": "0:00",
+            "e_score_end": 58,
+            "o_score_end": 80,
+            "plus_minus": -2,
+            "duration_str": "0分53秒"
           }
         ]
       },
@@ -49096,28 +49096,6 @@ window.ENEOS_PBP_BUNDLE = {
             "duration_str": "1分26秒"
           }
         ],
-        "#25 山下": [
-          {
-            "q_start": "Q4",
-            "q_idx_start": 4,
-            "start_sec": 70,
-            "start_time_str": "1:10",
-            "e_score_start": 64,
-            "o_score_start": 89,
-            "sec": 70,
-            "gf": 2,
-            "ga": 5,
-            "events": [],
-            "exit_trigger": "試合終了",
-            "q_end": "Q4",
-            "end_sec": 0,
-            "end_time_str": "0:00",
-            "e_score_end": 66,
-            "o_score_end": 94,
-            "plus_minus": -3,
-            "duration_str": "1分10秒"
-          }
-        ],
         "#7 宮城": [
           {
             "q_start": "Q4",
@@ -49132,6 +49110,28 @@ window.ENEOS_PBP_BUNDLE = {
             "events": [
               "0:01 TO"
             ],
+            "exit_trigger": "試合終了",
+            "q_end": "Q4",
+            "end_sec": 0,
+            "end_time_str": "0:00",
+            "e_score_end": 66,
+            "o_score_end": 94,
+            "plus_minus": -3,
+            "duration_str": "1分10秒"
+          }
+        ],
+        "#25 山下": [
+          {
+            "q_start": "Q4",
+            "q_idx_start": 4,
+            "start_sec": 70,
+            "start_time_str": "1:10",
+            "e_score_start": 64,
+            "o_score_start": 89,
+            "sec": 70,
+            "gf": 2,
+            "ga": 5,
+            "events": [],
             "exit_trigger": "試合終了",
             "q_end": "Q4",
             "end_sec": 0,
