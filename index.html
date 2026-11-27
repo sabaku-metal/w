@@ -32,6 +32,9 @@
                     </label>
                 </div>
                 <div class="csv-upload-box">
+                    <button type="button" id="open-nba-tab-btn" class="btn-glossary-trigger btn-nba-trigger" data-tab="tab-nba">
+                        🎯 NBA「ヒーブ・ルール」特化分析
+                    </button>
                     <button type="button" id="open-glossary-btn" class="btn-glossary-trigger">
                         📖 TS%・TRなどの用語集はこちらをクリック
                     </button>
@@ -50,26 +53,44 @@
             <button class="tab-btn" data-tab="tab-team">
                 🏀 3. チーム別・リーグ傾向
             </button>
-            <button class="tab-btn" data-tab="tab-nba">
-                🎯 4. NBA「ヒーブ・ルール」特化分析
+            <button class="tab-btn" data-tab="tab-fanzone">
+                🌟 4. ファンゾーン (日程&amp;対戦予習・学閥)
             </button>
             <button class="tab-btn" data-tab="tab-pbp">
                 ⚡ 5. ENEOS PBP高度分析 (6軸解析)
-            </button>
-            <button class="tab-btn" data-tab="tab-fanzone">
-                🌟 6. ファンゾーン (ベスト5・対戦予習・学閥)
             </button>
         </nav>
     </header>
 
     <main class="container">
-        <!-- リーグ全体KPIサマリーバー -->
-        <section id="kpi-summary-bar" class="kpi-grid"></section>
-
         <!-- =========================================================
              TAB 1: 選手比較・リーグ俯瞰ダッシュボード
              ========================================================= -->
         <section id="tab-compare" class="tab-panel active">
+            <!-- リーグ全体KPIサマリーバー (各部門リーダー) -->
+            <section id="kpi-summary-bar" class="kpi-grid"></section>
+
+            <!-- 試合日別ベスト5 & 急上昇(Hot)選手 -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">🔥 試合日別「ベスト5（Team of the Day）」＆「急上昇ブレイク選手（Hot Players）」</h2>
+                        <p class="section-desc">指定した試合日（開催会場・開始時間付き）において総合貢献度（EFF）が最も高かった5名と、直近2試合でシーズン平均から大きく得点を伸ばしている注目選手です。</p>
+                    </div>
+                    <div class="ranking-controls">
+                        <label>📅 対象試合日:
+                            <select id="fanzone-date-select"></select>
+                        </label>
+                    </div>
+                </div>
+
+                <h3 class="fanzone-subhead">👑 Team of the Day（当日ベスト5）</h3>
+                <div id="fanzone-best5-grid" class="best5-grid"></div>
+
+                <h3 class="fanzone-subhead" style="margin-top: 22px;">📈 直近2試合の急上昇・ブレイク選手 TOP6（Hot Players / 対シーズン平均比）</h3>
+                <div id="fanzone-hot-grid" class="hot-players-grid"></div>
+            </div>
+
             <div class="control-panel">
                 <div class="control-group">
                     <label class="group-label">1. 表示スタッツ基準 &amp; 出場時間フィルタ</label>
@@ -380,7 +401,8 @@
                     <table id="player-gamelog-table">
                         <thead>
                             <tr>
-                                <th>試合日</th>
+                                <th>試合日 (節)</th>
+                                <th>会場 (開催都市)</th>
                                 <th>対戦相手</th>
                                 <th>結果</th>
                                 <th>起用</th>
@@ -904,36 +926,15 @@
         </section>
 
         <!-- =========================================================
-             TAB 6: ファンゾーン（節別ベスト5・急上昇選手・対戦カード予習・学閥勢力図）
+             TAB 4: ファンゾーン（対戦カード予習・試合日程&会場・学閥勢力図）
              ========================================================= -->
         <section id="tab-fanzone" class="tab-panel">
-            <!-- 1. 試合日別ベスト5 & 急上昇(Hot)選手 -->
-            <div class="card-section">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">🔥 試合日別「ベスト5（Team of the Day）」＆「急上昇ブレイク選手（Hot Players）」</h2>
-                        <p class="section-desc">指定した試合日において総合貢献度（EFF）が最も高かった5名と、直近2試合でシーズン平均から大きく得点を伸ばしている注目選手です。</p>
-                    </div>
-                    <div class="ranking-controls">
-                        <label>📅 対象試合日:
-                            <select id="fanzone-date-select"></select>
-                        </label>
-                    </div>
-                </div>
-
-                <h3 class="fanzone-subhead">👑 Team of the Day（当日ベスト5）</h3>
-                <div id="fanzone-best5-grid" class="best5-grid"></div>
-
-                <h3 class="fanzone-subhead" style="margin-top: 22px;">📈 直近2試合の急上昇・ブレイク選手 TOP6（Hot Players / 対シーズン平均比）</h3>
-                <div id="fanzone-hot-grid" class="hot-players-grid"></div>
-            </div>
-
-            <!-- 2. 対戦カード・マッチアップ予習 (Team A vs Team B) -->
-            <div class="card-section">
+            <!-- 1. 対戦カード・マッチアップ予習 (Team A vs Team B) -->
+            <div class="card-section" id="fanzone-matchup-section">
                 <div class="section-header">
                     <div>
                         <h2 class="section-title">⚔️ 観戦のお供に！「対戦カード・マッチアップ予習（Team A vs Team B）」</h2>
-                        <p class="section-desc">2チームを選択すると、直接対決スコア・主力選手マッチアップ・古巣対決や同じ高校/大学出身の「同窓・同期因縁ストーリー」を自動抽出します。</p>
+                        <p class="section-desc">2チームを選択すると、今後の対戦日程（開始時間・会場名・開催都市）・直接対決スコア・主力選手マッチアップ・古巣や同窓の「因縁ストーリー」を自動抽出します。</p>
                     </div>
                     <div class="matchup-selectors">
                         <select id="matchup-team-a"></select>
@@ -942,7 +943,7 @@
                     </div>
                 </div>
 
-                <!-- 直接対決結果 & チーム比較 -->
+                <!-- 直接対決結果 & 今後の試合日程・会場 & チーム比較 -->
                 <div id="matchup-overview-box" class="matchup-overview-box"></div>
 
                 <div class="charts-grid two-col" style="margin-top: 16px;">
@@ -954,6 +955,62 @@
                         <h3 class="pbp-subtitle">💡 この対戦カードの注目ストーリー（古巣対決・同窓対決・同期対決）</h3>
                         <div id="matchup-storylines" class="storylines-box"></div>
                     </div>
+                </div>
+            </div>
+
+            <!-- 3. 2026-27 シーズン公式試合日程・開始時間・会場スケジュール -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">🗓️ 2026-27 Wリーグ 公式試合日程・開始時間・会場スケジュール一覧</h2>
+                        <p class="section-desc">各節の開始時間・HOME/AWAY・会場名・開催都市・試合結果の一覧です。「⚔️ このカードを予習」ボタンをクリックすると上の対戦カード予習へ即座にセットされます。</p>
+                    </div>
+                    <div class="schedule-filters">
+                        <label>リーグ:
+                            <select id="fanzone-sched-league">
+                                <option value="プレミア" selected>Wリーグ プレミア</option>
+                                <option value="フューチャー">Wリーグ フューチャー</option>
+                                <option value="all">すべて (プレミア＋フューチャー)</option>
+                            </select>
+                        </label>
+                        <label>週 (節):
+                            <select id="fanzone-sched-week">
+                                <option value="all">すべての週 (全節)</option>
+                            </select>
+                        </label>
+                        <label>チーム:
+                            <select id="fanzone-sched-team">
+                                <option value="all">すべてのチーム</option>
+                            </select>
+                        </label>
+                        <label>状態:
+                            <select id="fanzone-sched-status">
+                                <option value="all" selected>全試合 (結果＋今後の予定)</option>
+                                <option value="upcoming">今後の開催予定のみ</option>
+                                <option value="played">試合終了 (結果あり) のみ</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <div class="stats-table-container max-h-table">
+                    <table id="fanzone-schedule-table">
+                        <thead>
+                            <tr>
+                                <th>週</th>
+                                <th>リーグ</th>
+                                <th>試合日 (曜)</th>
+                                <th>開始時間</th>
+                                <th>HOME</th>
+                                <th>スコア / 状態</th>
+                                <th>AWAY</th>
+                                <th>会場名</th>
+                                <th>開催都市</th>
+                                <th>備考</th>
+                                <th>対戦予習</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
                 </div>
             </div>
 
