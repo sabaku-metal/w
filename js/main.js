@@ -1134,6 +1134,11 @@ function renderPlayerProfileCard(player) {
            </div>`
         : `<div class="jersey-circle">#${player['背番号']}</div>`;
 
+    const pos = player['ポジション'] && player['ポジション'] !== '-' ? player['ポジション'] : '-';
+    const enName = player['英語名'] || '';
+    const height = player['身長'] || '-';
+    const blood = player['血液型'] && player['血液型'] !== '-' ? `${player['血液型']}型` : '-';
+    const courtName = player['コートネーム'] || '-';
     const bday = player['生年月日'] || '-';
     const ageStr = calcAgeFromBirthday(bday);
     const cohortYr = getPlayerCohortYear(player);
@@ -1142,17 +1147,40 @@ function renderPlayerProfileCard(player) {
     const career = player['プレイ歴'] || '-';
     const styleBadgesHtml = getPlayerStyleBadges(player);
 
+    const posBadgeHtml = pos !== '-' ? `<span class="profile-pos-badge">${pos}</span>` : '';
+    const enNameHtml = enName ? `<span class="profile-name-en">${enName}</span>` : '';
+
     container.innerHTML = `
         <div class="profile-top">
             <div class="profile-identity">
                 ${avatarHtml}
                 <div>
-                    <h2 class="profile-name">${player['選手名']}</h2>
+                    <div class="profile-name-row">
+                        <h2 class="profile-name">${player['選手名']}</h2>
+                        ${posBadgeHtml}
+                        ${enNameHtml}
+                    </div>
                     <div class="profile-team">
                         ${getTeamLogoHtml(player, 'team-logo-profile')}${player['チーム名']} | 出場: ${player['出場試合数']}試合 (先発 ${player['先発試合数']}試合 / ベンチ入り ${player['ベンチ入り試合数']}試合)
                     </div>
                     ${styleBadgesHtml}
                     <div class="profile-bio-grid">
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">ポジション</span>
+                            <span>${pos}</span>
+                        </div>
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">身長</span>
+                            <span>${height}</span>
+                        </div>
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">コートネーム</span>
+                            <span>${courtName}</span>
+                        </div>
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">血液型</span>
+                            <span>${blood}</span>
+                        </div>
                         <div class="profile-bio-item">
                             <span class="profile-bio-label">生年月日</span>
                             <span>${bday}${ageStr}${cohortBadge}</span>
@@ -1161,7 +1189,7 @@ function renderPlayerProfileCard(player) {
                             <span class="profile-bio-label">出身地</span>
                             <span>${hometown}</span>
                         </div>
-                        <div class="profile-bio-item">
+                        <div class="profile-bio-item" style="flex-basis: 100%;">
                             <span class="profile-bio-label">プレイ歴</span>
                             <span>${career}</span>
                         </div>
