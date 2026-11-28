@@ -16,11 +16,19 @@ const TEAM_COLORS = {
     'シャンソン化粧品 シャンソンVマジック': '#ec4899',
     'トヨタ紡織 サンシャインラビッツ': '#ea580c',
     '日立ハイテク クーガーズ': '#2563eb',
-    'アイシン ウィングス': '#0284c7'
+    'アイシン ウィングス': '#0284c7',
+    '三菱電機 コアラーズ': '#dc2626',
+    '東京羽田ヴィッキーズ': '#0284c7',
+    '山梨クィーンビーズ': '#7c3aed',
+    'プレステージインターナショナル アランマーレ': '#ea580c',
+    '新潟アルビレックスBBラビッツ': '#d97706',
+    '広島イーグレッツ': '#e11d48',
+    'SMBC TOKYO SOLUA': '#059669'
 };
 
 let APP_STATE = {
     bundle: null,
+    league: 'premier',    // 'premier' | 'future'
     players: [],
     teams: [],
     heaveEvents: [],
@@ -71,13 +79,49 @@ function loadInitialData() {
 
 function hydrateBundle(bundle, sourceLabel) {
     APP_STATE.bundle = bundle;
-    APP_STATE.players = bundle.players || [];
-    APP_STATE.teams = bundle.teams || [];
-    APP_STATE.heaveEvents = bundle.heave_events || [];
     APP_STATE.schedule = bundle.schedule || [];
 
     const badge = document.getElementById('data-source-badge');
     if (badge) badge.textContent = sourceLabel;
+
+    applyLeagueDivision(APP_STATE.league || 'premier');
+}
+
+function applyLeagueDivision(leagueKey) {
+    if (!APP_STATE.bundle) return;
+    APP_STATE.league = leagueKey;
+
+    const divData = APP_STATE.bundle[leagueKey] || APP_STATE.bundle;
+    APP_STATE.players = divData.players || APP_STATE.bundle.players || [];
+    APP_STATE.teams = divData.teams || APP_STATE.bundle.teams || [];
+    APP_STATE.heaveEvents = divData.heave_events || APP_STATE.bundle.heave_events || [];
+
+    APP_STATE.teamFilter = 'all';
+    APP_STATE.cohortFilter = 'all';
+    APP_STATE.schoolFilter = 'all';
+    APP_STATE.searchQuery = '';
+    const searchInput = document.getElementById('player-search-input');
+    if (searchInput) searchInput.value = '';
+
+    // ヘッダーバッジ・タブ3タイトル・スケジュール初期フィルタ更新
+    const isFuture = leagueKey === 'future';
+    const brandBadge = document.getElementById('header-brand-badge');
+    if (brandBadge) {
+        brandBadge.textContent = isFuture ? 'W LEAGUE FUTURE ANALYTICS' : 'W LEAGUE PREMIER ANALYTICS';
+    }
+    const tab3Title = document.getElementById('tab3-league-title');
+    if (tab3Title) {
+        tab3Title.textContent = `Wリーグ ${isFuture ? 'フューチャー' : 'プレミア'} 全${APP_STATE.teams.length}チーム 総合スタッツ一覧`;
+    }
+    const schedLeagueSel = document.getElementById('fanzone-sched-league');
+    if (schedLeagueSel) {
+        schedLeagueSel.value = isFuture ? 'フューチャー' : 'プレミア';
+    }
+
+    // ラジオボタンの同期
+    document.querySelectorAll('input[name="league_div"]').forEach(r => {
+        r.checked = (r.value === leagueKey);
+    });
 
     // 初期選択: 平均10分以上の得点上位4名
     const eligible = APP_STATE.players
@@ -98,6 +142,16 @@ function hydrateBundle(bundle, sourceLabel) {
 
     populateSelectMenus();
     renderAll();
+
+    // 表示中タブのPlotlyリサイズ
+    setTimeout(() => {
+        const activePanel = document.getElementById(APP_STATE.activeTab);
+        if (activePanel) {
+            activePanel.querySelectorAll('.js-plotly-plot').forEach(plotDiv => {
+                Plotly.Plots.resize(plotDiv);
+            });
+        }
+    }, 50);
 }
 
 // -------------------------------------------------------------------------
@@ -110,6 +164,13 @@ function bindGlobalEvents() {
             if (btn.dataset.tab) {
                 switchTab(btn.dataset.tab);
             }
+        });
+    });
+
+    // ディビジョン切替 (プレミア vs フューチャー)
+    document.querySelectorAll('input[name="league_div"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            applyLeagueDivision(e.target.value);
         });
     });
 
@@ -3274,7 +3335,12 @@ function renderFanZoneSchedule() {
     const statusVal = document.getElementById('fanzone-sched-status')?.value || 'all';
 
     const teamObjMap = {};
-    APP_STATE.teams.forEach(t => { teamObjMap[t['チーム名']] = t; });
+    const allTeamsList = [
+        ...(APP_STATE.bundle?.premier?.teams || []),
+        ...(APP_STATE.bundle?.future?.teams || []),
+        ...APP_STATE.teams
+    ];
+    allTeamsList.forEach(t => { teamObjMap[t['チーム名']] = t; });
 
     const filtered = (APP_STATE.schedule || []).filter(s => {
         if (leagueVal !== 'all' && s['リーグ'] !== leagueVal) return false;
@@ -3303,8 +3369,9 @@ function renderFanZoneSchedule() {
         }
 
         const canPreview = Boolean(homeTeamObj && awayTeamObj);
+        const targetDiv = s['リーグ'] === 'プレミア' ? 'premier' : 'future';
         const previewBtnHtml = canPreview
-            ? `<button type="button" class="btn-matchup-jump" data-home="${s['HOME正式名']}" data-away="${s['AWAY正式名']}">⚔️ 対戦予習</button>`
+            ? `<button type="button" class="btn-matchup-jump" data-div="${targetDiv}" data-home="${s['HOME正式名']}" data-away="${s['AWAY正式名']}">⚔️ 対戦予習</button>`
             : `<span style="color:#94a3b8; font-size:11px;">-</span>`;
 
         const leagueBadge = s['リーグ'] === 'プレミア'
@@ -3328,6 +3395,9 @@ function renderFanZoneSchedule() {
         const btn = tr.querySelector('.btn-matchup-jump');
         if (btn) {
             btn.addEventListener('click', () => {
+                if (btn.dataset.div && btn.dataset.div !== APP_STATE.league) {
+                    applyLeagueDivision(btn.dataset.div);
+                }
                 const selA = document.getElementById('matchup-team-a');
                 const selB = document.getElementById('matchup-team-b');
                 if (selA && selB) {

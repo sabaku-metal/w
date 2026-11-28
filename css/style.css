@@ -125,6 +125,23 @@ body {
     box-shadow: 0 2px 6px rgba(59, 130, 246, 0.4);
 }
 
+.league-division-toggle {
+    border-color: rgba(250, 204, 21, 0.45);
+    background: rgba(15, 23, 42, 0.6);
+}
+
+.pill-league input[value="premier"]:checked+span {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.5);
+}
+
+.pill-league input[value="future"]:checked+span {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.5);
+}
+
 .csv-upload-box {
     display: flex;
     align-items: center;

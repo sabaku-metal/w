@@ -12,6 +12,9 @@ img/
 # org_data内の元データCSV・PBPテキスト・分析メモ（Web公開には player_images/ と team_logos/ のみ使用）
 org_data/*.csv
 org_data/*.txt
+org_data/**/*.txt
+org_data/pbp_eneos/
+org_data/pbp_data/
 org_data/*.md
 org_data/player_images_orig_backup/
 org_data/player_images_illust_backup/

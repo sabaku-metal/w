@@ -8,18 +8,29 @@
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202611280848">
+    <link rel="stylesheet" href="css/style.css?v=202611281932">
 </head>
 
 <body>
     <header class="app-header">
         <div class="header-inner">
             <div class="brand-area">
-                <div class="brand-badge">W LEAGUE PREMIER ANALYTICS</div>
+                <div id="header-brand-badge" class="brand-badge">W LEAGUE PREMIER ANALYTICS</div>
                 <h1>Wリーグ26−27シーズン 選手・チーム総合分析ダッシュボード</h1>
                 <p class="subtitle">ポジションレス指標・個人ゲームログ・チーム傾向・NBA「ヒーブ・ルール（Heave Rule）」補正を統合したインタラクティブ分析</p>
             </div>
             <div class="header-actions">
+                <div class="global-rule-toggle league-division-toggle" title="分析対象のディビジョン（Wリーグ プレミア / フューチャー）を切り替えます">
+                    <span class="toggle-label">ディビジョン:</span>
+                    <label class="pill-radio pill-league">
+                        <input type="radio" name="league_div" value="premier" checked>
+                        <span>🏆 プレミア</span>
+                    </label>
+                    <label class="pill-radio pill-league">
+                        <input type="radio" name="league_div" value="future">
+                        <span>🌱 フューチャー</span>
+                    </label>
+                </div>
                 <div class="global-rule-toggle" title="全体のシュート効率指標（3P%, eFG%, TS%）の計算ルールを切り替えます">
                     <span class="toggle-label">集計ルール:</span>
                     <label class="pill-radio">
@@ -438,7 +449,7 @@
             <div class="card-section">
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">Wリーグ プレミア 全8チーム 総合スタッツ一覧</h2>
+                        <h2 id="tab3-league-title" class="section-title">Wリーグ プレミア 全8チーム 総合スタッツ一覧</h2>
                         <p class="section-desc">1試合平均のチームスタッツと勝敗・得失点差・独自指標の比較です（列クリックでソート可能）。</p>
                     </div>
                 </div>
@@ -1218,10 +1229,10 @@
     </div>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル -->
-    <script src="js/data.js?v=202611280848"></script>
-    <script src="js/pbp_data.js?v=202611280848"></script>
+    <script src="js/data.js?v=202611281932"></script>
+    <script src="js/pbp_data.js?v=202611281932"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202611280848"></script>
+    <script src="js/main.js?v=202611281932"></script>
 </body>
 
 </html>
