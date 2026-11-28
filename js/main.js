@@ -1530,7 +1530,6 @@ function renderPlayerGameLogTable(player) {
 
         tr.innerHTML = `
             <td>${g['試合日']}${weekLabel}</td>
-            <td style="text-align:left;">${venueLabel}</td>
             <td style="text-align:left;">${haBadge}${g['対戦相手']}</td>
             <td style="text-align:center;"><span class="wl-badge ${wlClass}">${g['勝敗']} ${g['スコア']}</span></td>
             <td style="text-align:center;">${g['先発'] ? '★先発' : (g['出場フラグ'] ? 'ベンチ' : 'DNP')}</td>
@@ -1551,6 +1550,7 @@ function renderPlayerGameLogTable(player) {
             <td>${g['ターンオーバー数']}</td>
             <td>${g['ファウル数']}</td>
             <td style="font-weight:700;">${g['EFF']}</td>
+            <td style="text-align:left;">${venueLabel}</td>
         `;
         tbody.appendChild(tr);
     });
