@@ -3090,25 +3090,31 @@ function renderFanZoneBest5AndHot() {
     if (!dateSelect || !best5Grid || !hotGrid) return;
 
     const targetDate = dateSelect.value;
-    const best5Title = document.getElementById('fanzone-best5-title');
-    if (best5Title && targetDate) {
-        const parts = targetDate.split('/');
-        if (parts.length === 3) {
-            const yy = parts[0].slice(-2);
-            const mm = parseInt(parts[1], 10);
-            const dd = parseInt(parts[2], 10);
-            best5Title.textContent = `👑 ${yy}' ${mm}/${dd} Best 5`;
-        } else {
-            best5Title.textContent = `👑 ${targetDate} Best 5`;
-        }
-    }
     const dayPerformances = [];
+    let targetDow = '';
     APP_STATE.players.forEach(p => {
         const g = (p['試合ログ'] || []).find(log => log['試合日'] === targetDate && log['出場フラグ']);
         if (g) {
+            if (!targetDow && g['曜日']) targetDow = g['曜日'];
             dayPerformances.push({ player: p, game: g });
         }
     });
+
+    const best5Title = document.getElementById('fanzone-best5-title');
+    if (best5Title && targetDate) {
+        const dotDate = targetDate.replace(/\//g, '.');
+        if (!targetDow) {
+            const parts = targetDate.split('/');
+            if (parts.length === 3) {
+                const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+                if (!isNaN(dt.getTime())) {
+                    targetDow = ['日', '月', '火', '水', '木', '金', '土'][dt.getDay()];
+                }
+            }
+        }
+        const dowPart = targetDow ? `(${targetDow})` : '';
+        best5Title.textContent = `👑 ${dotDate}${dowPart} Best 5`;
+    }
 
     dayPerformances.sort((a, b) => {
         if (b.game['EFF'] !== a.game['EFF']) return b.game['EFF'] - a.game['EFF'];
