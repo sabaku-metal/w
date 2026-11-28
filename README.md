@@ -1,2 +1,2 @@
-# w-league-premier
+# w
 Wリーグ　個人スタッツ　分析ツール
