@@ -3090,6 +3090,18 @@ function renderFanZoneBest5AndHot() {
     if (!dateSelect || !best5Grid || !hotGrid) return;
 
     const targetDate = dateSelect.value;
+    const best5Title = document.getElementById('fanzone-best5-title');
+    if (best5Title && targetDate) {
+        const parts = targetDate.split('/');
+        if (parts.length === 3) {
+            const yy = parts[0].slice(-2);
+            const mm = parseInt(parts[1], 10);
+            const dd = parseInt(parts[2], 10);
+            best5Title.textContent = `👑 ${yy}' ${mm}/${dd} Best 5`;
+        } else {
+            best5Title.textContent = `👑 ${targetDate} Best 5`;
+        }
+    }
     const dayPerformances = [];
     APP_STATE.players.forEach(p => {
         const g = (p['試合ログ'] || []).find(log => log['試合日'] === targetDate && log['出場フラグ']);
@@ -3108,16 +3120,12 @@ function renderFanZoneBest5AndHot() {
         const p = item.player;
         const g = item.game;
         const wlBadge = `<span class="wl-badge ${g['勝敗'] === 'W' ? 'wl-w' : 'wl-l'}">${g['勝敗']} ${g['スコア']}</span>`;
-        const venueLine = g['会場名']
-            ? `<div style="font-size:11px; color:#475569; margin-bottom:6px;">📍${g['会場名']}${g['開催都市'] ? ` (${g['開催都市']})` : ''}${g['開始時間'] ? ` 🕒${g['開始時間']}` : ''}</div>`
-            : '';
         return `
             <div class="best5-card" data-jump="${p['選手名']}">
                 <span class="best5-rank-ribbon">${idx === 0 ? '👑 MVP' : `BEST #${idx + 1}`}</span>
                 ${getPlayerPhotoHtml(p, 'best5-avatar')}
                 <div class="best5-name">#${p['背番号']} ${p['選手名']}</div>
                 <div class="best5-team">${getTeamLogoHtml(p, 'team-logo-inline')}${p['チーム名'].split(' ')[0]} | vs ${g['対戦相手'].split(' ')[0]} ${wlBadge}</div>
-                ${venueLine}
                 <div class="best5-statline">
                     <span style="color:#e11d48; font-size:14px;">${g['ポイント']} PTS</span> /
                     ${g['トータルリバウンド数']} REB / ${g['アシスト数']} AST<br>
