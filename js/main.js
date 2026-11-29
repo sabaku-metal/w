@@ -193,6 +193,24 @@ function bindGlobalEvents() {
     const openGlossaryBtn = document.getElementById('open-glossary-btn');
     const closeGlossaryBtn = document.getElementById('close-glossary-btn');
 
+    // ページトップへ戻るボタン
+    const backToTopBtn = document.getElementById('back-to-top-btn');
+    if (backToTopBtn) {
+        const toggleBackToTop = () => {
+            if (window.scrollY > 250) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        };
+        window.addEventListener('scroll', toggleBackToTop, { passive: true });
+        toggleBackToTop();
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
     if (openGlossaryBtn && glossaryModal) {
         openGlossaryBtn.addEventListener('click', () => {
             glossaryModal.classList.add('open');
