@@ -793,6 +793,8 @@ tr:hover {
     border: 1px solid var(--border-color);
     box-shadow: var(--shadow-sm);
     margin-bottom: 18px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .selector-group {
@@ -801,11 +803,19 @@ tr:hover {
     gap: 8px;
     font-size: 13.5px;
     font-weight: 700;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.selector-group label {
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .selector-group select {
     flex: 1;
-    min-width: 220px;
+    min-width: 180px;
+    max-width: 100%;
 }
 
 .profile-card {
@@ -1998,6 +2008,48 @@ tr:hover {
 
     .glossary-cards {
         grid-template-columns: 1fr;
+    }
+
+    .player-selector-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .selector-group {
+        width: 100%;
+        max-width: 100% !important;
+    }
+
+    .selector-group select {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .player-selector-bar .btn-secondary {
+        width: 100%;
+        text-align: center;
+    }
+
+    .pbp-hero-text,
+    .pbp-controls-card,
+    .nba-banner-text,
+    .nba-mini-kpis,
+    .control-group {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .pbp-ctrl-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+    }
+
+    .pbp-ctrl-row select {
+        max-width: 100%;
+        width: 100%;
     }
 
     .back-to-top-btn {
