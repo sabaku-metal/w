@@ -145,13 +145,20 @@ function applyLeagueDivision(leagueKey) {
 
     // 表示中タブのPlotlyリサイズ
     setTimeout(() => {
-        const activePanel = document.getElementById(APP_STATE.activeTab);
-        if (activePanel) {
-            activePanel.querySelectorAll('.js-plotly-plot').forEach(plotDiv => {
-                Plotly.Plots.resize(plotDiv);
-            });
-        }
+        resizeActiveTabPlots();
     }, 50);
+}
+
+function resizeActiveTabPlots() {
+    const activePanel = document.getElementById(APP_STATE.activeTab);
+    if (!activePanel || typeof Plotly === 'undefined') return;
+    activePanel.querySelectorAll('.js-plotly-plot').forEach(plotDiv => {
+        try {
+            Plotly.Plots.resize(plotDiv);
+        } catch (e) {
+            // ignore hidden plot resize error
+        }
+    });
 }
 
 // -------------------------------------------------------------------------
@@ -210,6 +217,15 @@ function bindGlobalEvents() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
     }
+
+    // ウィンドウリサイズ・画面回転時にアクティブタブ内の全Plotlyグラフをコンテナ幅に合わせて再計算
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            resizeActiveTabPlots();
+        }, 100);
+    });
 
     if (openGlossaryBtn && glossaryModal) {
         openGlossaryBtn.addEventListener('click', () => {
@@ -420,12 +436,7 @@ function switchTab(tabId) {
 
     // 表示されたタブ内のPlotlyチャートをリサイズ
     setTimeout(() => {
-        const activePanel = document.getElementById(tabId);
-        if (activePanel) {
-            activePanel.querySelectorAll('.js-plotly-plot').forEach(plotDiv => {
-                Plotly.Plots.resize(plotDiv);
-            });
-        }
+        resizeActiveTabPlots();
     }, 50);
 }
 
