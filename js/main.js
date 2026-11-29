@@ -1735,7 +1735,7 @@ function renderTeamHeatmapChart() {
         texttemplate: '%{text}',
         type: 'heatmap',
         colorscale: 'RdBu',
-        reversescale: true,
+        reversescale: false,
         zmid: 0,
         colorbar: { title: '偏差(Z)' },
         hovertemplate: '<b>%{y}</b> - %{x}<br>実数値: %{text} (Zスコア: %{z})<extra></extra>'
