@@ -547,6 +547,26 @@ function populateSelectMenus() {
     initFanZoneSelects();
 }
 
+function getTeamNickname(teamName) {
+    const t = String(teamName || '');
+    if (t.includes('SMBC') || t.includes('SOLUA')) return 'SOLUA';
+    if (t.includes('イーグレッツ') || t.includes('広島') || t.includes('姫路')) return 'イーグレッツ';
+    if (t.includes('新潟') || t.includes('BBラビッツ') || t.includes('ＢＢラビッツ')) return 'ＢＢラビッツ';
+    if (t.includes('三菱電機') || t.includes('コアラーズ')) return 'コアラーズ';
+    if (t.includes('アランマーレ')) return 'アランマーレ';
+    if (t.includes('山梨') || t.includes('クィーンビーズ')) return 'クィーンビーズ';
+    if (t.includes('東京羽田') || t.includes('ヴィッキーズ')) return 'ヴィッキーズ';
+    if (t.includes('日立ハイテク') || t.includes('クーガーズ')) return 'クーガーズ';
+    if (t.includes('アイシン') || t.includes('ウィングス')) return 'ウィングス';
+    if (t.includes('シャンソン') || t.includes('Vマジック')) return 'Vマジック';
+    if (t.includes('ENEOS') || t.includes('ＥＮＥＯＳ') || t.includes('サンフラワーズ')) return 'サンフラワーズ';
+    if (t.includes('トヨタ紡織') || t.includes('サンシャインラビッツ')) return 'サンシャインラビッツ';
+    if (t.includes('富士通') || t.includes('レッドウェーブ')) return 'レッドウェーブ';
+    if (t.includes('トヨタ自動車') || t.includes('アンテロープス')) return 'アンテロープス';
+    if (t.includes('デンソー') || t.includes('アイリス')) return 'アイリス';
+    return t;
+}
+
 function populateDetailPlayerSelect() {
     const teamVal = document.getElementById('detail-team-filter').value;
     const select = document.getElementById('detail-player-select');
@@ -558,7 +578,8 @@ function populateDetailPlayerSelect() {
     filtered.forEach(p => {
         const opt = document.createElement('option');
         opt.value = p['選手名'];
-        opt.textContent = `[${p['チーム名']}] #${p['背番号']} ${p['選手名']} (${p['ポイント'].toFixed(1)} PPG / 出場${p['出場試合数']}・先発${p['先発試合数']})`;
+        const teamNick = getTeamNickname(p['チーム名']);
+        opt.textContent = `[${teamNick}]#${p['背番号']} ${p['選手名']}`;
         select.appendChild(opt);
     });
 
