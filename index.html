@@ -8,7 +8,7 @@
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202611290917">
+    <link rel="stylesheet" href="css/style.css?v=202611291458">
 </head>
 
 <body>
@@ -656,6 +656,69 @@
             <!-- 試合サマリーバッジバー -->
             <div id="pbp-game-summary-bar" class="kpi-grid"></div>
 
+            <!-- クォーター別スコア推移 & リード/ビハインド時の勝率傾向 (全試合自動集計) -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">📈 クォーター別・前半/後半のスコア推移 ＆ リード／ビハインド時の勝率分析</h2>
+                        <p class="section-desc">
+                            各クォーター終了時点（1Q終了・前半折り返し・3Q終了）および各Q単体で「リード」「ビハインド」だった際の勝敗・勝率と、全試合のクォーター別得失点推移です（試合行クリックでその試合の6軸詳細に切替）。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 状況別勝率サマリーカード -->
+                <div id="pbp-quarter-winrate-cards" class="q-winrate-grid"></div>
+
+                <div class="charts-grid two-col" style="margin-top: 16px;">
+                    <div class="pbp-subcard">
+                        <h3 class="pbp-subtitle">🏆 局面別（リード / 同点 / ビハインド）の勝敗・勝率一覧</h3>
+                        <div class="stats-table-container">
+                            <table id="pbp-situation-winrate-table">
+                                <thead>
+                                    <tr>
+                                        <th>判定タイミング / 局面</th>
+                                        <th>平均スコア (ENEOS - 相手)</th>
+                                        <th>平均得失点差</th>
+                                        <th>リード時の勝敗 (勝率)</th>
+                                        <th>ビハインド時の勝敗 (勝率)</th>
+                                        <th>同点時の勝敗</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div id="pbp-quarter-avg-chart" class="chart-box" style="min-height: 290px;"></div>
+                    </div>
+                </div>
+
+                <div class="pbp-subcard" style="margin-top: 16px;">
+                    <h3 class="pbp-subtitle">🗓️ 全試合のクォーター別・前半／後半スコア推移一覧（行クリックで対象試合を切替）</h3>
+                    <div class="stats-table-container max-h-380">
+                        <table id="pbp-game-quarters-table">
+                            <thead>
+                                <tr>
+                                    <th>試合日</th>
+                                    <th>対戦相手</th>
+                                    <th>1Q</th>
+                                    <th>2Q</th>
+                                    <th>前半折り返し (点差)</th>
+                                    <th>3Q</th>
+                                    <th>4Q</th>
+                                    <th>後半計 (点差)</th>
+                                    <th>最終スコア</th>
+                                    <th>勝敗</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <!-- 軸1: On/Offコート得失点差 & ラインナップ相性 -->
             <div class="card-section">
                 <div class="section-header">
@@ -1242,10 +1305,10 @@
     </button>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル -->
-    <script src="js/data.js?v=202611290917"></script>
-    <script src="js/pbp_data.js?v=202611290917"></script>
+    <script src="js/data.js?v=202611291458"></script>
+    <script src="js/pbp_data.js?v=202611291458"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202611290917"></script>
+    <script src="js/main.js?v=202611291458"></script>
 </body>
 
 </html>

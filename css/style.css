@@ -1825,6 +1825,50 @@ tr:hover {
     background: #fff;
 }
 
+/* Quarter & Halftime Win-Rate Grid (ENEOS PBP Tab) */
+.q-winrate-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.q-winrate-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--primary-light);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow-sm);
+}
+
+.q-winrate-card.highlight-ht {
+    border-top-color: #f59e0b;
+    background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+}
+
+.q-winrate-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.q-winrate-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    padding: 4px 0;
+    border-bottom: 1px dashed #e2e8f0;
+}
+
+.q-winrate-row:last-child {
+    border-bottom: none;
+}
+
 /* Back to Top Floating Button */
 .back-to-top-btn {
     position: fixed;

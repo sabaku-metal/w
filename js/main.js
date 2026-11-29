@@ -2687,8 +2687,272 @@ function renderPbpTab() {
             : '<div class="stint-item">該当する終了間際3P試投はありません</div>'
     );
 
-    // 7. 全試合平均・通算 5-man ラインナップテーブル
+    // 7. 全試合平均・通算 5-man ラインナップテーブル & クォーター別勝率傾向
     renderSeason5ManTable();
+    renderPbpQuarterWinRateSection();
+}
+
+function renderPbpQuarterWinRateSection() {
+    if (!PBP_STATE.bundle || !PBP_STATE.bundle.games) return;
+    const cardsBox = document.getElementById('pbp-quarter-winrate-cards');
+    const sitTbody = document.querySelector('#pbp-situation-winrate-table tbody');
+    const gamesTbody = document.querySelector('#pbp-game-quarters-table tbody');
+    if (!cardsBox || !sitTbody || !gamesTbody) return;
+
+    const games = PBP_STATE.bundle.games;
+    const totalG = games.length;
+    if (totalG === 0) return;
+
+    // 各試合のQ1〜Q4得失点を算出
+    const gameQuarterRows = games.map(g => {
+        const qE = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
+        const qPmSum = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
+        Object.values(g.player_quarters || {}).forEach(qList => {
+            (qList || []).forEach(qItem => {
+                if (qE[qItem.q] !== undefined) {
+                    qE[qItem.q] += (qItem.pts || 0);
+                    qPmSum[qItem.q] += (qItem.pm || 0);
+                }
+            });
+        });
+        const qO = {};
+        const qDiff = {};
+        ['Q1', 'Q2', 'Q3', 'Q4'].forEach(qn => {
+            const teamPm = Math.round(qPmSum[qn] / 5);
+            qDiff[qn] = teamPm;
+            qO[qn] = qE[qn] - teamPm;
+        });
+
+        const h1E = qE.Q1 + qE.Q2;
+        const h1O = qO.Q1 + qO.Q2;
+        const h1Diff = h1E - h1O;
+
+        const q3CumE = h1E + qE.Q3;
+        const q3CumO = h1O + qO.Q3;
+        const q3CumDiff = q3CumE - q3CumO;
+
+        const h2E = qE.Q3 + qE.Q4;
+        const h2O = qO.Q3 + qO.Q4;
+        const h2Diff = h2E - h2O;
+
+        const isWin = g.result === 'W';
+        return {
+            game_id: g.game_id,
+            date: g.date,
+            opponent: g.opponent,
+            result: g.result,
+            isWin,
+            eneos_score: g.eneos_score,
+            opp_score: g.opp_score,
+            qE,
+            qO,
+            qDiff,
+            h1E,
+            h1O,
+            h1Diff,
+            q3CumE,
+            q3CumO,
+            q3CumDiff,
+            h2E,
+            h2O,
+            h2Diff
+        };
+    });
+
+    const calcSituation = (label, getE, getO, isCard = false, isHighlight = false) => {
+        let leadW = 0, leadL = 0;
+        let trailW = 0, trailL = 0;
+        let tieW = 0, tieL = 0;
+        let sumE = 0, sumO = 0;
+
+        gameQuarterRows.forEach(r => {
+            const eVal = getE(r);
+            const oVal = getO(r);
+            const d = eVal - oVal;
+            sumE += eVal;
+            sumO += oVal;
+            if (d > 0) {
+                if (r.isWin) leadW++; else leadL++;
+            } else if (d < 0) {
+                if (r.isWin) trailW++; else trailL++;
+            } else {
+                if (r.isWin) tieW++; else tieL++;
+            }
+        });
+
+        const avgE = sumE / totalG;
+        const avgO = sumO / totalG;
+        const avgDiff = avgE - avgO;
+        const leadTot = leadW + leadL;
+        const trailTot = trailW + trailL;
+        const tieTot = tieW + tieL;
+        const leadPct = leadTot > 0 ? ((leadW / leadTot) * 100).toFixed(1) + '%' : '-';
+        const trailPct = trailTot > 0 ? ((trailW / trailTot) * 100).toFixed(1) + '%' : '-';
+
+        return {
+            label,
+            avgE,
+            avgO,
+            avgDiff,
+            leadW, leadL, leadTot, leadPct,
+            trailW, trailL, trailTot, trailPct,
+            tieW, tieL, tieTot,
+            isCard,
+            isHighlight
+        };
+    };
+
+    const situations = [
+        calcSituation('1Q終了時 (10分経過)', r => r.qE.Q1, r => r.qO.Q1, true, false),
+        calcSituation('前半折り返し (2Q終了時)', r => r.h1E, r => r.h1O, true, true),
+        calcSituation('3Q終了時 (30分経過)', r => r.q3CumE, r => r.q3CumO, true, false),
+        calcSituation('2Q単体 (10〜20分)', r => r.qE.Q2, r => r.qO.Q2, true, false),
+        calcSituation('3Q単体 (20〜30分)', r => r.qE.Q3, r => r.qO.Q3, false, false),
+        calcSituation('4Q単体 (30〜40分)', r => r.qE.Q4, r => r.qO.Q4, false, false),
+        calcSituation('後半トータル (3Q+4Q)', r => r.h2E, r => r.h2O, true, false)
+    ];
+
+    // 1. 上部サマリーカード描画
+    cardsBox.innerHTML = situations.filter(s => s.isCard).map(s => {
+        const diffCls = s.avgDiff >= 0 ? 'diff-pos' : 'diff-neg';
+        const leadColor = s.leadW > 0 ? '#059669' : '#64748b';
+        const trailColor = s.trailL > 0 && s.trailW === 0 ? '#e11d48' : '#334155';
+        return `
+            <div class="q-winrate-card ${s.isHighlight ? 'highlight-ht' : ''}">
+                <div class="q-winrate-title">
+                    <span>${s.isHighlight ? '🔥 ' : '⏱ '}${s.label}</span>
+                    <span class="${diffCls}" style="font-size:12px;">平均 ${fmtSigned(s.avgDiff, 1)}点</span>
+                </div>
+                <div class="q-winrate-row">
+                    <span>🟢 リード時:</span>
+                    <strong style="color:${leadColor};">${s.leadW}勝${s.leadL}敗 (${s.leadPct})</strong>
+                </div>
+                <div class="q-winrate-row">
+                    <span>🔴 ビハインド時:</span>
+                    <strong style="color:${trailColor};">${s.trailW}勝${s.trailL}敗 (${s.trailPct})</strong>
+                </div>
+                <div class="q-winrate-row" style="color:#64748b; font-size:11.5px;">
+                    <span>平均スコア:</span>
+                    <span>ENEOS ${s.avgE.toFixed(1)} - ${s.avgO.toFixed(1)}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    // 2. 局面別勝率テーブル描画
+    sitTbody.innerHTML = '';
+    situations.forEach(s => {
+        const diffCls = s.avgDiff >= 0 ? 'diff-pos' : 'diff-neg';
+        const tr = document.createElement('tr');
+        if (s.isHighlight) tr.style.backgroundColor = '#fffbeb';
+        tr.innerHTML = `
+            <td style="font-weight:800; text-align:left;">${s.isHighlight ? '🔥 ' : ''}${s.label}</td>
+            <td style="text-align:center;"><b>${s.avgE.toFixed(1)}</b> - ${s.avgO.toFixed(1)}</td>
+            <td class="${diffCls}" style="font-weight:800;">${fmtSigned(s.avgDiff, 1)}</td>
+            <td style="text-align:center; font-weight:700; color:#059669;">
+                ${s.leadTot > 0 ? `${s.leadW}勝${s.leadL}敗 (<b>${s.leadPct}</b>)` : '-'}
+            </td>
+            <td style="text-align:center; font-weight:700; color:${s.trailW === 0 && s.trailL > 0 ? '#e11d48' : '#334155'};">
+                ${s.trailTot > 0 ? `${s.trailW}勝${s.trailL}敗 (<b>${s.trailPct}</b>)` : '-'}
+            </td>
+            <td style="text-align:center; color:#64748b;">
+                ${s.tieTot > 0 ? `${s.tieW}勝${s.tieL}敗` : '0試合'}
+            </td>
+        `;
+        sitTbody.appendChild(tr);
+    });
+
+    // 3. クォーター別平均得失点チャート描画
+    const qLabels = ['1Q', '2Q', '3Q', '4Q', '前半計(1H)', '後半計(2H)'];
+    const eneosAvgs = [
+        gameQuarterRows.reduce((s, r) => s + r.qE.Q1, 0) / totalG,
+        gameQuarterRows.reduce((s, r) => s + r.qE.Q2, 0) / totalG,
+        gameQuarterRows.reduce((s, r) => s + r.qE.Q3, 0) / totalG,
+        gameQuarterRows.reduce((s, r) => s + r.qE.Q4, 0) / totalG,
+        gameQuarterRows.reduce((s, r) => s + r.h1E, 0) / totalG,
+        gameQuarterRows.reduce((s, r) => s + r.h2E, 0) / totalG
+    ];
+    const oppAvgs = [
+        gameQuarterRows.reduce((s, r) => s + r.qO.Q1, 0) / totalG,
+        gameQuarterRows.reduce((s, r) => s + r.qO.Q2, 0) / totalG,
+        gameQuarterRows.reduce((s, r) => s + r.qO.Q3, 0) / totalG,
+        gameQuarterRows.reduce((s, r) => s + r.qO.Q4, 0) / totalG,
+        gameQuarterRows.reduce((s, r) => s + r.h1O, 0) / totalG,
+        gameQuarterRows.reduce((s, r) => s + r.h2O, 0) / totalG
+    ];
+
+    Plotly.newPlot('pbp-quarter-avg-chart', [
+        {
+            x: qLabels,
+            y: eneosAvgs.map(v => Number(v.toFixed(1))),
+            name: 'ENEOS 平均得点',
+            type: 'bar',
+            marker: { color: '#f59e0b' },
+            text: eneosAvgs.map(v => v.toFixed(1)),
+            textposition: 'auto'
+        },
+        {
+            x: qLabels,
+            y: oppAvgs.map(v => Number(v.toFixed(1))),
+            name: '対戦相手 平均得点',
+            type: 'bar',
+            marker: { color: '#1e3a8a' },
+            text: oppAvgs.map(v => v.toFixed(1)),
+            textposition: 'auto'
+        }
+    ], {
+        title: { text: `<b>クォーター別・前半/後半 平均得失点比較 (全${totalG}試合)</b>`, font: { size: 13.5 } },
+        barmode: 'group',
+        yaxis: { title: '平均得点 (PTS)', gridcolor: '#f1f5f9' },
+        legend: { orientation: 'h', y: -0.2, x: 0.5, xanchor: 'center' },
+        margin: { t: 42, l: 45, r: 16, b: 60 }
+    }, { responsive: true, displayModeBar: false });
+
+    // 4. 全試合のクォーター別スコア推移テーブル描画
+    gamesTbody.innerHTML = '';
+    const fmtQCell = (e, o) => {
+        const d = e - o;
+        const cls = d > 0 ? 'diff-pos' : (d < 0 ? 'diff-neg' : '');
+        return `${e} - ${o} <small class="${cls}">(${fmtSigned(d)})</small>`;
+    };
+
+    gameQuarterRows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.style.cursor = 'pointer';
+        if (PBP_STATE.activeGameId === r.game_id) {
+            tr.style.backgroundColor = '#eff6ff';
+        }
+        const h1Cls = r.h1Diff > 0 ? 'diff-pos' : (r.h1Diff < 0 ? 'diff-neg' : '');
+        const h2Cls = r.h2Diff > 0 ? 'diff-pos' : (r.h2Diff < 0 ? 'diff-neg' : '');
+        const wlBadge = `<span class="wl-badge ${r.isWin ? 'wl-w' : 'wl-l'}">${r.isWin ? '○ W' : '● L'}</span>`;
+
+        tr.innerHTML = `
+            <td style="text-align:center; font-weight:700;">${r.date}</td>
+            <td style="text-align:left; font-weight:800;">${r.opponent}</td>
+            <td style="text-align:center;">${fmtQCell(r.qE.Q1, r.qO.Q1)}</td>
+            <td style="text-align:center;">${fmtQCell(r.qE.Q2, r.qO.Q2)}</td>
+            <td style="text-align:center; font-weight:800; background:#f8fafc;">
+                ${r.h1E} - ${r.h1O} <span class="${h1Cls}">(${fmtSigned(r.h1Diff)})</span>
+            </td>
+            <td style="text-align:center;">${fmtQCell(r.qE.Q3, r.qO.Q3)}</td>
+            <td style="text-align:center;">${fmtQCell(r.qE.Q4, r.qO.Q4)}</td>
+            <td style="text-align:center; font-weight:700; background:#f8fafc;">
+                ${r.h2E} - ${r.h2O} <span class="${h2Cls}">(${fmtSigned(r.h2Diff)})</span>
+            </td>
+            <td style="text-align:center; font-weight:800;">${r.eneos_score} - ${r.opp_score}</td>
+            <td style="text-align:center;">${wlBadge}</td>
+        `;
+        tr.addEventListener('click', () => {
+            const gameSelect = document.getElementById('pbp-game-select');
+            if (gameSelect) {
+                PBP_STATE.activeGameId = r.game_id;
+                gameSelect.value = r.game_id;
+                populatePbpPlayerSelects();
+                renderPbpTab();
+            }
+        });
+        gamesTbody.appendChild(tr);
+    });
 }
 
 function fmtSecToMinSec(sec) {
