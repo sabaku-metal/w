@@ -2100,13 +2100,37 @@ tr:hover {
         margin-top: 0;
     }
 
-    .pbp-hero-text,
+    .pbp-hero-banner {
+        display: block;
+        padding: 16px 14px;
+    }
+
+    .pbp-hero-text {
+        min-width: 0;
+        width: 100%;
+        margin-bottom: 14px;
+    }
+
+    .pbp-hero-text h2 {
+        font-size: 16.5px;
+    }
+
+    .pbp-hero-text p {
+        font-size: 12px;
+        line-height: 1.55;
+    }
+
     .pbp-controls-card,
     .nba-banner-text,
     .nba-mini-kpis,
     .control-group {
         min-width: 0;
         width: 100%;
+    }
+
+    .pbp-controls-card {
+        padding: 12px;
+        gap: 8px;
     }
 
     .pbp-ctrl-row {

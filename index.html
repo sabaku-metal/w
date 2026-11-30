@@ -8,7 +8,7 @@
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202611301118">
+    <link rel="stylesheet" href="css/style.css?v=202611301306">
 </head>
 
 <body>
@@ -89,8 +89,7 @@
             <div class="card-section">
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">🔥 試合日別「ベスト5（Team of the Day）」＆「急上昇ブレイク選手（Hot Players）」</h2>
-                        <p class="section-desc">指定した試合日において総合貢献度（EFF）が最も高かった5名と、直近2試合でシーズン平均から大きく得点を伸ばしている注目選手です。</p>
+                        <h2 id="fanzone-best5-title" class="section-title">👑 2026.11.29(日) Best 5</h2>
                     </div>
                     <div class="ranking-controls">
                         <label>📅 対象試合日:
@@ -99,11 +98,9 @@
                     </div>
                 </div>
 
-                <h3 id="fanzone-best5-title" class="fanzone-subhead">👑 2026.11.28(土) Best 5</h3>
                 <div id="fanzone-best5-grid" class="best5-grid"></div>
 
-                <h3 class="fanzone-subhead" style="margin-top: 22px;">📈 直近2試合の急上昇・ブレイク選手 TOP6（Hot Players / 対シーズン平均比）
-                </h3>
+                <h2 class="section-title" style="margin: 22px 0 12px 0;">📈 直近2試合のブレイク選手 TOP6</h2>
                 <div id="fanzone-hot-grid" class="hot-players-grid"></div>
             </div>
 
@@ -1308,10 +1305,10 @@
     </button>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル -->
-    <script src="js/data.js?v=202611301240"></script>
-    <script src="js/pbp_data.js?v=202611301240"></script>
+    <script src="js/data.js?v=202611301306"></script>
+    <script src="js/pbp_data.js?v=202611301306"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202611301240"></script>
+    <script src="js/main.js?v=202611301306"></script>
 </body>
 
 </html>
