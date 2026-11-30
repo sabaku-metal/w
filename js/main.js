@@ -868,6 +868,30 @@ function getPlayerPhotoHtml(player, cssClass = 'table-avatar') {
     }
 }
 
+function getTeamLogoHtml(objOrName, cssClass = 'team-logo-inline') {
+    const teamName = typeof objOrName === 'string' ? objOrName : (objOrName?.['チーム名'] || '');
+    if (!teamName) return '';
+    const c = getTeamUniformColors(teamName);
+    let size = 22;
+    if (cssClass === 'team-logo-matchup') size = 48;
+    else if (cssClass === 'team-logo-profile') size = 24;
+
+    const outerRing = (c.sub.toUpperCase() === '#FFFFFF' || c.sub.toUpperCase() === c.main.toUpperCase())
+        ? `<path d="M18 8 L24 8 C25 14 39 14 40 8 L46 8 L50 22 C44 24 44 30 50 32 L50 55 C50 57 48 58 46 58 L18 58 C16 58 14 57 14 55 L14 32 C20 30 20 24 14 22 Z" fill="none" stroke="rgba(15,23,42,0.22)" stroke-width="4.2" stroke-linejoin="round"/>`
+        : '';
+
+    return `<span class="uniform-badge uniform-tank ${cssClass}" title="${teamName}" style="width:${size}px;height:${size}px;">
+        <svg viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            ${outerRing}
+            <path d="M18 8 L24 8 C25 14 39 14 40 8 L46 8 L50 22 C44 24 44 30 50 32 L50 55 C50 57 48 58 46 58 L18 58 C16 58 14 57 14 55 L14 32 C20 30 20 24 14 22 Z"
+                  fill="${c.main}" stroke="${c.sub}" stroke-width="3" stroke-linejoin="round"/>
+            <line x1="17" y1="31" x2="17" y2="57" stroke="${c.sub}" stroke-width="2.2"/>
+            <line x1="47" y1="31" x2="47" y2="57" stroke="${c.sub}" stroke-width="2.2"/>
+            <path d="M23.5 8.5 C25 15 39 15 40.5 8.5" stroke="${c.sub}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        </svg>
+    </span>`;
+}
+
 function calcAgeFromBirthday(bdayStr) {
     if (!bdayStr || bdayStr === '-' || !bdayStr.includes('/')) return '';
     const parts = bdayStr.split('/').map(Number);
@@ -967,7 +991,7 @@ function renderKpiSummaryBar() {
                 ${getPlayerPhotoHtml(p, 'kpi-leader-avatar')}
                 <div class="kpi-player-meta">
                     <div class="kpi-player-name">${p['選手名']}</div>
-                    <div class="kpi-player-team">${p['チーム名'].split(' ')[0]}</div>
+                    <div class="kpi-player-team">${getTeamLogoHtml(p, 'team-logo-inline')}${p['チーム名'].split(' ')[0]}</div>
                 </div>
             </div>
         `;
@@ -1057,7 +1081,7 @@ function renderComparisonTable() {
                     ${getPlayerPhotoHtml(player, 'table-avatar')}
                     <div>
                         <a class="player-link" data-player="${player['選手名']}">${player['選手名']}</a>
-                        <span class="team-sub">#${player['背番号']} ${player['チーム名'].split(' ')[0]}</span>
+                        <span class="team-sub">${getTeamLogoHtml(player, 'team-logo-inline')}#${player['背番号']} ${player['チーム名'].split(' ')[0]}</span>
                     </div>
                 </div>
             </td>
@@ -1326,7 +1350,7 @@ function renderLeagueRankingTable() {
                     <a class="player-link" data-player="${p['選手名']}">#${p['背番号']} ${p['選手名']}</a>
                 </div>
             </td>
-            <td style="text-align:left;">${p['チーム名'].split(' ')[0]}</td>
+            <td style="text-align:left;">${getTeamLogoHtml(p, 'team-logo-inline')}${p['チーム名'].split(' ')[0]}</td>
             <td style="text-align:center;"${cellClass('出場試合数')}>${p['出場試合数']}</td>
             <td style="text-align:center;"${cellClass('先発試合数')}>${p['先発試合数']}</td>
             <td${cellClass('出場時間_分')}>${getStatVal(p, '出場時間_分').toFixed(1)}</td>
@@ -1433,7 +1457,7 @@ function renderPlayerProfileCard(player) {
                             ${enNameHtml}
                         </div>
                         <div class="profile-team">
-                            ${player['チーム名']} | 出場: ${player['出場試合数']}試合 (先発 ${player['先発試合数']}試合 / ベンチ入り ${player['ベンチ入り試合数']}試合)
+                            ${getTeamLogoHtml(player, 'team-logo-profile')}${player['チーム名']} | 出場: ${player['出場試合数']}試合 (先発 ${player['先発試合数']}試合 / ベンチ入り ${player['ベンチ入り試合数']}試合)
                         </div>
                         ${styleBadgesHtml}
                     </div>
@@ -1820,7 +1844,7 @@ function renderTeamStatsTable() {
 
         tr.innerHTML = `
             <td style="text-align:center; font-weight:800;">${i + 1}</td>
-            <td style="text-align:left; font-weight:700;"${cellClass('チーム名')}>${t['チーム名']}</td>
+            <td style="text-align:left; font-weight:700;"${cellClass('チーム名')}>${getTeamLogoHtml(t, 'team-logo-inline')}${t['チーム名']}</td>
             <td style="text-align:center;"${cellClass('試合数')}>${t['試合数']}</td>
             <td style="text-align:center; font-weight:700;"${cellClass('勝利')}>${t['勝利']}勝 ${t['敗戦']}敗</td>
             <td${cellClass('勝率')}>${t['勝率'].toFixed(1)}%</td>
@@ -3369,7 +3393,7 @@ function renderPlayerConnectionsCard(player) {
                         <div>
                             <div style="font-weight:800; font-size:13px; color:#1e3a8a;">${sp['選手名']}</div>
                             <div style="font-size:11px; color:#64748b;">
-                                ${sp['チーム名'].split(' ')[0]} |
+                                ${getTeamLogoHtml(sp, 'team-logo-inline')}${sp['チーム名'].split(' ')[0]} |
                                 ${sp['ポイント'].toFixed(1)}P / ${sp['トータルリバウンド数'].toFixed(1)}R / ${sp['アシスト数'].toFixed(1)}A
                             </div>
                         </div>
@@ -3606,7 +3630,7 @@ function renderFanZoneBest5AndHot() {
                 <span class="best5-rank-ribbon">${idx === 0 ? '👑 MVP' : `BEST #${idx + 1}`}</span>
                 ${getPlayerPhotoHtml(p, 'best5-avatar')}
                 <div class="best5-name">#${p['背番号']} ${p['選手名']}</div>
-                <div class="best5-team">${p['チーム名'].split(' ')[0]} | vs ${g['対戦相手'].split(' ')[0]} ${wlBadge}</div>
+                <div class="best5-team">${getTeamLogoHtml(p, 'team-logo-inline')}${p['チーム名'].split(' ')[0]} | vs ${g['対戦相手'].split(' ')[0]} ${wlBadge}</div>
                 <div class="best5-statline">
                     <span style="color:#e11d48; font-size:14px;">${g['ポイント']} PTS</span> /
                     ${g['トータルリバウンド数']} REB / ${g['アシスト数']} AST<br>
@@ -3713,6 +3737,7 @@ function renderFanZoneMatchup() {
     overviewBox.innerHTML = `
         <div class="matchup-header-vs">
             <div class="matchup-team-block">
+                ${getTeamLogoHtml(teamA, 'team-logo-matchup')}
                 <div>
                     <div style="font-size:16px; font-weight:800;">${teamA['チーム名']}</div>
                     <div style="font-size:12.5px; color:#475569;">${teamA['勝利']}勝${teamA['敗戦']}敗 (勝率 ${teamA['勝率']}%) | 平均 ${teamA['得点'].toFixed(1)}得点 / ${teamA['失点'].toFixed(1)}失点 | eFG% ${teamA[getRuleKey('eFG%')].toFixed(1)}%</div>
@@ -3720,6 +3745,7 @@ function renderFanZoneMatchup() {
             </div>
             <div class="vs-badge">VS</div>
             <div class="matchup-team-block">
+                ${getTeamLogoHtml(teamB, 'team-logo-matchup')}
                 <div>
                     <div style="font-size:16px; font-weight:800;">${teamB['チーム名']}</div>
                     <div style="font-size:12.5px; color:#475569;">${teamB['勝利']}勝${teamB['敗戦']}敗 (勝率 ${teamB['勝率']}%) | 平均 ${teamB['得点'].toFixed(1)}得点 / ${teamB['失点'].toFixed(1)}失点 | eFG% ${teamB[getRuleKey('eFG%')].toFixed(1)}%</div>
@@ -3846,6 +3872,8 @@ function renderFanZoneSchedule() {
     filtered.forEach(s => {
         const homeTeamObj = teamObjMap[s['HOME正式名']];
         const awayTeamObj = teamObjMap[s['AWAY正式名']];
+        const homeLogo = getTeamLogoHtml(homeTeamObj || s['HOME正式名'] || s['HOME'], 'team-logo-inline');
+        const awayLogo = getTeamLogoHtml(awayTeamObj || s['AWAY正式名'] || s['AWAY'], 'team-logo-inline');
 
         let scoreHtml = `<span style="color:#64748b; font-size:11.5px; font-weight:700;">開催予定</span>`;
         if (s['実施済']) {
@@ -3869,9 +3897,9 @@ function renderFanZoneSchedule() {
             <td style="text-align:center;">${leagueBadge}</td>
             <td style="text-align:center; font-weight:700;">${s['試合日']} (${s['曜日']})</td>
             <td style="text-align:center;"><span class="tipoff-pill">🕒 ${s['開始時間']}</span></td>
-            <td style="text-align:left; font-weight:800;">${s['HOME']}</td>
+            <td style="text-align:left; font-weight:800;">${homeLogo}${s['HOME']}</td>
             <td style="text-align:center;">${scoreHtml}</td>
-            <td style="text-align:left; font-weight:800;">${s['AWAY']}</td>
+            <td style="text-align:left; font-weight:800;">${awayLogo}${s['AWAY']}</td>
             <td style="text-align:left;"><span class="venue-tag">📍 ${s['会場名']}</span></td>
             <td style="text-align:center;"><span class="city-pill">${s['開催都市']}</span></td>
             <td style="text-align:center;">${previewBtnHtml}</td>
@@ -4042,7 +4070,7 @@ function renderClutchSection() {
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td style="text-align:center; font-weight:800;">${idx + 1}</td>
-                <td style="text-align:left; font-weight:800;">${getTeamNickname(ct['チーム名'])}</td>
+                <td style="text-align:left; font-weight:800;">${getTeamLogoHtml(ct['チーム名'], 'team-logo-inline')}${getTeamNickname(ct['チーム名'])}</td>
                 <td style="text-align:center;">${ct['クラッチ試合数']}試合</td>
                 <td style="text-align:center; font-weight:700;">${ct['勝利']}勝${ct['敗戦']}敗 (<b>${ct['勝率'].toFixed(1)}%</b>)</td>
                 <td>${ct['クラッチ時間']}</td>
@@ -4405,7 +4433,7 @@ function renderTeamStarterBenchAndPhysicalSection() {
             : '-';
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td style="text-align:left; font-weight:800;">${s.teamName}</td>
+            <td style="text-align:left; font-weight:800;">${getTeamLogoHtml(s.team || s.teamName, 'team-logo-inline')}${s.teamName}</td>
             <td style="text-align:center;"><b>${s.avgAge.toFixed(1)}歳</b> <small style="color:#64748b;">(主力 ${s.wAvgAge.toFixed(1)}歳)</small></td>
             <td style="text-align:center;"><b>${s.avgH.toFixed(1)}cm</b> <small style="color:#64748b;">(主力 ${s.wAvgH.toFixed(1)}cm)</small></td>
             <td style="text-align:left;">${tallestHtml}</td>

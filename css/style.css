@@ -976,6 +976,20 @@ tr:hover {
     display: block;
 }
 
+.team-logo-inline {
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+.team-logo-profile {
+    vertical-align: middle;
+    margin-right: 5px;
+}
+
+.team-logo-matchup {
+    flex-shrink: 0;
+}
+
 .jersey-circle {
     width: 56px;
     height: 56px;
