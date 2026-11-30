@@ -301,13 +301,11 @@ body {
 }
 
 .kpi-leader-avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: top center;
-    border: 2px solid #cbd5e1;
-    background: #f1f5f9;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
 }
 
@@ -846,20 +844,21 @@ tr:hover {
 
 .profile-avatar-wrap {
     position: relative;
-    width: 84px;
-    height: 84px;
+    width: 80px;
+    height: 80px;
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .profile-photo {
-    width: 84px;
-    height: 84px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: top center;
-    border: 3px solid var(--primary-light);
-    background: #e2e8f0;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    width: 80px;
+    height: 80px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.16));
 }
 
 .jersey-badge-mini {
@@ -914,12 +913,22 @@ tr:hover {
 .table-avatar {
     width: 28px;
     height: 28px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: top center;
-    border: 1px solid #cbd5e1;
-    background: #f1f5f9;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+}
+
+.uniform-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.uniform-badge svg {
+    display: block;
 }
 
 .team-logo-inline {
@@ -1611,15 +1620,13 @@ tr:hover {
 }
 
 .best5-avatar {
-    width: 68px;
-    height: 68px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: top center;
-    border: 3px solid #f59e0b;
-    margin: 4px auto 8px auto;
-    display: block;
-    background: #e2e8f0;
+    width: 66px;
+    height: 66px;
+    margin: 2px auto 8px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.15));
 }
 
 .best5-name {
@@ -1667,14 +1674,14 @@ tr:hover {
     background: #fff1f2;
 }
 
-.hot-card img.hot-avatar {
+.hot-card .hot-avatar {
     width: 48px;
     height: 48px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: top center;
-    border: 2px solid #e11d48;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+    filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.14));
 }
 
 .matchup-selectors {

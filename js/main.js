@@ -691,22 +691,107 @@ function getRuleKey(baseKey) {
     return baseKey;
 }
 
+function getTeamUniformColors(teamName) {
+    const t = String(teamName || '');
+    if (t.includes('トヨタ自動車') || t.includes('アンテロープス')) {
+        return { main: '#171A1C', sub: '#E34648', text: '#E34648' };
+    }
+    if (t.includes('富士通') || t.includes('レッドウェーブ')) {
+        return { main: '#FA4C4F', sub: '#FA4C4F', text: '#FFFFFF' };
+    }
+    if (t.includes('ENEOS') || t.includes('ＥＮＥＯＳ') || t.includes('サンフラワーズ')) {
+        return { main: '#D1D13E', sub: '#326C58', text: '#326C58' };
+    }
+    if (t.includes('デンソー') || t.includes('アイリス')) {
+        return { main: '#B3201A', sub: '#FFFFFF', text: '#FFFFFF' };
+    }
+    if (t.includes('シャンソン') || t.includes('Vマジック')) {
+        return { main: '#AA426E', sub: '#FFFFFF', text: '#24306C' };
+    }
+    if (t.includes('トヨタ紡織') || t.includes('サンシャインラビッツ')) {
+        return { main: '#952A3C', sub: '#FCE068', text: '#FCE068' };
+    }
+    if (t.includes('日立ハイテク') || t.includes('クーガーズ')) {
+        return { main: '#3A8972', sub: '#5A70C5', text: '#FFFFFF' };
+    }
+    if (t.includes('アイシン') || t.includes('ウィングス')) {
+        return { main: '#25328F', sub: '#595F83', text: '#FFFFFF' };
+    }
+    if (t.includes('新潟') || t.includes('BBラビッツ') || t.includes('ＢＢラビッツ')) {
+        return { main: '#FC8866', sub: '#3363D1', text: '#3363D1' };
+    }
+    if (t.includes('東京羽田') || t.includes('ヴィッキーズ')) {
+        return { main: '#2C58C1', sub: '#252527', text: '#FFFFFF' };
+    }
+    if (t.includes('山梨') || t.includes('クィーンビーズ')) {
+        return { main: '#D7CE42', sub: '#212123', text: '#212123' };
+    }
+    if (t.includes('アランマーレ')) {
+        return { main: '#FB6359', sub: '#3C4989', text: '#FFFFFF' };
+    }
+    if (t.includes('三菱電機') || t.includes('コアラーズ')) {
+        return { main: '#A01D14', sub: '#2E2A2B', text: '#B4935B' };
+    }
+    if (t.includes('広島') || t.includes('姫路') || t.includes('イーグレッツ')) {
+        return { main: '#FA7058', sub: '#6DCCEE', text: '#FFFFFF' };
+    }
+    if (t.includes('SMBC') || t.includes('SOLUA')) {
+        return { main: '#2E5543', sub: '#F5E5B7', text: '#FFFFFF' };
+    }
+    return { main: '#1E3A8A', sub: '#93C5FD', text: '#FFFFFF' };
+}
+
 function getPlayerPhotoHtml(player, cssClass = 'table-avatar') {
-    const file = player['選手画像ファイル'];
-    const remote = player['選手画像URL'];
-    if (!file && !remote) return '';
-    const localSrc = file ? `org_data/player_images/${file}` : `https://www.wjbl.org${remote}`;
-    const fallbackAttr = remote ? ` onerror="this.onerror=null;this.src='https://www.wjbl.org${remote}';"` : '';
-    return `<img src="${localSrc}" class="${cssClass}" alt="${player['選手名']}" loading="lazy"${fallbackAttr}>`;
+    const c = getTeamUniformColors(player['チーム名']);
+    const num = String(player['背番号'] ?? '');
+    const isTank = ['profile-photo', 'best5-avatar', 'hot-avatar', 'kpi-leader-avatar'].includes(cssClass);
+
+    let size = 28;
+    if (cssClass === 'profile-photo') size = 80;
+    else if (cssClass === 'best5-avatar') size = 66;
+    else if (cssClass === 'hot-avatar') size = 48;
+    else if (cssClass === 'kpi-leader-avatar') size = 38;
+    else if (cssClass === '' || cssClass === 'alumni-avatar') size = 22;
+
+    if (isTank) {
+        const fs = num.length >= 2 ? 25 : 29;
+        // サブ色が白(#FFFFFF)やメイン色と同色の場合は外周に薄い輪郭を付与して白背景でもくっきり見せる
+        const outerRing = (c.sub.toUpperCase() === '#FFFFFF' || c.sub.toUpperCase() === c.main.toUpperCase())
+            ? `<path d="M18 8 L24 8 C25 14 39 14 40 8 L46 8 L50 22 C44 24 44 30 50 32 L50 55 C50 57 48 58 46 58 L18 58 C16 58 14 57 14 55 L14 32 C20 30 20 24 14 22 Z" fill="none" stroke="rgba(15,23,42,0.22)" stroke-width="4.2" stroke-linejoin="round"/>`
+            : '';
+        return `<span class="uniform-badge uniform-tank ${cssClass}" title="${player['チーム名']} #${num} ${player['選手名']}" style="width:${size}px;height:${size}px;">
+            <svg viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                ${outerRing}
+                <path d="M18 8 L24 8 C25 14 39 14 40 8 L46 8 L50 22 C44 24 44 30 50 32 L50 55 C50 57 48 58 46 58 L18 58 C16 58 14 57 14 55 L14 32 C20 30 20 24 14 22 Z"
+                      fill="${c.main}" stroke="${c.sub}" stroke-width="3" stroke-linejoin="round"/>
+                <line x1="17" y1="31" x2="17" y2="57" stroke="${c.sub}" stroke-width="2.2"/>
+                <line x1="47" y1="31" x2="47" y2="57" stroke="${c.sub}" stroke-width="2.2"/>
+                <path d="M23.5 8.5 C25 15 39 15 40.5 8.5" stroke="${c.sub}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                <text x="32" y="44" text-anchor="middle" fill="${c.text}" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="${fs}" letter-spacing="-0.5">${num}</text>
+            </svg>
+        </span>`;
+    } else {
+        const fs = num.length >= 2 ? 27 : 31;
+        const outerCircle = (c.sub.toUpperCase() === '#FFFFFF' || c.sub.toUpperCase() === c.main.toUpperCase())
+            ? `<circle cx="32" cy="32" r="31" fill="none" stroke="rgba(15,23,42,0.25)" stroke-width="1.5"/>`
+            : '';
+        return `<span class="uniform-badge uniform-circle ${cssClass}" title="${player['チーム名']} #${num} ${player['選手名']}" style="width:${size}px;height:${size}px;">
+            <svg viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                ${outerCircle}
+                <circle cx="32" cy="32" r="29.5" fill="${c.main}" stroke="${c.sub}" stroke-width="4"/>
+                <path d="M20 6.5 L32 17 L44 6.5" stroke="${c.sub}" stroke-width="4" fill="none" stroke-linejoin="round"/>
+                <path d="M9 20 L9 44" stroke="${c.sub}" stroke-width="3" stroke-linecap="round" opacity="0.78"/>
+                <path d="M55 20 L55 44" stroke="${c.sub}" stroke-width="3" stroke-linecap="round" opacity="0.78"/>
+                <text x="32" y="44" text-anchor="middle" fill="${c.text}" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="${fs}">${num}</text>
+            </svg>
+        </span>`;
+    }
 }
 
 function getTeamLogoHtml(obj, cssClass = 'team-logo-inline') {
     const file = obj['ロゴ画像ファイル'];
-    const remote = obj['ロゴ画像URL'];
-    if (!file && !remote) return '';
-    const localSrc = file ? `org_data/team_logos/${file}` : `https://www.wjbl.org${remote}`;
-    const fallbackAttr = remote ? ` onerror="this.onerror=null;this.src='https://www.wjbl.org${remote}';"` : '';
-    return `<img src="${localSrc}" class="${cssClass}" alt="${obj['チーム名'] || ''}" loading="lazy"${fallbackAttr}>`;
+    if (!file) return '';
+    return `<img src="org_data/team_logos/${file}" class="${cssClass}" alt="${obj['チーム名'] || ''}" loading="lazy">`;
 }
 
 function calcAgeFromBirthday(bdayStr) {
@@ -1238,12 +1323,9 @@ function renderPlayerProfileCard(player) {
         ? `<span class="heave-tag">⚡ NBA「ヒーブ・ルール」補正対象: ヒーブ除外 ${heaves}本 (3P%: ${player['3P%'].toFixed(1)}% → ${player['3P%_NBA'].toFixed(1)}% / eFG%: +${player['eFG%_diff'].toFixed(1)}%)</span>`
         : `<span class="wl-badge wl-w">ヒーブ試投なし (公式 = NBA ヒーブ・ルール)</span>`;
 
-    const avatarHtml = (player['選手画像ファイル'] || player['選手画像URL'])
-        ? `<div class="profile-avatar-wrap">
-               ${getPlayerPhotoHtml(player, 'profile-photo')}
-               <span class="jersey-badge-mini">#${player['背番号']}</span>
-           </div>`
-        : `<div class="jersey-circle">#${player['背番号']}</div>`;
+    const avatarHtml = `<div class="profile-avatar-wrap">
+        ${getPlayerPhotoHtml(player, 'profile-photo')}
+    </div>`;
 
     const pos = player['ポジション'] && player['ポジション'] !== '-' ? player['ポジション'] : '-';
     const enName = player['英語名'] || '';
