@@ -706,7 +706,7 @@ function getTeamUniformColors(teamName) {
         return { main: '#B3201A', sub: '#FFFFFF', text: '#FFFFFF' };
     }
     if (t.includes('シャンソン') || t.includes('Vマジック')) {
-        return { main: '#FA6ABE', sub: '#FFFFFF', text: '#8D93D3' };
+        return { main: '#FA6ABE', sub: '#FFFFFF', text: '#494CB4' };
     }
     if (t.includes('トヨタ紡織') || t.includes('サンシャインラビッツ')) {
         return { main: '#952A3C', sub: '#FCE068', text: '#FCE068' };
