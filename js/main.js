@@ -709,7 +709,7 @@ function getTeamUniformColors(teamName) {
         return { main: '#FA6ABE', sub: '#FFFFFF', text: '#494CB4' };
     }
     if (t.includes('トヨタ紡織') || t.includes('サンシャインラビッツ')) {
-        return { main: '#952A3C', sub: '#FCE068', text: '#FCE068' };
+        return { main: '#952A3C', sub: '#FCE068', text: '#FCE068', pipe: 'none' };
     }
     if (t.includes('日立ハイテク') || t.includes('クーガーズ')) {
         return { main: '#3A8972', sub: '#5A70C5', text: '#FFFFFF' };
@@ -754,7 +754,7 @@ function getPlayerPhotoHtml(player, cssClass = 'table-avatar') {
     else if (cssClass === '' || cssClass === 'alumni-avatar') size = 22;
 
     const isWhiteText = c.text.toUpperCase() === '#FFFFFF';
-    const pipeColor = isWhiteText ? '#000000' : '#FFFFFF';
+    const pipeColor = c.pipe || (isWhiteText ? '#000000' : '#FFFFFF');
 
     if (isTank) {
         const fs = num.length >= 2 ? 25 : 29;
