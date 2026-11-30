@@ -2479,10 +2479,8 @@ function initPbpTab(bundle) {
         gameSelect.appendChild(opt);
     });
 
-    if (gamesReversed.length > 0) {
-        PBP_STATE.selectedGameId = gamesReversed[0].game_id;
-        gameSelect.value = PBP_STATE.selectedGameId;
-    }
+    PBP_STATE.selectedGameId = 'season_all';
+    gameSelect.value = 'season_all';
 
     gameSelect.addEventListener('change', (e) => {
         PBP_STATE.selectedGameId = e.target.value;
@@ -3084,7 +3082,7 @@ function renderPbpQuarterWinRateSection() {
     gameQuarterRows.forEach(r => {
         const tr = document.createElement('tr');
         tr.style.cursor = 'pointer';
-        if (PBP_STATE.activeGameId === r.game_id) {
+        if (PBP_STATE.selectedGameId === r.game_id) {
             tr.style.backgroundColor = '#eff6ff';
         }
         const h1Cls = r.h1Diff > 0 ? 'diff-pos' : (r.h1Diff < 0 ? 'diff-neg' : '');
@@ -3110,7 +3108,7 @@ function renderPbpQuarterWinRateSection() {
         tr.addEventListener('click', () => {
             const gameSelect = document.getElementById('pbp-game-select');
             if (gameSelect) {
-                PBP_STATE.activeGameId = r.game_id;
+                PBP_STATE.selectedGameId = r.game_id;
                 gameSelect.value = r.game_id;
                 populatePbpPlayerSelects();
                 renderPbpTab();
