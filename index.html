@@ -8,7 +8,7 @@
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202611301306">
+    <link rel="stylesheet" href="css/style.css?v=202611301326">
 </head>
 
 <body>
@@ -59,29 +59,32 @@
 
         <!-- ナビゲーションタブ -->
         <nav class="tab-nav">
-            <button class="tab-btn active" data-tab="tab-compare">
-                📊 1. 選手比較・リーグ全体
+            <button class="tab-btn active" data-tab="tab-home">
+                🏠 HOME
+            </button>
+            <button class="tab-btn" data-tab="tab-compare">
+                📊 選手比較・リーグ全体
             </button>
             <button class="tab-btn" data-tab="tab-player">
-                ⛹️‍♀️ 2. 選手個人 詳細分析
+                ⛹️‍♀️ 選手個人 詳細分析
             </button>
             <button class="tab-btn" data-tab="tab-team">
-                🏀 3. チーム別・リーグ傾向
+                🏀 チーム別・リーグ傾向
             </button>
             <button class="tab-btn" data-tab="tab-fanzone">
-                🌟 4. 対戦予習＆日程
+                🌟 対戦予習＆日程
             </button>
             <button class="tab-btn" data-tab="tab-pbp">
-                ⚡ 5. ENEOS 高度分析
+                ⚡ ENEOS 高度分析
             </button>
         </nav>
     </header>
 
     <main class="container">
         <!-- =========================================================
-             TAB 1: 選手比較・リーグ俯瞰ダッシュボード
+             TAB 0: HOME ダッシュボード
              ========================================================= -->
-        <section id="tab-compare" class="tab-panel active">
+        <section id="tab-home" class="tab-panel active">
             <!-- リーグ全体KPIサマリーバー (各部門リーダー) -->
             <section id="kpi-summary-bar" class="kpi-grid"></section>
 
@@ -103,6 +106,217 @@
                 <h2 class="section-title" style="margin: 22px 0 12px 0;">📈 直近2試合のブレイク選手 TOP6</h2>
                 <div id="fanzone-hot-grid" class="hot-players-grid"></div>
             </div>
+
+            <!-- ④ シックスマン賞（ベンチスタート得点王） -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">⚡ シックスマン（ベンチ出場）活躍ランキング</h2>
+                        <p class="section-desc">ベンチスタート（リザーブ出場）の試合で最も得点・貢献度（EFF）を稼いでいるスーパーサブ一覧です。</p>
+                    </div>
+                </div>
+                <div class="stats-table-container max-h-380">
+                    <table id="sixth-man-table">
+                        <thead>
+                            <tr>
+                                <th>順位</th>
+                                <th>選手名</th>
+                                <th>チーム</th>
+                                <th>ベンチ出場</th>
+                                <th>平均時間</th>
+                                <th>ベンチPPG</th>
+                                <th>ベンチ総得点</th>
+                                <th>平均EFF</th>
+                                <th>eFG%</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ① クラッチタイム（4Q/OT残り5分・5点差以内）の女王ランキング -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">⏱️ クラッチタイム（第4Q/OT残り5分以内・5点差以内）の勝負強さランキング</h2>
+                        <p class="section-desc">接戦の終盤5分間（スコア差5点以内）だけを切り出した個人＆チームのクラッチパフォーマンスです。</p>
+                    </div>
+                    <div class="ranking-controls">
+                        <label>チーム絞込:
+                            <select id="clutch-team-filter">
+                                <option value="all">すべてのチーム</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <div class="charts-grid two-col">
+                    <div class="pbp-subcard">
+                        <h3 class="pbp-subtitle">👑 クラッチタイム個人ランキング（選手クリックで詳細へ）</h3>
+                        <div class="stats-table-container max-h-380">
+                            <table id="clutch-player-table">
+                                <thead>
+                                    <tr>
+                                        <th>順位</th>
+                                        <th>選手名</th>
+                                        <th>チーム</th>
+                                        <th>試合</th>
+                                        <th>時間</th>
+                                        <th>総得点</th>
+                                        <th>FG (M-A / %)</th>
+                                        <th>3P (M-A)</th>
+                                        <th>FT (M-A)</th>
+                                        <th>REB</th>
+                                        <th>AST</th>
+                                        <th>+/-</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="pbp-subcard">
+                        <h3 class="pbp-subtitle">🏀 チーム別 クラッチゲーム（接戦）勝率・得失点差</h3>
+                        <div class="stats-table-container">
+                            <table id="clutch-team-table">
+                                <thead>
+                                    <tr>
+                                        <th>順位</th>
+                                        <th>チーム名</th>
+                                        <th>接戦試合数</th>
+                                        <th>勝敗 (勝率)</th>
+                                        <th>クラッチ時間</th>
+                                        <th>得点 - 失点</th>
+                                        <th>得失点差</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ② リーグ全体「ゴールデン・ホットライン（パサー → スコアラー）」ランキング -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">🤝 ゴールデン・ホットライン（パサー → スコアラー アシスト連携）ランキング</h2>
+                        <p class="section-desc">誰から誰へのパスで最も多くの得点（2P/3P）が生み出されているか、リーグ全体の最強コンビランキングです。</p>
+                    </div>
+                    <div class="ranking-controls">
+                        <label>チーム絞込:
+                            <select id="hotline-team-filter">
+                                <option value="all">すべてのチーム</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <div class="charts-grid two-col">
+                    <div class="stats-table-container max-h-380">
+                        <table id="league-hotline-table">
+                            <thead>
+                                <tr>
+                                    <th>順位</th>
+                                    <th>パサー ➔ スコアラー</th>
+                                    <th>チーム</th>
+                                    <th>AST数</th>
+                                    <th>創出総得点</th>
+                                    <th>内訳 (2P / 3P)</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="chart-card">
+                        <div id="league-hotline-chart" class="chart-box"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ⑤ ポジション別・サイズ別リーダー (1カラム表示) -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">📏 ポジション別スタッツ比較 ＆ 小柄リバウンダー</h2>
+                        <p class="section-desc">登録ポジション（PG/SG/SF/PF/C）ごとの平均傾向と、身長に対して驚異のリバウンド力を誇る選手です。</p>
+                    </div>
+                    <div class="ranking-controls">
+                        <label>ポジション絞込:
+                            <select id="pos-leader-select">
+                                <option value="PG">PG (ポイントガード)</option>
+                                <option value="SG">SG (シューティングガード)</option>
+                                <option value="SF">SF (スモールフォワード)</option>
+                                <option value="PF">PF (パワーフォワード)</option>
+                                <option value="C">C (センター)</option>
+                                <option value="under170_reb">🔥 170cm以下 リバウンドTOP10</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <div class="stats-table-container max-h-380">
+                    <table id="pos-leader-table">
+                        <thead>
+                            <tr>
+                                <th>順位</th>
+                                <th>選手名</th>
+                                <th>チーム</th>
+                                <th>POS</th>
+                                <th>身長</th>
+                                <th>年齡</th>
+                                <th>PPG</th>
+                                <th>RPG</th>
+                                <th>APG</th>
+                                <th>EFF</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ④ チーム別「スタメン vs ベンチ得点比率（選手層の厚さ）」 ＆ ⑤ チーム別「平均身長 × 平均年齢」フィジカル・世代マトリクス -->
+            <div class="charts-grid two-col">
+                <div class="chart-card">
+                    <div id="team-starter-bench-chart" class="chart-box"></div>
+                </div>
+                <div class="chart-card">
+                    <div id="team-physical-age-chart" class="chart-box"></div>
+                </div>
+            </div>
+
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">📏 チーム別 フィジカル（平均身長・ポジション構成）＆ ベンチ得点層 一覧</h2>
+                        <p class="section-desc">各チームのロスター平均身長・主力（出場時間上位）加重平均身長・平均年齢と、スタメン／ベンチの得点比率です。</p>
+                    </div>
+                </div>
+                <div class="stats-table-container">
+                    <table id="team-physical-bench-table">
+                        <thead>
+                            <tr>
+                                <th>チーム名</th>
+                                <th>登録人数</th>
+                                <th>平均身長 (主力加重)</th>
+                                <th>最長身選手</th>
+                                <th>平均年齢 (主力加重)</th>
+                                <th>スタメン平均PPG</th>
+                                <th>ベンチ平均PPG</th>
+                                <th>ベンチ得点シェア</th>
+                                <th>チームのシックスマン筆頭</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 1: 選手比較・リーグ俯瞰ダッシュボード
+             ========================================================= -->
+        <section id="tab-compare" class="tab-panel">
 
             <div class="control-panel">
                 <div class="control-group">
@@ -1305,10 +1519,10 @@
     </button>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル -->
-    <script src="js/data.js?v=202611301306"></script>
-    <script src="js/pbp_data.js?v=202611301306"></script>
+    <script src="js/data.js?v=202611301340"></script>
+    <script src="js/pbp_data.js?v=202611301340"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202611301306"></script>
+    <script src="js/main.js?v=202611301340"></script>
 </body>
 
 </html>
