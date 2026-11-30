@@ -103,12 +103,13 @@ function applyLeagueDivision(leagueKey) {
     const searchInput = document.getElementById('player-search-input');
     if (searchInput) searchInput.value = '';
 
-    // ヘッダーバッジ・タブ3タイトル・スケジュール初期フィルタ更新
+    // ヘッダーバッジ・最終更新データバッジ・タブ3タイトル・スケジュール初期フィルタ更新
     const isFuture = leagueKey === 'future';
     const brandBadge = document.getElementById('header-brand-badge');
     if (brandBadge) {
         brandBadge.textContent = isFuture ? 'W LEAGUE FUTURE ANALYTICS' : 'W LEAGUE PREMIER ANALYTICS';
     }
+    updateHeaderLastUpdatedBadge();
     const tab3Title = document.getElementById('tab3-league-title');
     if (tab3Title) {
         tab3Title.textContent = `Wリーグ ${isFuture ? 'フューチャー' : 'プレミア'} 全${APP_STATE.teams.length}チーム 総合スタッツ一覧`;
@@ -159,6 +160,51 @@ function resizeActiveTabPlots() {
             // ignore hidden plot resize error
         }
     });
+}
+
+function updateHeaderLastUpdatedBadge() {
+    const el = document.getElementById('header-last-updated');
+    if (!el) return;
+
+    let latestDate = '';
+    let latestWeek = '';
+    let latestDow = '';
+
+    APP_STATE.players.forEach(p => {
+        (p['試合ログ'] || []).forEach(g => {
+            const d = g['試合日'];
+            if (d && d >= latestDate) {
+                if (d > latestDate) {
+                    latestDate = d;
+                    latestWeek = g['週'] || '';
+                    latestDow = g['曜日'] || '';
+                } else {
+                    if (!latestWeek && g['週']) latestWeek = g['週'];
+                    if (!latestDow && g['曜日']) latestDow = g['曜日'];
+                }
+            }
+        });
+    });
+
+    if (!latestDate) return;
+
+    const parts = latestDate.split('/');
+    let mmdd = latestDate;
+    if (parts.length === 3) {
+        const mm = parseInt(parts[1], 10);
+        const dd = parseInt(parts[2], 10);
+        mmdd = `${mm}/${dd}`;
+        if (!latestDow) {
+            const dt = new Date(Number(parts[0]), mm - 1, dd);
+            if (!isNaN(dt.getTime())) {
+                latestDow = ['日', '月', '火', '水', '木', '金', '土'][dt.getDay()];
+            }
+        }
+    }
+
+    const weekPart = latestWeek ? `${latestWeek} ` : '';
+    const dowPart = latestDow ? `(${latestDow})` : '';
+    el.textContent = `最終更新データ：${weekPart}${mmdd}${dowPart} 終了時点`;
 }
 
 // -------------------------------------------------------------------------
