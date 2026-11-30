@@ -4417,14 +4417,14 @@ function renderTeamStarterBenchAndPhysicalSection() {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td style="text-align:left; font-weight:800;">${getTeamLogoHtml(s.team, 'team-logo-inline')}${s.teamName}</td>
-            <td style="text-align:center;">${s.rosterCount}名</td>
+            <td style="text-align:center;"><b>${s.avgAge.toFixed(1)}歳</b> <small style="color:#64748b;">(主力 ${s.wAvgAge.toFixed(1)}歳)</small></td>
             <td style="text-align:center;"><b>${s.avgH.toFixed(1)}cm</b> <small style="color:#64748b;">(主力 ${s.wAvgH.toFixed(1)}cm)</small></td>
             <td style="text-align:left;">${tallestHtml}</td>
-            <td style="text-align:center;"><b>${s.avgAge.toFixed(1)}歳</b> <small style="color:#64748b;">(主力 ${s.wAvgAge.toFixed(1)}歳)</small></td>
             <td>${s.starterPpg.toFixed(1)} PPG</td>
             <td style="font-weight:800; color:#d97706;">${s.benchPpg.toFixed(1)} PPG</td>
             <td class="highlight-col" style="font-weight:800;">${s.benchShare.toFixed(1)}%</td>
             <td style="text-align:left;">${sixthHtml}</td>
+            <td style="text-align:center;">${s.rosterCount}名</td>
         `;
         tr.querySelectorAll('[data-jump]').forEach(el => {
             el.addEventListener('click', () => jumpToPlayerDetail(el.dataset.jump));
