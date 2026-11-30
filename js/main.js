@@ -743,13 +743,13 @@ function getTeamUniformColors(teamName) {
         return { main: '#171A1C', sub: '#E34648', text: '#E34648' };
     }
     if (t.includes('富士通') || t.includes('レッドウェーブ')) {
-        return { main: '#FA4C4F', sub: '#FA4C4F', text: '#FFFFFF' };
+        return { main: '#F93832', sub: '#F93832', text: '#FFFFFF' };
     }
     if (t.includes('ENEOS') || t.includes('ＥＮＥＯＳ') || t.includes('サンフラワーズ')) {
         return { main: '#D1D13E', sub: '#326C58', text: '#326C58' };
     }
     if (t.includes('デンソー') || t.includes('アイリス')) {
-        return { main: '#B3201A', sub: '#FFFFFF', text: '#FFFFFF' };
+        return { main: '#DE172C', sub: '#FFFFFF', text: '#FFFFFF' };
     }
     if (t.includes('シャンソン') || t.includes('Vマジック')) {
         return { main: '#FA6ABE', sub: '#FFFFFF', text: '#494CB4' };
