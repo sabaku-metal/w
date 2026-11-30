@@ -706,7 +706,7 @@ function getTeamUniformColors(teamName) {
         return { main: '#B3201A', sub: '#FFFFFF', text: '#FFFFFF' };
     }
     if (t.includes('シャンソン') || t.includes('Vマジック')) {
-        return { main: '#AA426E', sub: '#FFFFFF', text: '#24306C' };
+        return { main: '#AA426E', sub: '#FFFFFF', text: '#707B9E' };
     }
     if (t.includes('トヨタ紡織') || t.includes('サンシャインラビッツ')) {
         return { main: '#952A3C', sub: '#FCE068', text: '#FCE068' };
@@ -3617,7 +3617,7 @@ function renderFanZoneMatchup() {
     const upcomingH2H = (APP_STATE.schedule || []).filter(s =>
         !s['実施済'] &&
         ((s['HOME正式名'] === teamAName && s['AWAY正式名'] === teamBName) ||
-         (s['HOME正式名'] === teamBName && s['AWAY正式名'] === teamAName))
+            (s['HOME正式名'] === teamBName && s['AWAY正式名'] === teamAName))
     );
     const upcomingHtml = upcomingH2H.length > 0
         ? `<div class="matchup-sched-list">` + upcomingH2H.map(s => `
