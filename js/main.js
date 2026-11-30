@@ -753,6 +753,9 @@ function getPlayerPhotoHtml(player, cssClass = 'table-avatar') {
     else if (cssClass === 'kpi-leader-avatar') size = 38;
     else if (cssClass === '' || cssClass === 'alumni-avatar') size = 22;
 
+    const isWhiteText = c.text.toUpperCase() === '#FFFFFF';
+    const pipeColor = isWhiteText ? '#000000' : '#FFFFFF';
+
     if (isTank) {
         const fs = num.length >= 2 ? 25 : 29;
         // サブ色が白(#FFFFFF)やメイン色と同色の場合は外周に薄い輪郭を付与して白背景でもくっきり見せる
@@ -767,7 +770,7 @@ function getPlayerPhotoHtml(player, cssClass = 'table-avatar') {
                 <line x1="17" y1="31" x2="17" y2="57" stroke="${c.sub}" stroke-width="2.2"/>
                 <line x1="47" y1="31" x2="47" y2="57" stroke="${c.sub}" stroke-width="2.2"/>
                 <path d="M23.5 8.5 C25 15 39 15 40.5 8.5" stroke="${c.sub}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-                <text x="32" y="44" text-anchor="middle" fill="${c.text}" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="${fs}" letter-spacing="-0.5">${num}</text>
+                <text x="32" y="44" text-anchor="middle" fill="${c.text}" stroke="${pipeColor}" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="${fs}" letter-spacing="-0.5">${num}</text>
             </svg>
         </span>`;
     } else {
@@ -782,7 +785,7 @@ function getPlayerPhotoHtml(player, cssClass = 'table-avatar') {
                 <path d="M20 6.5 L32 17 L44 6.5" stroke="${c.sub}" stroke-width="4" fill="none" stroke-linejoin="round"/>
                 <path d="M9 20 L9 44" stroke="${c.sub}" stroke-width="3" stroke-linecap="round" opacity="0.78"/>
                 <path d="M55 20 L55 44" stroke="${c.sub}" stroke-width="3" stroke-linecap="round" opacity="0.78"/>
-                <text x="32" y="44" text-anchor="middle" fill="${c.text}" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="${fs}">${num}</text>
+                <text x="32" y="44" text-anchor="middle" fill="${c.text}" stroke="${pipeColor}" stroke-width="3.0" stroke-linejoin="round" paint-order="stroke fill" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="${fs}">${num}</text>
             </svg>
         </span>`;
     }
