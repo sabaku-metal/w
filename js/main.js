@@ -827,7 +827,7 @@ function getPlayerPhotoHtml(player, cssClass = 'table-avatar') {
     if (cssClass === 'profile-photo') size = 80;
     else if (cssClass === 'best5-avatar') size = 66;
     else if (cssClass === 'hot-avatar') size = 48;
-    else if (cssClass === 'kpi-leader-avatar') size = 38;
+    else if (cssClass === 'kpi-leader-avatar') size = 50;
     else if (cssClass === '' || cssClass === 'alumni-avatar') size = 22;
 
     const isWhiteText = c.text.toUpperCase() === '#FFFFFF';
@@ -971,8 +971,8 @@ function renderKpiSummaryBar() {
         return `
             <div class="kpi-player-row">
                 ${getPlayerPhotoHtml(p, 'kpi-leader-avatar')}
-                <div>
-                    <div class="kpi-player-name">#${p['背番号']} ${p['選手名']}</div>
+                <div class="kpi-player-meta">
+                    <div class="kpi-player-name">${p['選手名']}</div>
                     <div class="kpi-player-team">${getTeamLogoHtml(p, 'team-logo-inline')}${p['チーム名'].split(' ')[0]}</div>
                 </div>
             </div>
@@ -985,28 +985,28 @@ function renderKpiSummaryBar() {
     bar.innerHTML = `
         <div class="kpi-card accent-red clickable-kpi" ${topScorer ? `data-jump="${topScorer['選手名']}"` : ''}>
             <div class="kpi-label">得点リーダー (1試合平均)</div>
-            <div class="kpi-value">${topScorer ? topScorer['ポイント'].toFixed(1) : '-'} <small>PPG</small></div>
             ${renderLeaderSub(topScorer)}
+            <div class="kpi-value">${topScorer ? topScorer['ポイント'].toFixed(1) : '-'} <small>PPG</small></div>
         </div>
         <div class="kpi-card accent-green clickable-kpi" ${topReb ? `data-jump="${topReb['選手名']}"` : ''}>
             <div class="kpi-label">リバウンドリーダー (1試合平均)</div>
-            <div class="kpi-value">${topReb ? topReb['トータルリバウンド数'].toFixed(1) : '-'} <small>RPG</small></div>
             ${renderLeaderSub(topReb)}
+            <div class="kpi-value">${topReb ? topReb['トータルリバウンド数'].toFixed(1) : '-'} <small>RPG</small></div>
         </div>
         <div class="kpi-card clickable-kpi" ${topAst ? `data-jump="${topAst['選手名']}"` : ''}>
             <div class="kpi-label">アシストリーダー (1試合平均)</div>
-            <div class="kpi-value">${topAst ? topAst['アシスト数'].toFixed(1) : '-'} <small>APG</small></div>
             ${renderLeaderSub(topAst)}
+            <div class="kpi-value">${topAst ? topAst['アシスト数'].toFixed(1) : '-'} <small>APG</small></div>
         </div>
         <div class="kpi-card accent-amber clickable-kpi" ${topStl ? `data-jump="${topStl['選手名']}"` : ''}>
             <div class="kpi-label">スティールリーダー (1試合平均)</div>
-            <div class="kpi-value">${topStl ? topStl['スティール数'].toFixed(1) : '-'} <small>SPG</small></div>
             ${renderLeaderSub(topStl)}
+            <div class="kpi-value">${topStl ? topStl['スティール数'].toFixed(1) : '-'} <small>SPG</small></div>
         </div>
         <div class="kpi-card accent-red clickable-kpi" ${top3PM ? `data-jump="${top3PM['選手名']}"` : ''}>
             <div class="kpi-label">3P成功数リーダー (1試合平均)</div>
-            <div class="kpi-value">${top3PMAvg} <small>3PM/G (計${top3PMTot}本)</small></div>
             ${renderLeaderSub(top3PM)}
+            <div class="kpi-value">${top3PMAvg} <small>3PM/G (計${top3PMTot}本)</small></div>
         </div>
     `;
 
