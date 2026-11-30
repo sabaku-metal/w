@@ -3949,14 +3949,14 @@ function renderFanZoneSchoolRanking() {
         tr.innerHTML = `
             <td style="text-align:center; font-weight:800;">${idx + 1}</td>
             <td style="text-align:left; font-weight:800; color:#1e3a8a;">${sc.name}</td>
+            <td style="text-align:left; white-space:normal; min-width:340px;">
+                <div class="alumni-chips">${chipsHtml}</div>
+            </td>
             <td style="text-align:center; font-weight:700;">${sc.players.length}名</td>
             <td style="font-weight:800; color:#e11d48;">${sc.totPts}点</td>
             <td>${avgPpg.toFixed(1)} PPG</td>
             <td>${sc.totReb}本</td>
             <td>${sc.totAst}本</td>
-            <td style="text-align:left; white-space:normal; min-width:340px;">
-                <div class="alumni-chips">${chipsHtml}</div>
-            </td>
         `;
         tr.querySelectorAll('[data-jump]').forEach(el => {
             el.addEventListener('click', () => jumpToPlayerDetail(el.dataset.jump));
