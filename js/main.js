@@ -56,9 +56,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // -------------------------------------------------------------------------
-// 1. データ読み込み (fetch + ローカル file:// 用 JSバンドルフォールバック)
+// 1. データ読み込み (JSバンドル即時利用 + fetchフォールバック)
 // -------------------------------------------------------------------------
 function loadInitialData() {
+    if (window.W_LEAGUE_BUNDLE) {
+        hydrateBundle(window.W_LEAGUE_BUNDLE, window.W_LEAGUE_BUNDLE.source_file || 'W_League_Stats_Premire.csv');
+        return;
+    }
     const cacheBuster = Date.now();
     fetch(`data/w_premire_full_data.json?t=${cacheBuster}`, { cache: 'no-store' })
         .then(res => {
@@ -69,11 +73,7 @@ function loadInitialData() {
             hydrateBundle(bundle, bundle.source_file || 'W_League_Stats_Premire.csv');
         })
         .catch(() => {
-            if (window.W_LEAGUE_BUNDLE) {
-                hydrateBundle(window.W_LEAGUE_BUNDLE, window.W_LEAGUE_BUNDLE.source_file || 'W_League_Stats_Premire.csv');
-            } else {
-                alert('データの読み込みに失敗しました。w_player_data.py を実行するか、画面右上の「CSV直接読込」からCSVファイルを選択してください。');
-            }
+            alert('データの読み込みに失敗しました。w_player_data.py を実行するか、画面右上の「CSV直接読込」からCSVファイルを選択してください。');
         });
 }
 
@@ -2477,6 +2477,10 @@ let PBP_STATE = {
 };
 
 function loadPbpAnalysisData() {
+    if (window.ENEOS_PBP_BUNDLE) {
+        initPbpTab(window.ENEOS_PBP_BUNDLE);
+        return;
+    }
     const cacheBuster = Date.now();
     fetch(`data/eneos_pbp_analysis.json?t=${cacheBuster}`, { cache: 'no-store' })
         .then(res => {
@@ -2486,11 +2490,7 @@ function loadPbpAnalysisData() {
         .then(bundle => {
             initPbpTab(bundle);
         })
-        .catch(() => {
-            if (window.ENEOS_PBP_BUNDLE) {
-                initPbpTab(window.ENEOS_PBP_BUNDLE);
-            }
-        });
+        .catch(() => {});
 }
 
 function initPbpTab(bundle) {
