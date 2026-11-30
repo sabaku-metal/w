@@ -9,7 +9,7 @@ __pycache__/
 pbp_reports/
 img/
 
-# org_data内の元データCSV・PBPテキスト・分析メモ・選手画像（Web公開には team_logos/ のみ使用）
+# org_data内の元データCSV・PBPテキスト・分析メモ・選手画像・チームロゴ画像（Web公開不要）
 org_data/*.csv
 org_data/*.txt
 org_data/**/*.txt
@@ -19,3 +19,4 @@ org_data/*.md
 org_data/player_images/
 org_data/player_images_orig_backup/
 org_data/player_images_illust_backup/
+org_data/team_logos/
