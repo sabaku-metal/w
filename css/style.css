@@ -857,29 +857,14 @@ tr:hover {
 }
 
 .profile-identity {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 18px;
-    row-gap: 8px;
-    align-items: start;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.profile-info-col {
     flex: 1;
     min-width: 0;
-}
-
-.profile-identity .profile-avatar-wrap {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    align-self: center;
-}
-
-.profile-head-info {
-    grid-column: 2;
-    min-width: 0;
-}
-
-.profile-identity .profile-bio-grid {
-    grid-column: 2;
-    margin-top: 0;
 }
 
 .profile-avatar-wrap {
@@ -2084,9 +2069,16 @@ tr:hover {
     }
 
     .profile-identity {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
         column-gap: 12px;
         row-gap: 10px;
+        align-items: start;
         width: 100%;
+    }
+
+    .profile-info-col {
+        display: contents;
     }
 
     .profile-identity .profile-avatar-wrap {
@@ -2097,11 +2089,15 @@ tr:hover {
 
     .profile-head-info {
         grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
     }
 
     .profile-identity .profile-bio-grid {
         grid-column: 1 / -1;
+        grid-row: 2;
         width: 100%;
+        margin-top: 0;
     }
 
     .pbp-hero-text,

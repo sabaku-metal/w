@@ -1396,45 +1396,47 @@ function renderPlayerProfileCard(player) {
         <div class="profile-top">
             <div class="profile-identity">
                 ${avatarHtml}
-                <div class="profile-head-info">
-                    <div class="profile-name-row">
-                        <h2 class="profile-name">${player['選手名']}</h2>
-                        ${posBadgeHtml}
-                        ${enNameHtml}
+                <div class="profile-info-col">
+                    <div class="profile-head-info">
+                        <div class="profile-name-row">
+                            <h2 class="profile-name">${player['選手名']}</h2>
+                            ${posBadgeHtml}
+                            ${enNameHtml}
+                        </div>
+                        <div class="profile-team">
+                            ${getTeamLogoHtml(player, 'team-logo-profile')}${player['チーム名']} | 出場: ${player['出場試合数']}試合 (先発 ${player['先発試合数']}試合 / ベンチ入り ${player['ベンチ入り試合数']}試合)
+                        </div>
+                        ${styleBadgesHtml}
                     </div>
-                    <div class="profile-team">
-                        ${getTeamLogoHtml(player, 'team-logo-profile')}${player['チーム名']} | 出場: ${player['出場試合数']}試合 (先発 ${player['先発試合数']}試合 / ベンチ入り ${player['ベンチ入り試合数']}試合)
-                    </div>
-                    ${styleBadgesHtml}
-                </div>
-                <div class="profile-bio-grid">
-                    <div class="profile-bio-item">
-                        <span class="profile-bio-label">ポジション</span>
-                        <span>${pos}</span>
-                    </div>
-                    <div class="profile-bio-item">
-                        <span class="profile-bio-label">身長</span>
-                        <span>${height}</span>
-                    </div>
-                    <div class="profile-bio-item">
-                        <span class="profile-bio-label">コートネーム</span>
-                        <span>${courtName}</span>
-                    </div>
-                    <div class="profile-bio-item">
-                        <span class="profile-bio-label">血液型</span>
-                        <span>${blood}</span>
-                    </div>
-                    <div class="profile-bio-item">
-                        <span class="profile-bio-label">生年月日</span>
-                        <span>${bday}${ageStr}${cohortBadge}</span>
-                    </div>
-                    <div class="profile-bio-item">
-                        <span class="profile-bio-label">出身地</span>
-                        <span>${hometown}</span>
-                    </div>
-                    <div class="profile-bio-item" style="flex-basis: 100%;">
-                        <span class="profile-bio-label">プレイ歴</span>
-                        <span>${career}</span>
+                    <div class="profile-bio-grid">
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">ポジション</span>
+                            <span>${pos}</span>
+                        </div>
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">身長</span>
+                            <span>${height}</span>
+                        </div>
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">コートネーム</span>
+                            <span>${courtName}</span>
+                        </div>
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">血液型</span>
+                            <span>${blood}</span>
+                        </div>
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">生年月日</span>
+                            <span>${bday}${ageStr}${cohortBadge}</span>
+                        </div>
+                        <div class="profile-bio-item">
+                            <span class="profile-bio-label">出身地</span>
+                            <span>${hometown}</span>
+                        </div>
+                        <div class="profile-bio-item" style="flex-basis: 100%;">
+                            <span class="profile-bio-label">プレイ歴</span>
+                            <span>${career}</span>
+                        </div>
                     </div>
                 </div>
             </div>
