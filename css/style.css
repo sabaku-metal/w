@@ -2142,8 +2142,19 @@ tr:hover {
 
     .pbp-controls-card,
     .nba-banner-text,
-    .nba-mini-kpis,
+    .nba-mini-kpis {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .control-panel {
+        flex-direction: column;
+        padding: 14px 12px;
+        gap: 14px;
+    }
+
     .control-group {
+        flex: 1 1 100%;
         min-width: 0;
         width: 100%;
     }
