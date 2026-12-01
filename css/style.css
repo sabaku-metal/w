@@ -86,14 +86,32 @@ body {
 .header-disclaimer-note {
     display: inline-flex;
     align-items: center;
+    gap: 4px;
     font-size: 11px;
     font-weight: 500;
     color: #e2e8f0;
     background: rgba(15, 23, 42, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     padding: 2px 10px;
     border-radius: 999px;
     line-height: 1.4;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.header-disclaimer-note::after {
+    content: "↗";
+    font-size: 10.5px;
+    text-decoration: none;
+    opacity: 0.85;
+}
+
+.header-disclaimer-note:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(253, 224, 71, 0.65);
+    color: #ffffff;
 }
 
 .brand-area h1 {
@@ -2470,5 +2488,158 @@ tr:hover {
         bottom: 20px;
         width: 44px;
         height: 44px;
+    }
+}
+
+/* Notice / Disclaimer Page (notice.html) */
+.notice-header-inner {
+    padding-bottom: 18px;
+}
+
+.notice-header-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.notice-header-back-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.notice-container {
+    max-width: 920px;
+    padding-top: 22px;
+    padding-bottom: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.notice-lead-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--primary-light);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.notice-lead-card p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--text-main);
+}
+
+.notice-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.notice-section-title {
+    margin: 0 0 10px 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.notice-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 12px;
+    font-weight: 900;
+    flex-shrink: 0;
+}
+
+.notice-num.danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.notice-num.green {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.notice-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--text-muted);
+}
+
+.notice-text strong,
+.notice-list strong {
+    color: var(--text-main);
+}
+
+.notice-list {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--text-muted);
+}
+
+.notice-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.notice-footer-actions {
+    text-align: center;
+    padding-top: 8px;
+}
+
+.notice-bottom-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 22px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid #cbd5e1;
+    color: var(--primary);
+    font-size: 13.5px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s ease;
+}
+
+.notice-bottom-back-btn:hover {
+    background: #eff6ff;
+    border-color: var(--primary-light);
+}
+
+@media (max-width: 768px) {
+    .notice-two-col {
+        grid-template-columns: 1fr;
     }
 }
