@@ -393,6 +393,56 @@ body {
     color: var(--text-muted);
 }
 
+#kpi-summary-bar .kpi-statline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 3px 5px;
+    background: var(--bg-subtle);
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.kpi-stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+}
+
+.kpi-stat-item small {
+    font-size: 10.5px;
+    font-weight: 700;
+    opacity: 0.85;
+}
+
+.kpi-stat-item.is-leader {
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.kpi-stat-item.is-leader small {
+    font-size: 11px;
+    font-weight: 800;
+    opacity: 1;
+}
+
+.kpi-crown-icon {
+    flex-shrink: 0;
+    margin-right: 1px;
+    transform: translateY(-1px);
+}
+
+.kpi-stat-sep {
+    color: #cbd5e1;
+    font-weight: 700;
+    user-select: none;
+}
+
 .profile-name-row {
     display: flex;
     align-items: baseline;

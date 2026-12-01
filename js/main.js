@@ -1006,6 +1006,8 @@ function renderKpiSummaryBar() {
     if (!bar) return;
     const activePlayers = APP_STATE.players.filter(p => p['出場試合数'] > 0);
 
+    const get3pmAvg = (p) => (p['通算']?.['3P_成功'] || 0) / Math.max(p['出場試合数'], 1);
+
     const topScorer = [...activePlayers].sort((a, b) => b['ポイント'] - a['ポイント'])[0];
     const topReb = [...activePlayers].sort((a, b) => b['トータルリバウンド数'] - a['トータルリバウンド数'])[0];
     const topAst = [...activePlayers].sort((a, b) => b['アシスト数'] - a['アシスト数'])[0];
@@ -1014,11 +1016,42 @@ function renderKpiSummaryBar() {
         return (b['通算']?.['スティール数'] || 0) - (a['通算']?.['スティール数'] || 0);
     })[0];
     const top3PM = [...activePlayers].sort((a, b) => {
-        const bAvg = (b['通算']?.['3P_成功'] || 0) / Math.max(b['出場試合数'], 1);
-        const aAvg = (a['通算']?.['3P_成功'] || 0) / Math.max(a['出場試合数'], 1);
+        const bAvg = get3pmAvg(b);
+        const aAvg = get3pmAvg(a);
         if (bAvg !== aAvg) return bAvg - aAvg;
         return (b['通算']?.['3P_成功'] || 0) - (a['通算']?.['3P_成功'] || 0);
     })[0];
+
+    const statDefs = [
+        { key: 'pts', label: 'PTS', color: '#e11d48', get: (p) => Number(p['ポイント'] || 0) },
+        { key: 'reb', label: 'REB', color: '#059669', get: (p) => Number(p['トータルリバウンド数'] || 0) },
+        { key: 'ast', label: 'AST', color: '#2563eb', get: (p) => Number(p['アシスト数'] || 0) },
+        { key: 'stl', label: 'STL', color: '#d97706', get: (p) => Number(p['スティール数'] || 0) },
+        { key: 'fg3m', label: '3PM', color: '#e11d48', get: (p) => get3pmAvg(p) }
+    ];
+    const statDefMap = Object.fromEntries(statDefs.map(d => [d.key, d]));
+    const statOrder = statDefs.map(d => d.key);
+
+    // リーグ内順位・最大値を事前算出（「他の4カテゴリのうち成績の良い2つ」選定用）
+    const statRankMaps = {};
+    const statMaxMap = {};
+    statDefs.forEach(def => {
+        const sorted = [...activePlayers].sort((a, b) => def.get(b) - def.get(a));
+        statMaxMap[def.key] = sorted.length > 0 ? Math.max(def.get(sorted[0]), 0.001) : 1;
+        const rMap = {};
+        let prevVal = null;
+        let prevRank = 1;
+        sorted.forEach((p, idx) => {
+            const val = def.get(p);
+            const rank = (prevVal !== null && val === prevVal) ? prevRank : (idx + 1);
+            rMap[p['選手名']] = rank;
+            prevVal = val;
+            prevRank = rank;
+        });
+        statRankMaps[def.key] = rMap;
+    });
+
+    const crownSvg = `<svg class="kpi-crown-icon" viewBox="0 0 24 24" width="14" height="14" fill="#f59e0b" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18z"/><line x1="4" y1="21" x2="20" y2="21" stroke="#b45309" stroke-width="2" stroke-linecap="round"/></svg>`;
 
     const renderLeaderSub = (p) => {
         if (!p) return '<div class="kpi-sub">-</div>';
@@ -1033,34 +1066,65 @@ function renderKpiSummaryBar() {
         `;
     };
 
-    const top3PMAvg = top3PM ? ((top3PM['通算']?.['3P_成功'] || 0) / Math.max(top3PM['出場試合数'], 1)).toFixed(1) : '-';
-    const top3PMTot = top3PM ? (top3PM['通算']?.['3P_成功'] || 0) : 0;
+    const renderLeaderStatline = (p, primaryKey) => {
+        if (!p) return '<div class="best5-statline kpi-statline">-</div>';
+        let keys;
+        if (primaryKey === 'pts' || primaryKey === 'reb' || primaryKey === 'ast') {
+            keys = ['pts', 'reb', 'ast'];
+        } else {
+            const otherKeys = statOrder
+                .filter(k => k !== primaryKey)
+                .sort((a, b) => {
+                    const rankA = statRankMaps[a]?.[p['選手名']] ?? 9999;
+                    const rankB = statRankMaps[b]?.[p['選手名']] ?? 9999;
+                    if (rankA !== rankB) return rankA - rankB;
+                    const ratioA = statDefMap[a].get(p) / (statMaxMap[a] || 1);
+                    const ratioB = statDefMap[b].get(p) / (statMaxMap[b] || 1);
+                    return ratioB - ratioA;
+                })
+                .slice(0, 2);
+            keys = [primaryKey, ...otherKeys].sort((a, b) => statOrder.indexOf(a) - statOrder.indexOf(b));
+        }
+
+        const parts = keys.map(k => {
+            const def = statDefMap[k];
+            const valStr = def.get(p).toFixed(1);
+            const isPrimary = k === primaryKey;
+            const titleAttr = (k === 'fg3m') ? ` title="シーズン通算 ${p['通算']?.['3P_成功'] || 0}本"` : '';
+            if (isPrimary) {
+                return `<span class="kpi-stat-item is-leader" style="color:${def.color};"${titleAttr}>${crownSvg}${valStr} <small>${def.label}</small></span>`;
+            }
+            return `<span class="kpi-stat-item"${titleAttr}>${valStr} <small>${def.label}</small></span>`;
+        });
+
+        return `<div class="best5-statline kpi-statline">${parts.join('<span class="kpi-stat-sep">/</span>')}</div>`;
+    };
 
     bar.innerHTML = `
         <div class="kpi-card accent-red clickable-kpi" ${topScorer ? `data-jump="${topScorer['選手名']}"` : ''}>
             <div class="kpi-label">得点リーダー (1試合平均)</div>
             ${renderLeaderSub(topScorer)}
-            <div class="kpi-value">${topScorer ? topScorer['ポイント'].toFixed(1) : '-'} <small>PPG</small></div>
+            ${renderLeaderStatline(topScorer, 'pts')}
         </div>
         <div class="kpi-card accent-green clickable-kpi" ${topReb ? `data-jump="${topReb['選手名']}"` : ''}>
             <div class="kpi-label">リバウンドリーダー (1試合平均)</div>
             ${renderLeaderSub(topReb)}
-            <div class="kpi-value">${topReb ? topReb['トータルリバウンド数'].toFixed(1) : '-'} <small>RPG</small></div>
+            ${renderLeaderStatline(topReb, 'reb')}
         </div>
         <div class="kpi-card clickable-kpi" ${topAst ? `data-jump="${topAst['選手名']}"` : ''}>
             <div class="kpi-label">アシストリーダー (1試合平均)</div>
             ${renderLeaderSub(topAst)}
-            <div class="kpi-value">${topAst ? topAst['アシスト数'].toFixed(1) : '-'} <small>APG</small></div>
+            ${renderLeaderStatline(topAst, 'ast')}
         </div>
         <div class="kpi-card accent-amber clickable-kpi" ${topStl ? `data-jump="${topStl['選手名']}"` : ''}>
             <div class="kpi-label">スティールリーダー (1試合平均)</div>
             ${renderLeaderSub(topStl)}
-            <div class="kpi-value">${topStl ? topStl['スティール数'].toFixed(1) : '-'} <small>SPG</small></div>
+            ${renderLeaderStatline(topStl, 'stl')}
         </div>
         <div class="kpi-card accent-red clickable-kpi" ${top3PM ? `data-jump="${top3PM['選手名']}"` : ''}>
             <div class="kpi-label">3P成功数リーダー (1試合平均)</div>
             ${renderLeaderSub(top3PM)}
-            <div class="kpi-value">${top3PMAvg} <small>3PM/G (計${top3PMTot}本)</small></div>
+            ${renderLeaderStatline(top3PM, 'fg3m')}
         </div>
     `;
 
