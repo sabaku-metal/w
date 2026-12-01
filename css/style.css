@@ -2595,6 +2595,22 @@ tr:hover {
     color: var(--text-main);
 }
 
+.notice-ext-link {
+    color: var(--primary-light);
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.notice-ext-link::after {
+    content: " ↗";
+    font-size: 11px;
+}
+
+.notice-ext-link:hover {
+    color: var(--primary);
+}
+
 .notice-list {
     margin: 0;
     padding-left: 20px;
