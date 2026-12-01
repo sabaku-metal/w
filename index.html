@@ -8,7 +8,7 @@
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612010746">
+    <link rel="stylesheet" href="css/style.css?v=202612010955">
 </head>
 
 <body>
@@ -75,7 +75,7 @@
                 🌟 対戦予習＆日程
             </button>
             <button class="tab-btn" data-tab="tab-pbp">
-                ⚡ ENEOS 高度分析
+                ⚡ 全チーム 高度分析
             </button>
         </nav>
     </header>
@@ -836,32 +836,53 @@
         </section>
 
         <!-- =========================================================
-             TAB 5: ENEOS Play-by-Play 6軸高度分析
+             TAB 5: 全チーム Play-by-Play 6軸高度分析 (オンデマンド読込)
              ========================================================= -->
         <section id="tab-pbp" class="tab-panel">
-            <div class="pbp-hero-banner">
-                <div class="pbp-hero-text">
-                    <h2>⚡ ENEOSサンフラワーズ 6軸高度解析エンジン</h2>
-                    <p>
-                        選手交代（<code>#A → #B</code>）・ファウル詳細・アシスト連動から、<strong>試合全40分（2,400秒）のオンコート5人を1秒単位で完全復元</strong>。<br>
-                        通常のボックススコアでは絶対に拾えない6つの解析軸（On/Off得失点差・ラインナップ相性・得点関与率・スティント役割シフト・被ファウル獲得・TO直後失点・タイムアウト明けATO）を毎試合自動算出します。
-                    </p>
-                </div>
-                <div class="pbp-controls-card">
-                    <div class="pbp-ctrl-row">
-                        <label for="pbp-game-select">📅 分析対象試合:</label>
-                        <select id="pbp-game-select"></select>
-                    </div>
-                    <div class="pbp-ctrl-row">
-                        <label for="pbp-focus-p1">⛹️‍♀️ 注目選手A (主軸):</label>
-                        <select id="pbp-focus-p1"></select>
-                    </div>
-                    <div class="pbp-ctrl-row">
-                        <label for="pbp-focus-p2">🤝 注目選手B (ペア比較):</label>
-                        <select id="pbp-focus-p2"></select>
-                    </div>
-                </div>
+            <!-- チーム選択ランチャー（タブを開いた直後はここだけ表示し、PBPデータは未ロード） -->
+            <div id="pbp-team-launcher" class="pbp-launcher-wrap"></div>
+
+            <!-- オンデマンド読込中インジケーター -->
+            <div id="pbp-loading-box" class="pbp-loading-box" hidden>
+                <div class="pbp-spinner" aria-hidden="true"></div>
+                <div id="pbp-loading-text" class="pbp-loading-text">Play-by-Play データを読み込み中...</div>
             </div>
+
+            <!-- チーム選択後に初めて表示される 6軸高度分析コンテンツ -->
+            <div id="pbp-analysis-content" hidden>
+                <div class="pbp-analysis-topbar">
+                    <button type="button" id="pbp-back-to-launcher-btn" class="pbp-back-btn">
+                        ← 全チーム選択に戻る
+                    </button>
+                    <div class="pbp-quick-switch">
+                        <label for="pbp-quick-team-select">🏀 別チームへ切替:</label>
+                        <select id="pbp-quick-team-select"></select>
+                    </div>
+                </div>
+
+                <div id="pbp-hero-banner" class="pbp-hero-banner">
+                    <div class="pbp-hero-text">
+                        <h2 id="pbp-hero-title">⚡ 6軸高度解析エンジン</h2>
+                        <p>
+                            選手交代（<code>#A → #B</code>）・ファウル詳細・アシスト連動から、<strong>試合全40分（2,400秒）のオンコート5人を1秒単位で完全復元</strong>。<br>
+                            通常のボックススコアでは絶対に拾えない6つの解析軸（On/Off得失点差・ラインナップ相性・得点関与率・スティント役割シフト・被ファウル獲得・TO直後失点・タイムアウト明けATO）を毎試合自動算出します。
+                        </p>
+                    </div>
+                    <div class="pbp-controls-card">
+                        <div class="pbp-ctrl-row">
+                            <label for="pbp-game-select">📅 分析対象試合:</label>
+                            <select id="pbp-game-select"></select>
+                        </div>
+                        <div class="pbp-ctrl-row">
+                            <label for="pbp-focus-p1">⛹️‍♀️ 注目選手A (主軸):</label>
+                            <select id="pbp-focus-p1"></select>
+                        </div>
+                        <div class="pbp-ctrl-row">
+                            <label for="pbp-focus-p2">🤝 注目選手B (ペア比較):</label>
+                            <select id="pbp-focus-p2"></select>
+                        </div>
+                    </div>
+                </div>
 
             <!-- 試合サマリーバッジバー -->
             <div id="pbp-game-summary-bar" class="kpi-grid"></div>
@@ -888,7 +909,7 @@
                                 <thead>
                                     <tr>
                                         <th>判定タイミング / 局面</th>
-                                        <th>平均スコア (ENEOS - 相手)</th>
+                                        <th id="pbp-situation-score-th">平均スコア (自チーム - 相手)</th>
                                         <th>平均得失点差</th>
                                         <th>リード時の勝敗 (勝率)</th>
                                         <th>ビハインド時の勝敗 (勝率)</th>
@@ -969,7 +990,7 @@
                                     <tr>
                                         <th>組み合わせ</th>
                                         <th>時間</th>
-                                        <th>スコア (ENEOS - 相手)</th>
+                                        <th id="pbp-quad-score-th">スコア (自チーム - 相手)</th>
                                         <th>得失点差</th>
                                         <th>10分換算</th>
                                     </tr>
@@ -1208,6 +1229,7 @@
                     </table>
                 </div>
                 <div id="pbp-buzzer-box" class="stint-timeline-box" style="margin-top:12px;"></div>
+            </div>
             </div>
         </section>
 
@@ -1514,11 +1536,10 @@
         </svg>
     </button>
 
-    <!-- ローカル file:// プロトコルでも動作するデータバンドル -->
-    <script src="js/data.js?v=202612010746"></script>
-    <script src="js/pbp_data.js?v=202612010746"></script>
+    <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
+    <script src="js/data.js?v=202612010955"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612010746"></script>
+    <script src="js/main.js?v=202612010955"></script>
 </body>
 
 </html>

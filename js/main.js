@@ -51,7 +51,6 @@ let APP_STATE = {
 
 document.addEventListener('DOMContentLoaded', () => {
     loadInitialData();
-    loadPbpAnalysisData();
     bindGlobalEvents();
 });
 
@@ -629,13 +628,13 @@ function getTeamNickname(teamName) {
     if (t.includes('SMBC') || t.includes('SOLUA')) return 'SOLUA';
     if (t.includes('イーグレッツ') || t.includes('広島') || t.includes('姫路')) return 'イーグレッツ';
     if (t.includes('新潟') || t.includes('BBラビッツ') || t.includes('ＢＢラビッツ')) return 'ＢＢラビッツ';
-    if (t.includes('三菱電機') || t.includes('コアラーズ')) return 'コアラーズ';
+    if (t.includes('三菱電機') || t.includes('コアラーズ') || t.includes('コアラ－ズ')) return 'コアラーズ';
     if (t.includes('アランマーレ')) return 'アランマーレ';
     if (t.includes('山梨') || t.includes('クィーンビーズ')) return 'クィーンビーズ';
     if (t.includes('東京羽田') || t.includes('ヴィッキーズ')) return 'ヴィッキーズ';
     if (t.includes('日立ハイテク') || t.includes('クーガーズ')) return 'クーガーズ';
     if (t.includes('アイシン') || t.includes('ウィングス')) return 'ウィングス';
-    if (t.includes('シャンソン') || t.includes('Vマジック')) return 'Vマジック';
+    if (t.includes('シャンソン') || t.includes('Vマジック') || t.includes('Ｖマジック')) return 'Vマジック';
     if (t.includes('ENEOS') || t.includes('ＥＮＥＯＳ') || t.includes('サンフラワーズ')) return 'サンフラワーズ';
     if (t.includes('トヨタ紡織') || t.includes('サンシャインラビッツ')) return 'サンシャインラビッツ';
     if (t.includes('富士通') || t.includes('レッドウェーブ')) return 'レッドウェーブ';
@@ -874,6 +873,8 @@ function getTeamLogoHtml(objOrName, cssClass = 'team-logo-inline') {
     const c = getTeamUniformColors(teamName);
     let size = 22;
     if (cssClass === 'team-logo-matchup') size = 48;
+    else if (cssClass === 'team-logo-launcher') size = 34;
+    else if (cssClass === 'team-logo-hero') size = 32;
     else if (cssClass === 'team-logo-profile') size = 24;
 
     const outerRing = (c.sub.toUpperCase() === '#FFFFFF' || c.sub.toUpperCase() === c.main.toUpperCase())
@@ -963,6 +964,7 @@ function renderAll() {
     renderTab3TeamTrends();
     renderNbaTab();
     renderFanZoneTab();
+    renderPbpTeamLauncher();
 }
 
 function renderKpiSummaryBar() {
@@ -1882,7 +1884,7 @@ function renderTeamOffDefChart() {
     const trace = {
         x: teams.map(t => t['得点']),
         y: teams.map(t => t['失点']),
-        text: teams.map(t => `${t['チーム名'].split(' ')[0]}<br>(${t['勝利']}勝${t['敗戦']}敗)`),
+        text: teams.map(t => `${getTeamNickname(t['チーム名'])}<br>(${t['勝利']}勝${t['敗戦']}敗)`),
         mode: 'markers+text',
         textposition: 'top center',
         marker: {
@@ -1925,7 +1927,7 @@ function renderTeamHeatmapChart() {
         { key: '堅実性', label: '堅実性', invert: false }
     ];
 
-    const yLabels = teams.map(t => t['チーム名'].split(' ')[0]);
+    const yLabels = teams.map(t => getTeamNickname(t['チーム名']));
     const xLabels = metrics.map(m => m.label);
 
     // Zスコア計算
@@ -1963,7 +1965,7 @@ function renderTeamHeatmapChart() {
             text: `<b>チーム特性ヒートマップ (リーグ内相対評価 Zスコア)</b><br><span style="font-size:11px;color:#64748b;">赤色が濃いほどリーグ平均より優れている項目、青色は課題項目</span>`,
             font: { size: 15 }
         },
-        margin: { t: 65, l: 100, r: 20, b: 60 }
+        margin: { t: 65, l: 130, r: 20, b: 60 }
     }, { responsive: true, displayModeBar: false });
 }
 
@@ -1991,7 +1993,7 @@ function renderTeamPlayerShareChart() {
             }
         });
         return {
-            x: teams.map(t => t.split(' ')[0]),
+            x: teams.map(t => getTeamNickname(t)),
             y: yVals,
             text: texts,
             textposition: 'inside',
@@ -2012,7 +2014,7 @@ function renderTeamPlayerShareChart() {
         otherY.push(Math.round(restSum));
     });
     traces.push({
-        x: teams.map(t => t.split(' ')[0]),
+        x: teams.map(t => getTeamNickname(t)),
         y: otherY,
         name: '6位以下合計 (ベンチ層)',
         type: 'bar',
@@ -2034,7 +2036,7 @@ function renderTeamGameTrendChart() {
     if (!teamObj) return;
 
     const logs = teamObj['試合ログ'];
-    const xLabels = logs.map(g => `${g['試合日'].slice(5)}<br>vs ${g['対戦相手'].split(' ')[0]}(${g['勝敗']})`);
+    const xLabels = logs.map(g => `${g['試合日'].slice(5)}<br>vs ${getTeamNickname(g['対戦相手'])}(${g['勝敗']})`);
 
     const traces = [
         {
@@ -2063,7 +2065,7 @@ function renderTeamGameTrendChart() {
     ];
 
     Plotly.newPlot('team-game-trend-chart', traces, {
-        title: { text: `<b>${teamName.split(' ')[0]} 試合別スコア＆シュート効率推移</b>`, font: { size: 15 } },
+        title: { text: `<b>${getTeamNickname(teamName)} 試合別スコア＆シュート効率推移</b>`, font: { size: 15 } },
         barmode: 'group',
         yaxis: { title: '得点', gridcolor: '#f1f5f9' },
         yaxis2: { title: 'eFG% (%)', overlaying: 'y', side: 'right', range: [20, 80], showgrid: false },
@@ -2483,74 +2485,307 @@ function parseAndAggregateCsvInBrowser(csvText, fileName) {
 }
 
 // =========================================================================
-// 11. TAB 5: ENEOS Play-by-Play 6軸高度分析エンジン UI描画
+// 11. TAB 5: 全チーム Play-by-Play 6軸高度分析エンジン (オンデマンド読込)
 // =========================================================================
+const PBP_TEAM_CATALOG = [
+    // Wリーグ プレミア (8チーム)
+    { slug: 'toyota', name: 'トヨタ自動車 アンテロープス', nickname: 'アンテロープス', division: 'premier' },
+    { slug: 'fujitsu', name: '富士通 レッドウェーブ', nickname: 'レッドウェーブ', division: 'premier' },
+    { slug: 'denso', name: 'デンソー アイリス', nickname: 'アイリス', division: 'premier' },
+    { slug: 'eneos', name: 'ENEOSサンフラワーズ', nickname: 'サンフラワーズ', division: 'premier' },
+    { slug: 'chanson', name: 'シャンソン化粧品 シャンソンVマジック', nickname: 'Vマジック', division: 'premier' },
+    { slug: 'aisin', name: 'アイシン ウィングス', nickname: 'ウィングス', division: 'premier' },
+    { slug: 'boshoku', name: 'トヨタ紡織 サンシャインラビッツ', nickname: 'サンシャインラビッツ', division: 'premier' },
+    { slug: 'hitachi', name: '日立ハイテク クーガーズ', nickname: 'クーガーズ', division: 'premier' },
+    // Wリーグ フューチャー (7チーム)
+    { slug: 'mitsubishi', name: '三菱電機 コアラーズ', nickname: 'コアラーズ', division: 'future' },
+    { slug: 'haneda', name: '東京羽田ヴィッキーズ', nickname: 'ヴィッキーズ', division: 'future' },
+    { slug: 'yamanashi', name: '山梨クィーンビーズ', nickname: 'クィーンビーズ', division: 'future' },
+    { slug: 'aranmare', name: 'プレステージインターナショナル アランマーレ', nickname: 'アランマーレ', division: 'future' },
+    { slug: 'niigata', name: '新潟アルビレックスBBラビッツ', nickname: 'ＢＢラビッツ', division: 'future' },
+    { slug: 'hiroshima', name: '広島イーグレッツ', nickname: 'イーグレッツ', division: 'future' },
+    { slug: 'smbc', name: 'SMBC TOKYO SOLUA', nickname: 'SOLUA', division: 'future' }
+];
+
 let PBP_STATE = {
+    cache: {},              // slug -> bundle (ブラウザタブ内のメモリキャッシュ)
+    pendingResolvers: {},   // slug -> [{ resolve, reject }]
+    activeSlug: null,       // 選択中のチームslug (未選択時はランチャー表示)
     bundle: null,
-    selectedGameId: '20261122',
-    focusP1: '#26 田中',
-    focusP2: '#10 今野',
+    selectedGameId: 'season_all',
+    focusP1: null,
+    focusP2: null,
     season5ManSortKey: 'avg_sec',
-    season5ManSortAsc: false
+    season5ManSortAsc: false,
+    eventsBound: false
 };
 
-function loadPbpAnalysisData() {
-    if (window.ENEOS_PBP_BUNDLE) {
-        initPbpTab(window.ENEOS_PBP_BUNDLE);
-        return;
+// 動的 <script src="js/pbp/pbp_<slug>.js"> から呼ばれる登録コールバック
+window.__registerPbpTeamData = function (slug, bundle) {
+    PBP_STATE.cache[slug] = bundle;
+    const waiting = PBP_STATE.pendingResolvers[slug] || [];
+    delete PBP_STATE.pendingResolvers[slug];
+    waiting.forEach(({ resolve }) => resolve(bundle));
+};
+
+function getPbpCacheVersion() {
+    const parts = [];
+    const mainScript = document.querySelector('script[src*="js/main.js"]');
+    if (mainScript) {
+        const m = mainScript.src.match(/[?&]v=([^&]+)/);
+        if (m) parts.push(m[1]);
     }
-    const cacheBuster = Date.now();
-    fetch(`data/eneos_pbp_analysis.json?t=${cacheBuster}`, { cache: 'no-store' })
-        .then(res => {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-        })
-        .then(bundle => {
-            initPbpTab(bundle);
-        })
-        .catch(() => {});
+    const updated = APP_STATE.bundle?.updated_at;
+    if (updated) {
+        parts.push(String(updated).replace(/[^0-9]/g, ''));
+    }
+    return parts.length > 0 ? parts.join('_') : String(Date.now());
 }
 
-function initPbpTab(bundle) {
-    PBP_STATE.bundle = bundle;
+function loadTeamPbpBundle(slug) {
+    if (PBP_STATE.cache[slug]) {
+        return Promise.resolve(PBP_STATE.cache[slug]);
+    }
+    if (PBP_STATE.pendingResolvers[slug]) {
+        return new Promise((resolve, reject) => {
+            PBP_STATE.pendingResolvers[slug].push({ resolve, reject });
+        });
+    }
+
+    return new Promise((resolve, reject) => {
+        PBP_STATE.pendingResolvers[slug] = [{ resolve, reject }];
+        const ver = getPbpCacheVersion();
+        const script = document.createElement('script');
+        script.src = `js/pbp/pbp_${slug}.js?v=${encodeURIComponent(ver)}`;
+        script.async = true;
+        script.dataset.pbpSlug = slug;
+        script.onload = () => {
+            if (!PBP_STATE.cache[slug]) {
+                const waiting = PBP_STATE.pendingResolvers[slug] || [];
+                delete PBP_STATE.pendingResolvers[slug];
+                waiting.forEach(({ reject: rej }) => rej(new Error('PBPデータの登録に失敗しました')));
+            }
+            script.remove();
+        };
+        script.onerror = () => {
+            const waiting = PBP_STATE.pendingResolvers[slug] || [];
+            delete PBP_STATE.pendingResolvers[slug];
+            waiting.forEach(({ reject: rej }) => rej(new Error(`js/pbp/pbp_${slug}.js の読み込みに失敗しました`)));
+            script.remove();
+        };
+        document.body.appendChild(script);
+    });
+}
+
+function getPbpTeamMeta(slug) {
+    return PBP_TEAM_CATALOG.find(t => t.slug === slug) || null;
+}
+
+function getTeamRecordForLauncher(teamName, division) {
+    const divBundle = APP_STATE.bundle?.[division];
+    const teamsList = divBundle?.teams || [];
+    const targetNick = getTeamNickname(teamName);
+    return teamsList.find(t => t['チーム名'] === teamName || getTeamNickname(t['チーム名']) === targetNick) || null;
+}
+
+function renderPbpTeamLauncher() {
+    const container = document.getElementById('pbp-team-launcher');
+    if (!container) return;
+
+    const currentDiv = APP_STATE.league === 'future' ? 'future' : 'premier';
+    const groups = currentDiv === 'premier'
+        ? [
+            { div: 'premier', title: 'Wリーグ プレミア (8チーム)', pill: 'PREMIER' },
+            { div: 'future', title: 'Wリーグ フューチャー (7チーム)', pill: 'FUTURE' }
+        ]
+        : [
+            { div: 'future', title: 'Wリーグ フューチャー (7チーム)', pill: 'FUTURE' },
+            { div: 'premier', title: 'Wリーグ プレミア (8チーム)', pill: 'PREMIER' }
+        ];
+
+    const groupsHtml = groups.map(grp => {
+        const items = PBP_TEAM_CATALOG.filter(t => t.division === grp.div);
+        const btnsHtml = items.map(team => {
+            const accent = TEAM_COLORS[team.name] || getTeamUniformColors(team.name).main || '#2563eb';
+            const rec = getTeamRecordForLauncher(team.name, team.division);
+            const recordText = rec
+                ? `${rec['試合数']}試合 (${rec['勝利']}勝${rec['敗戦']}敗)`
+                : '全試合Play-by-Play対応';
+            const cachedBadge = PBP_STATE.cache[team.slug]
+                ? `<span class="pbp-cached-pill">⚡読込済</span>`
+                : '';
+            return `
+                <button type="button" class="pbp-team-btn" data-pbp-slug="${team.slug}" style="--team-accent:${accent};">
+                    ${getTeamLogoHtml(team.name, 'team-logo-launcher')}
+                    <div class="pbp-team-btn-body">
+                        <div class="pbp-team-btn-cta">${team.nickname} 高度分析はこちら</div>
+                        <div class="pbp-team-btn-sub">
+                            <span>${team.name}</span>
+                            <span>・${recordText}</span>
+                            ${cachedBadge}
+                        </div>
+                    </div>
+                    <span class="pbp-team-btn-arrow" aria-hidden="true">→</span>
+                </button>
+            `;
+        }).join('');
+
+        return `
+            <div class="pbp-launcher-group">
+                <div class="pbp-launcher-group-header">
+                    <h3 class="pbp-launcher-group-title">
+                        <span class="pbp-launcher-div-pill ${grp.div}">${grp.pill}</span>
+                        ${grp.title}
+                    </h3>
+                </div>
+                <div class="pbp-launcher-grid">
+                    ${btnsHtml}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    container.innerHTML = `
+        <div class="pbp-launcher-hero">
+            <h2>⚡ 全チーム 6軸高度解析エンジン（Play-by-Play オンデマンド分析）</h2>
+            <p>
+                全15チームの Play-by-Play ログから、<strong>On/Off得失点差・ラインナップ相性・得点関与率・スティント役割シフト・被ファウル獲得・TO直後失点・タイムアウト明けATO</strong>を1秒単位で解析します。<br>
+                ページ表示を高速に保つため、<strong>下のチームボタンをクリックしたタイミングで初めて該当チームのデータのみを読み込みます</strong>。
+            </p>
+        </div>
+        ${groupsHtml}
+    `;
+
+    container.querySelectorAll('.pbp-team-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            selectPbpTeam(btn.dataset.pbpSlug);
+        });
+    });
+
+    populatePbpQuickSwitchSelect();
+}
+
+function populatePbpQuickSwitchSelect() {
+    const sel = document.getElementById('pbp-quick-team-select');
+    if (!sel) return;
+    sel.innerHTML = '';
+    const divGroups = [
+        { div: 'premier', label: 'Wリーグ プレミア' },
+        { div: 'future', label: 'Wリーグ フューチャー' }
+    ];
+    divGroups.forEach(g => {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = g.label;
+        PBP_TEAM_CATALOG.filter(t => t.division === g.div).forEach(team => {
+            const opt = document.createElement('option');
+            opt.value = team.slug;
+            opt.textContent = `${team.nickname}（${team.name}）`;
+            optgroup.appendChild(opt);
+        });
+        sel.appendChild(optgroup);
+    });
+    if (PBP_STATE.activeSlug) {
+        sel.value = PBP_STATE.activeSlug;
+    }
+}
+
+function showPbpLauncher() {
+    PBP_STATE.activeSlug = null;
+    PBP_STATE.bundle = null;
+    const launcher = document.getElementById('pbp-team-launcher');
+    const loadingBox = document.getElementById('pbp-loading-box');
+    const content = document.getElementById('pbp-analysis-content');
+    if (loadingBox) loadingBox.hidden = true;
+    if (content) content.hidden = true;
+    if (launcher) launcher.hidden = false;
+    renderPbpTeamLauncher();
+}
+
+function selectPbpTeam(slug) {
+    const meta = getPbpTeamMeta(slug);
+    if (!meta) return;
+
+    const launcher = document.getElementById('pbp-team-launcher');
+    const loadingBox = document.getElementById('pbp-loading-box');
+    const loadingText = document.getElementById('pbp-loading-text');
+    const content = document.getElementById('pbp-analysis-content');
+
+    PBP_STATE.activeSlug = slug;
+    if (launcher) launcher.hidden = true;
+
+    const alreadyCached = Boolean(PBP_STATE.cache[slug]);
+    if (!alreadyCached) {
+        if (content) content.hidden = true;
+        if (loadingText) {
+            loadingText.textContent = `${meta.nickname}（${meta.name}）の Play-by-Play データを読み込み中...`;
+        }
+        if (loadingBox) loadingBox.hidden = false;
+    }
+
+    loadTeamPbpBundle(slug)
+        .then(bundle => {
+            // 読み込み途中で別チーム選択や戻る操作が行われた場合は無視
+            if (PBP_STATE.activeSlug !== slug) return;
+            if (loadingBox) loadingBox.hidden = true;
+            if (content) content.hidden = false;
+            initPbpTab(bundle);
+            const quickSel = document.getElementById('pbp-quick-team-select');
+            if (quickSel) quickSel.value = slug;
+            setTimeout(() => {
+                resizeActiveTabPlots();
+            }, 50);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .catch(err => {
+            if (PBP_STATE.activeSlug !== slug) return;
+            if (loadingBox) loadingBox.hidden = true;
+            alert(`${meta.name} の PBP データの読み込みに失敗しました。\n${err.message || ''}`);
+            showPbpLauncher();
+        });
+}
+
+function bindPbpEventsOnce() {
+    if (PBP_STATE.eventsBound) return;
+    PBP_STATE.eventsBound = true;
+
     const gameSelect = document.getElementById('pbp-game-select');
     const p1Select = document.getElementById('pbp-focus-p1');
     const p2Select = document.getElementById('pbp-focus-p2');
-    if (!gameSelect || !p1Select || !p2Select) return;
+    const backBtn = document.getElementById('pbp-back-to-launcher-btn');
+    const quickSel = document.getElementById('pbp-quick-team-select');
 
-    // 試合リスト作成（最新試合をデフォルト選択＋全試合通算も選択可）
-    gameSelect.innerHTML = '';
-    const seasonOpt = document.createElement('option');
-    seasonOpt.value = 'season_all';
-    seasonOpt.textContent = `🏆 ${bundle.season.date} (シーズン通算)`;
-    gameSelect.appendChild(seasonOpt);
-
-    const gamesReversed = [...(bundle.games || [])].reverse();
-    gamesReversed.forEach(g => {
-        const opt = document.createElement('option');
-        opt.value = g.game_id;
-        opt.textContent = `${g.date} vs ${g.opponent.split(' ')[0]} (${g.result} ${g.eneos_score}-${g.opp_score})`;
-        gameSelect.appendChild(opt);
-    });
-
-    PBP_STATE.selectedGameId = 'season_all';
-    gameSelect.value = 'season_all';
-
-    gameSelect.addEventListener('change', (e) => {
-        PBP_STATE.selectedGameId = e.target.value;
-        populatePbpPlayerSelects();
-        renderPbpTab();
-    });
-
-    p1Select.addEventListener('change', (e) => {
-        PBP_STATE.focusP1 = e.target.value;
-        renderPbpTab();
-    });
-
-    p2Select.addEventListener('change', (e) => {
-        PBP_STATE.focusP2 = e.target.value;
-        renderPbpTab();
-    });
+    if (gameSelect) {
+        gameSelect.addEventListener('change', (e) => {
+            PBP_STATE.selectedGameId = e.target.value;
+            populatePbpPlayerSelects();
+            renderPbpTab();
+        });
+    }
+    if (p1Select) {
+        p1Select.addEventListener('change', (e) => {
+            PBP_STATE.focusP1 = e.target.value;
+            renderPbpTab();
+        });
+    }
+    if (p2Select) {
+        p2Select.addEventListener('change', (e) => {
+            PBP_STATE.focusP2 = e.target.value;
+            renderPbpTab();
+        });
+    }
+    if (backBtn) {
+        backBtn.addEventListener('click', () => {
+            showPbpLauncher();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+    if (quickSel) {
+        quickSel.addEventListener('change', (e) => {
+            if (e.target.value) {
+                selectPbpTeam(e.target.value);
+            }
+        });
+    }
 
     document.querySelectorAll('#pbp-season-5man-table th[data-sort]').forEach(th => {
         th.addEventListener('click', () => {
@@ -2564,6 +2799,49 @@ function initPbpTab(bundle) {
             renderSeason5ManTable();
         });
     });
+}
+
+function initPbpTab(bundle) {
+    PBP_STATE.bundle = bundle;
+    PBP_STATE.focusP1 = null;
+    PBP_STATE.focusP2 = null;
+    bindPbpEventsOnce();
+
+    const gameSelect = document.getElementById('pbp-game-select');
+    const p1Select = document.getElementById('pbp-focus-p1');
+    const p2Select = document.getElementById('pbp-focus-p2');
+    if (!gameSelect || !p1Select || !p2Select) return;
+
+    const teamName = bundle.team_name || bundle.season?.team_name || bundle.season?.eneos_name || '';
+    const teamNick = bundle.team_nickname || getTeamNickname(teamName);
+
+    const heroTitle = document.getElementById('pbp-hero-title');
+    if (heroTitle) {
+        heroTitle.innerHTML = `${getTeamLogoHtml(teamName, 'team-logo-hero')}⚡ ${teamName} 6軸高度解析エンジン`;
+    }
+    const sitTh = document.getElementById('pbp-situation-score-th');
+    if (sitTh) sitTh.textContent = `平均スコア (${teamNick} - 相手)`;
+    const quadTh = document.getElementById('pbp-quad-score-th');
+    if (quadTh) quadTh.textContent = `スコア (${teamNick} - 相手)`;
+
+    // 試合リスト作成（シーズン通算をデフォルト選択＋各試合選択可）
+    gameSelect.innerHTML = '';
+    const seasonOpt = document.createElement('option');
+    seasonOpt.value = 'season_all';
+    seasonOpt.textContent = `🏆 ${bundle.season.date} (シーズン通算)`;
+    gameSelect.appendChild(seasonOpt);
+
+    const gamesReversed = [...(bundle.games || [])].reverse();
+    gamesReversed.forEach(g => {
+        const opt = document.createElement('option');
+        const tScore = g.team_score ?? g.eneos_score;
+        opt.value = g.game_id;
+        opt.textContent = `${g.date} vs ${getTeamNickname(g.opponent)} (${g.result} ${tScore}-${g.opp_score})`;
+        gameSelect.appendChild(opt);
+    });
+
+    PBP_STATE.selectedGameId = 'season_all';
+    gameSelect.value = 'season_all';
 
     populatePbpPlayerSelects();
     renderPbpTab();
@@ -2601,11 +2879,21 @@ function populatePbpPlayerSelects() {
         p2Select.appendChild(opt2);
     });
 
-    if (!players.includes(PBP_STATE.focusP1) && players.length > 0) {
-        PBP_STATE.focusP1 = players.includes('#26 田中') ? '#26 田中' : players[0];
+    // デフォルトは総出場時間上位2名を自動選択
+    const sortedByTime = [...(gData.on_off || [])]
+        .sort((a, b) => (b.on_sec || 0) - (a.on_sec || 0))
+        .map(x => x.player)
+        .filter(p => players.includes(p));
+    const defaultP1 = sortedByTime[0] || players[0] || '';
+    const defaultP2 = sortedByTime[1] || players.find(p => p !== defaultP1) || defaultP1;
+
+    if (!PBP_STATE.focusP1 || !players.includes(PBP_STATE.focusP1)) {
+        PBP_STATE.focusP1 = defaultP1;
     }
-    if (!players.includes(PBP_STATE.focusP2) && players.length > 1) {
-        PBP_STATE.focusP2 = players.includes('#10 今野') ? '#10 今野' : players[1];
+    if (!PBP_STATE.focusP2 || !players.includes(PBP_STATE.focusP2) || PBP_STATE.focusP2 === PBP_STATE.focusP1) {
+        PBP_STATE.focusP2 = defaultP2 === PBP_STATE.focusP1
+            ? (players.find(p => p !== PBP_STATE.focusP1) || defaultP2)
+            : defaultP2;
     }
     p1Select.value = PBP_STATE.focusP1;
     p2Select.value = PBP_STATE.focusP2;
@@ -2623,6 +2911,9 @@ function renderPbpTab() {
 
     const p1 = PBP_STATE.focusP1;
     const p2 = PBP_STATE.focusP2;
+    const teamName = PBP_STATE.bundle?.team_name || gData.team_name || gData.eneos_name || '';
+    const teamNick = PBP_STATE.bundle?.team_nickname || gData.team_nickname || getTeamNickname(teamName);
+    const teamScore = gData.team_score ?? gData.eneos_score ?? 0;
 
     // 0. サマリーバー
     const summaryBar = document.getElementById('pbp-game-summary-bar');
@@ -2635,7 +2926,7 @@ function renderPbpTab() {
     summaryBar.innerHTML = `
         <div class="kpi-card">
             <div class="kpi-label">対象試合・スコア</div>
-            <div class="kpi-value">ENEOS ${gData.eneos_score} - ${gData.opp_score}</div>
+            <div class="kpi-value">${teamNick} ${teamScore} - ${gData.opp_score}</div>
             <div class="kpi-sub">${gData.date} vs ${gData.opponent} (${gData.result})</div>
         </div>
         <div class="kpi-card accent-green">
@@ -2920,6 +3211,10 @@ function renderPbpQuarterWinRateSection() {
     const totalG = games.length;
     if (totalG === 0) return;
 
+    const teamName = PBP_STATE.bundle.team_name || games[0]?.team_name || games[0]?.eneos_name || '';
+    const teamNick = PBP_STATE.bundle.team_nickname || getTeamNickname(teamName);
+    const teamBarColor = TEAM_COLORS[teamName] || '#f59e0b';
+
     // 各試合のQ1〜Q4得失点を算出
     const gameQuarterRows = games.map(g => {
         const qE = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
@@ -2959,7 +3254,7 @@ function renderPbpQuarterWinRateSection() {
             opponent: g.opponent,
             result: g.result,
             isWin,
-            eneos_score: g.eneos_score,
+            team_score: g.team_score ?? g.eneos_score ?? 0,
             opp_score: g.opp_score,
             qE,
             qO,
@@ -3050,7 +3345,7 @@ function renderPbpQuarterWinRateSection() {
                 </div>
                 <div class="q-winrate-row" style="color:#64748b; font-size:11.5px;">
                     <span>平均スコア:</span>
-                    <span>ENEOS ${s.avgE.toFixed(1)} - ${s.avgO.toFixed(1)}</span>
+                    <span>${teamNick} ${s.avgE.toFixed(1)} - ${s.avgO.toFixed(1)}</span>
                 </div>
             </div>
         `;
@@ -3102,9 +3397,9 @@ function renderPbpQuarterWinRateSection() {
         {
             x: qLabels,
             y: eneosAvgs.map(v => Number(v.toFixed(1))),
-            name: 'ENEOS 平均得点',
+            name: `${teamNick} 平均得点`,
             type: 'bar',
-            marker: { color: '#f59e0b' },
+            marker: { color: teamBarColor },
             text: eneosAvgs.map(v => v.toFixed(1)),
             textposition: 'auto'
         },
@@ -3156,7 +3451,7 @@ function renderPbpQuarterWinRateSection() {
             <td style="text-align:center; font-weight:700; background:#f8fafc;">
                 ${r.h2E} - ${r.h2O} <span class="${h2Cls}">(${fmtSigned(r.h2Diff)})</span>
             </td>
-            <td style="text-align:center; font-weight:800;">${r.eneos_score} - ${r.opp_score}</td>
+            <td style="text-align:center; font-weight:800;">${r.team_score} - ${r.opp_score}</td>
             <td style="text-align:center;">${wlBadge}</td>
         `;
         tr.addEventListener('click', () => {
