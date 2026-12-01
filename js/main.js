@@ -4132,7 +4132,7 @@ function renderFanZoneMatchup() {
     const upcomingHtml = upcomingH2H.length > 0
         ? `<div class="matchup-sched-list">` + upcomingH2H.map(s => `
             <div class="matchup-sched-chip">
-                <strong>${s['週']} ${s['試合日'].slice(5)}(${s['曜日']})</strong>
+                <strong>${s['週']} ${s['試合日'].slice(5)}(${s['曜日'] === '日' ? '<span class="dow-sun">日</span>' : s['曜日']})</strong>
                 <span class="tipoff-pill">🕒 ${s['開始時間']}</span>
                 <span>[HOME] <b>${getTeamNickname(s['HOME正式名'] || s['HOME'])}</b> vs <b>${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</b></span>
                 <span class="venue-tag">📍${s['会場名']} <span class="city-pill">${s['開催都市']}</span></span>
@@ -4300,7 +4300,7 @@ function renderFanZoneSchedule() {
         tr.innerHTML = `
             <td style="text-align:center;">${previewBtnHtml}</td>
             <td style="text-align:center; font-weight:700;">${s['週']}</td>
-            <td style="text-align:center; font-weight:700;">${shortDate} (${s['曜日']})</td>
+            <td style="text-align:center; font-weight:700;">${shortDate} (${s['曜日'] === '日' ? '<span class="dow-sun">日</span>' : s['曜日']})</td>
             <td style="text-align:center;"><span class="tipoff-pill">🕒 ${s['開始時間']}</span></td>
             <td style="text-align:left; font-weight:800;">${homeLogo}${getTeamNickname(s['HOME正式名'] || s['HOME'])}</td>
             <td style="text-align:center;">${scoreHtml}</td>

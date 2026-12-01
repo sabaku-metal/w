@@ -2699,6 +2699,11 @@ tr:hover {
     transition: all 0.15s ease;
 }
 
+.dow-sun {
+    color: #e11d48;
+    font-weight: 800;
+}
+
 .notice-bottom-back-btn:hover {
     background: #eff6ff;
     border-color: var(--primary-light);
