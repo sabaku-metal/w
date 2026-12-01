@@ -4247,24 +4247,51 @@ function renderFanZoneMatchup() {
         : `<span style="color:#64748b; font-size:12.5px;">今シーズンの直接対決結果データはまだありません</span>`;
 
     // 今後の対戦スケジュール（開始時間・会場名・開催都市）
-    const upcomingH2H = (APP_STATE.schedule || []).filter(s =>
-        !s['実施済'] &&
-        ((s['HOME正式名'] === teamAName && s['AWAY正式名'] === teamBName) ||
-            (s['HOME正式名'] === teamBName && s['AWAY正式名'] === teamAName))
-    );
-    const upcomingHtml = upcomingH2H.length > 0
-        ? `<div class="matchup-sched-list">` + upcomingH2H.map(s => `
-            <div class="matchup-sched-chip">
-                <span class="matchup-sched-datetime">
-                    <strong>${s['週']} ${s['試合日'].slice(5)}(${s['曜日'] === '日' ? '<span class="dow-sun">日</span>' : s['曜日']})</strong>
-                    <span class="tipoff-pill">🕒 ${s['開始時間']}</span>
-                </span>
-                <span>[HOME] <b>${getTeamNickname(s['HOME正式名'] || s['HOME'])}</b> vs <b>${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</b></span>
-                <span class="venue-tag">📍${s['会場名']} <span class="city-pill">${s['開催都市']}</span></span>
-                ${s['備考'] ? `<small style="color:#b45309;">(${s['備考']})</small>` : ''}
-            </div>
-        `).join('') + `</div>`
-        : `<span style="color:#64748b; font-size:12.5px;">今後の予定カードはありません</span>`;
+    const upcomingH2H = (APP_STATE.schedule || [])
+        .filter(s =>
+            !s['実施済'] &&
+            ((s['HOME正式名'] === teamAName && s['AWAY正式名'] === teamBName) ||
+                (s['HOME正式名'] === teamBName && s['AWAY正式名'] === teamAName))
+        )
+        .sort((a, b) => String(a['試合日'] || '').localeCompare(String(b['試合日'] || '')));
+
+    const renderUpcomingChip = (s) => `
+        <div class="matchup-sched-chip">
+            <span class="matchup-sched-datetime">
+                <strong>${s['週']} ${s['試合日'].slice(5)}(${s['曜日'] === '日' ? '<span class="dow-sun">日</span>' : s['曜日']})</strong>
+                <span class="tipoff-pill">🕒 ${s['開始時間']}</span>
+            </span>
+            <span>[HOME] <b>${getTeamNickname(s['HOME正式名'] || s['HOME'])}</b> vs <b>${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</b></span>
+            <span class="venue-tag">📍${s['会場名']} <span class="city-pill">${s['開催都市']}</span></span>
+            ${s['備考'] ? `<small style="color:#b45309;">(${s['備考']})</small>` : ''}
+        </div>
+    `;
+
+    let upcomingHtml = `<span style="color:#64748b; font-size:12.5px;">今後の予定カードはありません</span>`;
+    let hiddenUpcomingCount = 0;
+    if (upcomingH2H.length > 0) {
+        const firstWeek = upcomingH2H[0]['週'];
+        const visibleUpcoming = [upcomingH2H[0]];
+        if (upcomingH2H.length >= 2 && upcomingH2H[1]['週'] === firstWeek) {
+            visibleUpcoming.push(upcomingH2H[1]);
+        }
+        const hiddenUpcoming = upcomingH2H.slice(visibleUpcoming.length);
+        hiddenUpcomingCount = hiddenUpcoming.length;
+
+        upcomingHtml = `<div class="matchup-sched-list">${visibleUpcoming.map(renderUpcomingChip).join('')}</div>`;
+        if (hiddenUpcomingCount > 0) {
+            upcomingHtml += `
+                <div id="matchup-upcoming-more" class="matchup-sched-list" hidden>
+                    ${hiddenUpcoming.map(renderUpcomingChip).join('')}
+                </div>
+                <div class="matchup-more-wrap">
+                    <button type="button" id="matchup-upcoming-toggle-btn" class="matchup-more-btn" aria-expanded="false">
+                        さらに表示させる（残り${hiddenUpcomingCount}試合） ▼
+                    </button>
+                </div>
+            `;
+        }
+    }
 
     overviewBox.innerHTML = `
         <div class="matchup-header-vs">
@@ -4289,6 +4316,19 @@ function renderFanZoneMatchup() {
             <div style="margin-top:10px;"><strong style="font-size:12.5px;">🗓️ 今後の直接対決スケジュール (開始時間・会場・開催都市):</strong> ${upcomingHtml}</div>
         </div>
     `;
+
+    const moreBtn = document.getElementById('matchup-upcoming-toggle-btn');
+    const moreBox = document.getElementById('matchup-upcoming-more');
+    if (moreBtn && moreBox) {
+        moreBtn.addEventListener('click', () => {
+            const isHidden = moreBox.hidden;
+            moreBox.hidden = !isHidden;
+            moreBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+            moreBtn.textContent = isHidden
+                ? '折りたたむ ▲'
+                : `さらに表示させる（残り${hiddenUpcomingCount}試合） ▼`;
+        });
+    }
 
     // 両チーム主力TOP3マッチアップ
     const playersA = APP_STATE.players.filter(p => p['チーム名'] === teamAName).sort((a, b) => b['ポイント'] - a['ポイント']);

@@ -2366,6 +2366,36 @@ tr:hover {
     gap: 6px;
 }
 
+#matchup-upcoming-more[hidden] {
+    display: none !important;
+}
+
+.matchup-more-wrap {
+    margin-top: 8px;
+}
+
+.matchup-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.matchup-more-btn:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+}
+
 /* Footer */
 .app-footer {
     text-align: center;
