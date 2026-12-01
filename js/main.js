@@ -3538,9 +3538,9 @@ function renderPbpQuarterWinRateSection() {
         calcSituation('1Q終了時 (10分経過)', r => r.qE.Q1, r => r.qO.Q1, true, false),
         calcSituation('前半折り返し (2Q終了時)', r => r.h1E, r => r.h1O, true, true),
         calcSituation('3Q終了時 (30分経過)', r => r.q3CumE, r => r.q3CumO, true, false),
-        calcSituation('2Q単体 (10〜20分)', r => r.qE.Q2, r => r.qO.Q2, true, false),
+        calcSituation('2Q単体 (10〜20分)', r => r.qE.Q2, r => r.qO.Q2, false, false),
         calcSituation('3Q単体 (20〜30分)', r => r.qE.Q3, r => r.qO.Q3, false, false),
-        calcSituation('4Q単体 (30〜40分)', r => r.qE.Q4, r => r.qO.Q4, false, false),
+        calcSituation('4Q単体 (30〜40分)', r => r.qE.Q4, r => r.qO.Q4, true, false),
         calcSituation('後半トータル (3Q+4Q)', r => r.h2E, r => r.h2O, true, false)
     ];
 
@@ -4323,6 +4323,67 @@ function renderFanZoneMatchup() {
     keyPlayersBox.querySelectorAll('[data-jump]').forEach(el => {
         el.addEventListener('click', () => jumpToPlayerDetail(el.dataset.jump));
     });
+
+    // 両チーム直近2試合 Hot Players (各チーム2名)
+    const hotPlayersBox = document.getElementById('matchup-hot-players');
+    if (hotPlayersBox) {
+        const getTeamHotPlayers = (teamPlayers, limit = 2) => {
+            const scored = [];
+            teamPlayers.forEach(p => {
+                const playedLogs = (p['試合ログ'] || []).filter(g => g['出場フラグ']);
+                if (playedLogs.length >= 2) {
+                    const last2 = playedLogs.slice(-2);
+                    const last2Pts = (last2[0]['ポイント'] + last2[1]['ポイント']) / 2.0;
+                    const last2Eff = (last2[0]['EFF'] + last2[1]['EFF']) / 2.0;
+                    const diffPts = last2Pts - p['ポイント'];
+                    const diffEff = last2Eff - p['EFF'];
+                    const isStrictHot = playedLogs.length >= 3 && (diffPts > 0.5 || diffEff > 1.0);
+                    scored.push({ player: p, last2Pts, last2Eff, diffPts, diffEff, isStrictHot });
+                }
+            });
+            const strict = scored.filter(x => x.isStrictHot).sort((a, b) => b.diffPts - a.diffPts || b.diffEff - a.diffEff);
+            if (strict.length >= limit) return strict.slice(0, limit);
+            const used = new Set(strict.map(x => x.player['選手名']));
+            const rest = scored.filter(x => !used.has(x.player['選手名'])).sort((a, b) => b.diffPts - a.diffPts || b.last2Pts - a.last2Pts);
+            return [...strict, ...rest].slice(0, limit);
+        };
+
+        const hotA = getTeamHotPlayers(playersA, 2);
+        const hotB = getTeamHotPlayers(playersB, 2);
+        const fmtHotDiff = (d) => {
+            if (d >= 0.05) return `<span class="diff-pos">(+${d.toFixed(1)})</span>`;
+            return `<span style="color:#64748b;">(${d.toFixed(1)})</span>`;
+        };
+        const renderHotCell = (item, alignRight) => {
+            if (!item) return `<div style="font-size:11px; color:#94a3b8; ${alignRight ? 'text-align:right;' : ''}">該当なし</div>`;
+            const p = item.player;
+            const metaHtml = `
+                <div>
+                    <div style="font-weight:800; font-size:12.5px;">#${p['背番号']} ${p['選手名']}</div>
+                    <div style="font-size:11px; color:#64748b;">直近2戦 <b style="color:#e11d48;">${item.last2Pts.toFixed(1)}P</b> ${fmtHotDiff(item.diffPts)}</div>
+                </div>
+            `;
+            return alignRight
+                ? `<div class="table-player-cell" style="justify-content:flex-end; text-align:right; cursor:pointer;" data-jump="${p['選手名']}">${metaHtml}${getPlayerPhotoHtml(p, 'table-avatar')}</div>`
+                : `<div class="table-player-cell" style="cursor:pointer;" data-jump="${p['選手名']}">${getPlayerPhotoHtml(p, 'table-avatar')}${metaHtml}</div>`;
+        };
+
+        let hotPairsHtml = '';
+        const rowsCount = Math.max(hotA.length, hotB.length);
+        for (let i = 0; i < rowsCount; i++) {
+            hotPairsHtml += `
+                <div class="matchup-pair-row">
+                    ${renderHotCell(hotA[i], false)}
+                    <span style="font-size:11px; font-weight:800; color:#e11d48;">🔥 Hot #${i + 1}</span>
+                    ${renderHotCell(hotB[i], true)}
+                </div>
+            `;
+        }
+        hotPlayersBox.innerHTML = hotPairsHtml || `<div style="font-size:12px; color:#64748b;">直近2試合のデータが不足しています</div>`;
+        hotPlayersBox.querySelectorAll('[data-jump]').forEach(el => {
+            el.addEventListener('click', () => jumpToPlayerDetail(el.dataset.jump));
+        });
+    }
 
     // 因縁・つながりストーリー自動抽出
     const stories = [];
