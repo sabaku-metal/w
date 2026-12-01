@@ -3937,6 +3937,21 @@ function initFanZoneSelects() {
             opt.textContent = w;
             schedWeekSel.appendChild(opt);
         });
+
+        // データ更新時の次の日程（未実施で最も早い試合の週）をデフォルト選択
+        const schedLeagueVal = document.getElementById('fanzone-sched-league')?.value || 'プレミア';
+        const upcomingInLeague = APP_STATE.schedule
+            .filter(s => !s['実施済'] && (schedLeagueVal === 'all' || s['リーグ'] === schedLeagueVal))
+            .sort((a, b) => String(a['試合日'] || '').localeCompare(String(b['試合日'] || '')));
+        const upcomingAny = upcomingInLeague.length > 0
+            ? upcomingInLeague
+            : APP_STATE.schedule
+                .filter(s => !s['実施済'])
+                .sort((a, b) => String(a['試合日'] || '').localeCompare(String(b['試合日'] || '')));
+        const defaultWeek = upcomingAny[0]?.['週'] || weeks[weeks.length - 1] || 'all';
+        if (defaultWeek && weeks.includes(defaultWeek)) {
+            schedWeekSel.value = defaultWeek;
+        }
     }
     if (schedTeamSel && APP_STATE.schedule) {
         const premTeams = [...new Set(APP_STATE.schedule.filter(s => s['リーグ'] === 'プレミア').flatMap(s => [s['HOME正式名'], s['AWAY正式名']]))];
@@ -4283,18 +4298,20 @@ function renderFanZoneSchedule() {
             ? `<span style="background:#dbeafe; color:#1e40af; font-weight:800; font-size:11px; padding:2px 7px; border-radius:999px;">プレミア</span>`
             : `<span style="background:#dcfce7; color:#166534; font-weight:800; font-size:11px; padding:2px 7px; border-radius:999px;">${s['リーグ']}</span>`;
 
+        const shortDate = String(s['試合日'] || '').replace(/^\d{4}[\/\-]/, '');
+
         const tr = document.createElement('tr');
         tr.innerHTML = `
+            <td style="text-align:center;">${previewBtnHtml}</td>
             <td style="text-align:center; font-weight:700;">${s['週']}</td>
             <td style="text-align:center;">${leagueBadge}</td>
-            <td style="text-align:center; font-weight:700;">${s['試合日']} (${s['曜日']})</td>
+            <td style="text-align:center; font-weight:700;">${shortDate} (${s['曜日']})</td>
             <td style="text-align:center;"><span class="tipoff-pill">🕒 ${s['開始時間']}</span></td>
             <td style="text-align:left; font-weight:800;">${homeLogo}${getTeamNickname(s['HOME正式名'] || s['HOME'])}</td>
             <td style="text-align:center;">${scoreHtml}</td>
             <td style="text-align:left; font-weight:800;">${awayLogo}${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</td>
             <td style="text-align:left;"><span class="venue-tag">📍 ${s['会場名']}</span></td>
             <td style="text-align:center;"><span class="city-pill">${s['開催都市']}</span></td>
-            <td style="text-align:center;">${previewBtnHtml}</td>
         `;
 
         const btn = tr.querySelector('.btn-matchup-jump');
