@@ -867,28 +867,62 @@ function getPlayerPhotoHtml(player, cssClass = 'table-avatar') {
     }
 }
 
+let _teamShieldClipSeq = 0;
+
+function getTeamBadgeCode(teamName) {
+    const t = String(teamName || '');
+    if (t.includes('トヨタ自動車') || t.includes('アンテロープス')) return 'ANT';
+    if (t.includes('富士通') || t.includes('レッドウェーブ')) return 'RW';
+    if (t.includes('デンソー') || t.includes('アイリス')) return 'IRI';
+    if (t.includes('ENEOS') || t.includes('ＥＮＥＯＳ') || t.includes('サンフラワーズ')) return 'SF';
+    if (t.includes('シャンソン') || t.includes('Vマジック') || t.includes('Ｖマジック')) return 'VM';
+    if (t.includes('アイシン') || t.includes('ウィングス')) return 'WNG';
+    if (t.includes('トヨタ紡織') || t.includes('サンシャインラビッツ')) return 'SR';
+    if (t.includes('日立ハイテク') || t.includes('クーガーズ')) return 'CGR';
+    if (t.includes('三菱電機') || t.includes('コアラーズ') || t.includes('コアラ－ズ')) return 'KOA';
+    if (t.includes('東京羽田') || t.includes('ヴィッキーズ')) return 'VIC';
+    if (t.includes('山梨') || t.includes('クィーンビーズ')) return 'QB';
+    if (t.includes('アランマーレ')) return 'ARM';
+    if (t.includes('新潟') || t.includes('BBラビッツ') || t.includes('ＢＢラビッツ')) return 'BBR';
+    if (t.includes('広島') || t.includes('姫路') || t.includes('イーグレッツ')) return 'EGR';
+    if (t.includes('SMBC') || t.includes('SOLUA')) return 'SOL';
+    return t.slice(0, 2).toUpperCase();
+}
+
 function getTeamLogoHtml(objOrName, cssClass = 'team-logo-inline') {
     const teamName = typeof objOrName === 'string' ? objOrName : (objOrName?.['チーム名'] || '');
     if (!teamName) return '';
     const c = getTeamUniformColors(teamName);
+    const code = getTeamBadgeCode(teamName);
     let size = 22;
     if (cssClass === 'team-logo-matchup') size = 48;
     else if (cssClass === 'team-logo-launcher') size = 34;
     else if (cssClass === 'team-logo-hero') size = 32;
     else if (cssClass === 'team-logo-profile') size = 24;
 
-    const outerRing = (c.sub.toUpperCase() === '#FFFFFF' || c.sub.toUpperCase() === c.main.toUpperCase())
-        ? `<path d="M18 8 L24 8 C25 14 39 14 40 8 L46 8 L50 22 C44 24 44 30 50 32 L50 55 C50 57 48 58 46 58 L18 58 C16 58 14 57 14 55 L14 32 C20 30 20 24 14 22 Z" fill="none" stroke="rgba(15,23,42,0.22)" stroke-width="4.2" stroke-linejoin="round"/>`
-        : '';
+    const fs = code.length >= 3 ? 19 : 23;
+    const clipId = `team-shield-clip-${++_teamShieldClipSeq}`;
+    const needsBorder = c.sub.toUpperCase() === '#FFFFFF' || c.sub.toUpperCase() === c.main.toUpperCase();
+    const strokeCol = needsBorder ? 'rgba(15,23,42,0.28)' : c.sub;
+    const bandCol = c.sub.toUpperCase() === c.main.toUpperCase() ? 'rgba(255,255,255,0.22)' : c.sub;
+    const textStroke = c.text.toUpperCase() === '#FFFFFF' ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.55)';
 
-    return `<span class="uniform-badge uniform-tank ${cssClass}" title="${teamName}" style="width:${size}px;height:${size}px;">
+    return `<span class="uniform-badge team-shield-badge ${cssClass}" title="${teamName}" style="width:${size}px;height:${size}px;">
         <svg viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            ${outerRing}
-            <path d="M18 8 L24 8 C25 14 39 14 40 8 L46 8 L50 22 C44 24 44 30 50 32 L50 55 C50 57 48 58 46 58 L18 58 C16 58 14 57 14 55 L14 32 C20 30 20 24 14 22 Z"
-                  fill="${c.main}" stroke="${c.sub}" stroke-width="3" stroke-linejoin="round"/>
-            <line x1="17" y1="31" x2="17" y2="57" stroke="${c.sub}" stroke-width="2.2"/>
-            <line x1="47" y1="31" x2="47" y2="57" stroke="${c.sub}" stroke-width="2.2"/>
-            <path d="M23.5 8.5 C25 15 39 15 40.5 8.5" stroke="${c.sub}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <defs>
+                <clipPath id="${clipId}">
+                    <path d="M10 9 L32 4 L54 9 L54 33 C54 47 43 55.5 32 60 C21 55.5 10 47 10 33 Z"/>
+                </clipPath>
+            </defs>
+            <path d="M10 9 L32 4 L54 9 L54 33 C54 47 43 55.5 32 60 C21 55.5 10 47 10 33 Z" fill="${c.main}"/>
+            <g clip-path="url(#${clipId})">
+                <path d="M-4 48 L68 18 L68 30 L-4 60 Z" fill="${bandCol}" opacity="0.28"/>
+                <path d="M10 13 L54 13" stroke="${bandCol}" stroke-width="3.5" opacity="0.85"/>
+            </g>
+            <path d="M10 9 L32 4 L54 9 L54 33 C54 47 43 55.5 32 60 C21 55.5 10 47 10 33 Z"
+                  fill="none" stroke="${strokeCol}" stroke-width="3.5" stroke-linejoin="round"/>
+            <text x="32" y="40" text-anchor="middle" fill="${c.text}" stroke="${textStroke}" stroke-width="2"
+                  paint-order="stroke fill" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="${fs}" letter-spacing="-0.3">${code}</text>
         </svg>
     </span>`;
 }
