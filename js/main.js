@@ -2649,8 +2649,7 @@ function renderPbpTeamLauncher() {
         <div class="pbp-launcher-hero">
             <h2>⚡ 全チーム 6軸高度解析エンジン（Play-by-Play オンデマンド分析）</h2>
             <p>
-                全15チームの Play-by-Play ログから、<strong>On/Off得失点差・ラインナップ相性・得点関与率・スティント役割シフト・被ファウル獲得・TO直後失点・タイムアウト明けATO</strong>を1秒単位で解析します。<br>
-                ページ表示を高速に保つため、<strong>下のチームボタンをクリックしたタイミングで初めて該当チームのデータのみを読み込みます</strong>。
+                <strong>全15チームのOn/Off得失点差・ラインナップ相性・得点関与率・スティント役割シフト・被ファウル獲得・TO直後失点・タイムアウト明けATO</strong>を1秒単位で解析します。
             </p>
         </div>
         ${groupsHtml}
