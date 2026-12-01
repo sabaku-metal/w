@@ -4272,7 +4272,7 @@ function renderFanZoneSchedule() {
     });
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">条件に一致する試合スケジュールがありません。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">条件に一致する試合スケジュールがありません。</td></tr>`;
         return;
     }
 
@@ -4294,17 +4294,12 @@ function renderFanZoneSchedule() {
             ? `<button type="button" class="btn-matchup-jump" data-div="${targetDiv}" data-home="${s['HOME正式名']}" data-away="${s['AWAY正式名']}">⚔️ 対戦予習</button>`
             : `<span style="color:#94a3b8; font-size:11px;">-</span>`;
 
-        const leagueBadge = s['リーグ'] === 'プレミア'
-            ? `<span style="background:#dbeafe; color:#1e40af; font-weight:800; font-size:11px; padding:2px 7px; border-radius:999px;">プレミア</span>`
-            : `<span style="background:#dcfce7; color:#166534; font-weight:800; font-size:11px; padding:2px 7px; border-radius:999px;">${s['リーグ']}</span>`;
-
         const shortDate = String(s['試合日'] || '').replace(/^\d{4}[\/\-]/, '');
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td style="text-align:center;">${previewBtnHtml}</td>
             <td style="text-align:center; font-weight:700;">${s['週']}</td>
-            <td style="text-align:center;">${leagueBadge}</td>
             <td style="text-align:center; font-weight:700;">${shortDate} (${s['曜日']})</td>
             <td style="text-align:center;"><span class="tipoff-pill">🕒 ${s['開始時間']}</span></td>
             <td style="text-align:left; font-weight:800;">${homeLogo}${getTeamNickname(s['HOME正式名'] || s['HOME'])}</td>
