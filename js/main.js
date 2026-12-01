@@ -707,7 +707,7 @@ function renderPlayerCheckboxList() {
         });
 
         const nameSpan = document.createElement('span');
-        const shortTeam = player['チーム名'].split(' ')[0];
+        const shortTeam = getTeamNickname(player['チーム名']);
         nameSpan.textContent = `${player['選手名']} (${shortTeam})`;
 
         const metaSpan = document.createElement('span');
@@ -1027,7 +1027,7 @@ function renderKpiSummaryBar() {
                 ${getPlayerPhotoHtml(p, 'kpi-leader-avatar')}
                 <div class="kpi-player-meta">
                     <div class="kpi-player-name">${p['選手名']}</div>
-                    <div class="kpi-player-team">${getTeamLogoHtml(p, 'team-logo-inline')}${p['チーム名'].split(' ')[0]}</div>
+                    <div class="kpi-player-team">${getTeamLogoHtml(p, 'team-logo-inline')}${getTeamNickname(p['チーム名'])}</div>
                 </div>
             </div>
         `;
@@ -1117,7 +1117,7 @@ function renderComparisonTable() {
                     ${getPlayerPhotoHtml(player, 'table-avatar')}
                     <div>
                         <a class="player-link" data-player="${player['選手名']}">${player['選手名']}</a>
-                        <span class="team-sub">${getTeamLogoHtml(player, 'team-logo-inline')}#${player['背番号']} ${player['チーム名'].split(' ')[0]}</span>
+                        <span class="team-sub">${getTeamLogoHtml(player, 'team-logo-inline')}#${player['背番号']} ${getTeamNickname(player['チーム名'])}</span>
                     </div>
                 </div>
             </td>
@@ -1287,7 +1287,7 @@ function renderScatterPlot() {
     const traceOthers = {
         x: unselected.map(p => getStatVal(p, xKey)),
         y: unselected.map(p => getStatVal(p, yKey)),
-        text: unselected.map(p => `${p['選手名']} (${p['チーム名'].split(' ')[0]})`),
+        text: unselected.map(p => `${p['選手名']} (${getTeamNickname(p['チーム名'])})`),
         customdata: unselected.map(p => [p['選手名'], getStatVal(p, sizeKey)]),
         mode: 'markers',
         name: 'その他の選手',
@@ -1386,7 +1386,7 @@ function renderLeagueRankingTable() {
                     <a class="player-link" data-player="${p['選手名']}">#${p['背番号']} ${p['選手名']}</a>
                 </div>
             </td>
-            <td style="text-align:left;">${getTeamLogoHtml(p, 'team-logo-inline')}${p['チーム名'].split(' ')[0]}</td>
+            <td style="text-align:left;">${getTeamLogoHtml(p, 'team-logo-inline')}${getTeamNickname(p['チーム名'])}</td>
             <td style="text-align:center;"${cellClass('出場試合数')}>${p['出場試合数']}</td>
             <td style="text-align:center;"${cellClass('先発試合数')}>${p['先発試合数']}</td>
             <td${cellClass('出場時間_分')}>${getStatVal(p, '出場時間_分').toFixed(1)}</td>
@@ -1694,7 +1694,7 @@ function renderPlayerGameTrend(player) {
         return;
     }
 
-    const xLabels = logs.map(g => `${g['試合日'].slice(5)}<br>vs ${g['対戦相手'].split(' ')[0]}(${g['勝敗']})`);
+    const xLabels = logs.map(g => `${g['試合日'].slice(5)}<br>vs ${getTeamNickname(g['対戦相手'])}(${g['勝敗']})`);
     let traces = [];
     let yTitle = '';
 
@@ -1733,7 +1733,7 @@ function renderPlayerOpponentChart(player) {
     const logs = player['試合ログ'].filter(g => g['出場フラグ']);
     const oppMap = {};
     logs.forEach(g => {
-        const opp = g['対戦相手'].split(' ')[0];
+        const opp = getTeamNickname(g['対戦相手']);
         if (!oppMap[opp]) oppMap[opp] = { count: 0, pts: 0, reb: 0, ast: 0, eff: 0 };
         oppMap[opp].count += 1;
         oppMap[opp].pts += g['ポイント'];
@@ -2180,14 +2180,14 @@ function renderNbaTab() {
     const sortedTeams = [...APP_STATE.teams].sort((a, b) => b['ヒーブ除外数_合計'] - a['ヒーブ除外数_合計']);
     Plotly.newPlot('nba-team-impact-chart', [
         {
-            x: sortedTeams.map(t => t['チーム名'].split(' ')[0]),
+            x: sortedTeams.map(t => getTeamNickname(t['チーム名'])),
             y: sortedTeams.map(t => t['ヒーブ除外数_合計']),
             name: 'ヒーブ除外本数 (計)',
             type: 'bar',
             marker: { color: '#f59e0b' }
         },
         {
-            x: sortedTeams.map(t => t['チーム名'].split(' ')[0]),
+            x: sortedTeams.map(t => getTeamNickname(t['チーム名'])),
             y: sortedTeams.map(t => t['3P%_diff']),
             name: 'チーム3P% 上昇幅 (%)',
             yaxis: 'y2',
@@ -3721,7 +3721,7 @@ function renderPlayerConnectionsCard(player) {
                         <div>
                             <div style="font-weight:800; font-size:13px; color:#1e3a8a;">${sp['選手名']}</div>
                             <div style="font-size:11px; color:#64748b;">
-                                ${getTeamLogoHtml(sp, 'team-logo-inline')}${sp['チーム名'].split(' ')[0]} |
+                                ${getTeamLogoHtml(sp, 'team-logo-inline')}${getTeamNickname(sp['チーム名'])} |
                                 ${sp['ポイント'].toFixed(1)}P / ${sp['トータルリバウンド数'].toFixed(1)}R / ${sp['アシスト数'].toFixed(1)}A
                             </div>
                         </div>
@@ -3745,7 +3745,7 @@ function renderPlayerConnectionsCard(player) {
     const makeChip = (p) => `
         <span class="alumni-chip" data-jump="${p['選手名']}" title="${p['チーム名']} (#${p['背番号']})">
             ${getPlayerPhotoHtml(p, '')}
-            <span>${p['選手名']} <small style="color:#64748b;">(${p['チーム名'].split(' ')[0]})</small></span>
+            <span>${p['選手名']} <small style="color:#64748b;">(${getTeamNickname(p['チーム名'])})</small></span>
         </span>
     `;
 
@@ -3958,7 +3958,7 @@ function renderFanZoneBest5AndHot() {
                 <span class="best5-rank-ribbon">${idx === 0 ? '👑 MVP' : `BEST #${idx + 1}`}</span>
                 ${getPlayerPhotoHtml(p, 'best5-avatar')}
                 <div class="best5-name">#${p['背番号']} ${p['選手名']}</div>
-                <div class="best5-team">${getTeamLogoHtml(p, 'team-logo-inline')}${p['チーム名'].split(' ')[0]} | vs ${g['対戦相手'].split(' ')[0]} ${wlBadge}</div>
+                <div class="best5-team">${getTeamLogoHtml(p, 'team-logo-inline')}${getTeamNickname(p['チーム名'])} | vs ${getTeamNickname(g['対戦相手'])} ${wlBadge}</div>
                 <div class="best5-statline">
                     <span style="color:#e11d48; font-size:14px;">${g['ポイント']} PTS</span> /
                     ${g['トータルリバウンド数']} REB / ${g['アシスト数']} AST<br>
@@ -3997,7 +3997,7 @@ function renderFanZoneBest5AndHot() {
             <div class="hot-card" data-jump="${p['選手名']}">
                 ${getPlayerPhotoHtml(p, 'hot-avatar')}
                 <div style="flex:1;">
-                    <div style="font-weight:800; font-size:13.5px;">#${p['背番号']} ${p['選手名']} <small style="color:#64748b;">(${p['チーム名'].split(' ')[0]})</small></div>
+                    <div style="font-weight:800; font-size:13.5px;">#${p['背番号']} ${p['選手名']} <small style="color:#64748b;">(${getTeamNickname(p['チーム名'])})</small></div>
                     <div style="font-size:12px; color:#334155; margin-top:2px;">
                         直近2試合平均: <b style="color:#e11d48;">${item.last2Pts.toFixed(1)} PPG</b>
                         <span class="diff-pos">(+${item.diffPts.toFixed(1)}点UP!)</span>
@@ -4038,7 +4038,7 @@ function renderFanZoneMatchup() {
         ? `<div class="matchup-sched-list">` + h2hLogs.map(g => {
             const vInfo = g['会場名'] ? `<span style="color:#475569;">📍${g['会場名']}${g['開催都市'] ? `(${g['開催都市']})` : ''}</span>` : '';
             return `<div class="matchup-sched-chip played">
-                <span class="wl-badge ${g['勝敗'] === 'W' ? 'wl-w' : 'wl-l'}">${g['試合日'].slice(5)}${g['曜日'] ? `(${g['曜日']})` : ''}: ${teamAName.split(' ')[0]} ${g['得点']} - ${g['失点']} ${teamBName.split(' ')[0]}</span>
+                <span class="wl-badge ${g['勝敗'] === 'W' ? 'wl-w' : 'wl-l'}">${g['試合日'].slice(5)}${g['曜日'] ? `(${g['曜日']})` : ''}: ${getTeamNickname(teamAName)} ${g['得点']} - ${g['失点']} ${getTeamNickname(teamBName)}</span>
                 ${vInfo}
             </div>`;
         }).join('') + `</div>`
@@ -4055,7 +4055,7 @@ function renderFanZoneMatchup() {
             <div class="matchup-sched-chip">
                 <strong>${s['週']} ${s['試合日'].slice(5)}(${s['曜日']})</strong>
                 <span class="tipoff-pill">🕒 ${s['開始時間']}</span>
-                <span>[HOME] <b>${s['HOME']}</b> vs <b>${s['AWAY']}</b></span>
+                <span>[HOME] <b>${getTeamNickname(s['HOME正式名'] || s['HOME'])}</b> vs <b>${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</b></span>
                 <span class="venue-tag">📍${s['会場名']} <span class="city-pill">${s['開催都市']}</span></span>
                 ${s['備考'] ? `<small style="color:#b45309;">(${s['備考']})</small>` : ''}
             </div>
@@ -4128,12 +4128,12 @@ function renderFanZoneMatchup() {
         // 1. 古巣対決
         playersA.forEach(p => {
             if ((p['古巣チーム'] || []).includes(teamBName)) {
-                stories.push(`<div class="story-item">🔥 <b>古巣対決！</b>: ${teamAName.split(' ')[0]}の <strong>${p['選手名']}</strong> 選手は、かつて <b>${teamBName.split(' ')[0]}</b> に所属していた古巣マッチアップです。</div>`);
+                stories.push(`<div class="story-item">🔥 <b>古巣対決！</b>: ${getTeamNickname(teamAName)}の <strong>${p['選手名']}</strong> 選手は、かつて <b>${getTeamNickname(teamBName)}</b> に所属していた古巣マッチアップです。</div>`);
             }
         });
         playersB.forEach(p => {
             if ((p['古巣チーム'] || []).includes(teamAName)) {
-                stories.push(`<div class="story-item">🔥 <b>古巣対決！</b>: ${teamBName.split(' ')[0]}の <strong>${p['選手名']}</strong> 選手は、かつて <b>${teamAName.split(' ')[0]}</b> に所属していた古巣マッチアップです。</div>`);
+                stories.push(`<div class="story-item">🔥 <b>古巣対決！</b>: ${getTeamNickname(teamBName)}の <strong>${p['選手名']}</strong> 選手は、かつて <b>${getTeamNickname(teamAName)}</b> に所属していた古巣マッチアップです。</div>`);
             }
         });
 
@@ -4144,7 +4144,7 @@ function renderFanZoneMatchup() {
         playersB.forEach(p => { if (p['出身高校'] && p['出身高校'] !== '-') (hsMapB[p['出身高校']] = hsMapB[p['出身高校']] || []).push(p['選手名']); });
         Object.keys(hsMapA).forEach(hs => {
             if (hsMapB[hs]) {
-                stories.push(`<div class="story-item">🏫 <b>${hs} 同窓対決</b>: [${teamAName.split(' ')[0]}] ${hsMapA[hs].join('・')} 🆚 [${teamBName.split(' ')[0]}] ${hsMapB[hs].join('・')}</div>`);
+                stories.push(`<div class="story-item">🏫 <b>${hs} 同窓対決</b>: [${getTeamNickname(teamAName)}] ${hsMapA[hs].join('・')} 🆚 [${getTeamNickname(teamBName)}] ${hsMapB[hs].join('・')}</div>`);
             }
         });
 
@@ -4155,7 +4155,7 @@ function renderFanZoneMatchup() {
         playersB.forEach(p => { if (p['出身大学'] && p['出身大学'] !== '-') (univMapB[p['出身大学']] = univMapB[p['出身大学']] || []).push(p['選手名']); });
         Object.keys(univMapA).forEach(univ => {
             if (univMapB[univ]) {
-                stories.push(`<div class="story-item">🎓 <b>${univ} 同窓対決</b>: [${teamAName.split(' ')[0]}] ${univMapA[univ].join('・')} 🆚 [${teamBName.split(' ')[0]}] ${univMapB[univ].join('・')}</div>`);
+                stories.push(`<div class="story-item">🎓 <b>${univ} 同窓対決</b>: [${getTeamNickname(teamAName)}] ${univMapA[univ].join('・')} 🆚 [${getTeamNickname(teamBName)}] ${univMapB[univ].join('・')}</div>`);
             }
         });
     }
@@ -4225,9 +4225,9 @@ function renderFanZoneSchedule() {
             <td style="text-align:center;">${leagueBadge}</td>
             <td style="text-align:center; font-weight:700;">${s['試合日']} (${s['曜日']})</td>
             <td style="text-align:center;"><span class="tipoff-pill">🕒 ${s['開始時間']}</span></td>
-            <td style="text-align:left; font-weight:800;">${homeLogo}${s['HOME']}</td>
+            <td style="text-align:left; font-weight:800;">${homeLogo}${getTeamNickname(s['HOME正式名'] || s['HOME'])}</td>
             <td style="text-align:center;">${scoreHtml}</td>
-            <td style="text-align:left; font-weight:800;">${awayLogo}${s['AWAY']}</td>
+            <td style="text-align:left; font-weight:800;">${awayLogo}${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</td>
             <td style="text-align:left;"><span class="venue-tag">📍 ${s['会場名']}</span></td>
             <td style="text-align:center;"><span class="city-pill">${s['開催都市']}</span></td>
             <td style="text-align:center;">${previewBtnHtml}</td>
@@ -4287,7 +4287,7 @@ function renderFanZoneSchoolRanking() {
         const chipsHtml = sc.players.map(p => `
             <span class="alumni-chip" data-jump="${p['選手名']}">
                 ${getPlayerPhotoHtml(p, '')}
-                <span>${p['選手名']} <small style="color:#64748b;">(${p['チーム名'].split(' ')[0]} / ${p['ポイント'].toFixed(1)}P)</small></span>
+                <span>${p['選手名']} <small style="color:#64748b;">(${getTeamNickname(p['チーム名'])} / ${p['ポイント'].toFixed(1)}P)</small></span>
             </span>
         `).join('');
 
