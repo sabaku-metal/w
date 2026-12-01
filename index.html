@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wリーグ 選手・チーム総合分析ダッシュボード(非公式)</title>
+    <title>Wリーグ 選手・チーム総合分析ダッシュボード(非公式・β版)</title>
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612011409">
+    <link rel="stylesheet" href="css/style.css?v=202612011816">
 </head>
 
 <body>
@@ -18,9 +18,9 @@
                 <div class="brand-badge-row">
                     <div id="header-brand-badge" class="brand-badge">W LEAGUE PREMIER ANALYTICS</div>
                     <div id="header-last-updated" class="last-updated-badge">最終更新データ：第5週 11/29(日) 終了時点</div>
-                    <a href="notice.html" class="header-disclaimer-note" title="ご利用にあたって・注意事項・免責事項を開く">※バスケファンが個人で作成・公開している非公式ツールのため、データや表記に誤りが含まれる場合があることをご了承いただきご利用ください。</a>
+                    <a href="notice.html" class="header-disclaimer-note" title="ご利用にあたって・注意事項・免責事項を開く">※一個人が作成・公開している非公式ツールのため、データや表記に誤りが含まれる場合があることをご了承いただきご利用ください。</a>
                 </div>
-                <h1>Wリーグ26−27シーズン 選手・チーム総合分析ダッシュボード(非公式)</h1>
+                <h1>Wリーグ26−27シーズン 選手・チーム総合分析ダッシュボード(非公式) <span class="beta-badge">β版・開発中</span></h1>
                 <p class="subtitle">ポジションレス指標・個人ゲームログ・チーム傾向・NBA「ヒーブ・ルール（Heave Rule）」補正を統合したインタラクティブ分析</p>
             </div>
             <div class="header-actions">
@@ -58,27 +58,49 @@
             </div>
         </div>
 
-        <!-- ナビゲーションタブ -->
-        <nav class="tab-nav">
-            <button class="tab-btn active" data-tab="tab-home">
-                🏠 HOME
+        <!-- ナビゲーションタブ (iPad mini以下ではアコーディオンメニュー表示) -->
+        <div id="mobile-nav-accordion" class="nav-accordion">
+            <button type="button" id="nav-accordion-toggle" class="nav-accordion-toggle" aria-expanded="false" aria-controls="main-tab-nav">
+                <span class="nav-accordion-toggle-left">
+                    <span class="nav-accordion-hamburger" aria-hidden="true">☰</span>
+                    <span class="nav-accordion-label">メニュー</span>
+                    <span id="nav-accordion-current" class="nav-accordion-current">🏠 HOME</span>
+                </span>
+                <span class="nav-accordion-arrow" aria-hidden="true">▼</span>
             </button>
-            <button class="tab-btn" data-tab="tab-compare">
-                📊 選手比較・リーグ全体
-            </button>
-            <button class="tab-btn" data-tab="tab-player">
-                ⛹️‍♀️ 選手個人 詳細分析
-            </button>
-            <button class="tab-btn" data-tab="tab-team">
-                🏀 チーム別・リーグ傾向
-            </button>
-            <button class="tab-btn" data-tab="tab-fanzone">
-                🌟 対戦予習＆日程
-            </button>
-            <button class="tab-btn" data-tab="tab-pbp">
-                ⚡ 全チーム 高度分析
-            </button>
-        </nav>
+            <nav id="main-tab-nav" class="tab-nav">
+                <button class="tab-btn active" data-tab="tab-home">
+                    🏠 HOME
+                </button>
+                <button class="tab-btn" data-tab="tab-compare">
+                    📊 選手比較・リーグ全体
+                </button>
+                <button class="tab-btn" data-tab="tab-player">
+                    ⛹️‍♀️ 選手個人 詳細分析
+                </button>
+                <button class="tab-btn" data-tab="tab-team">
+                    🏀 チーム別・リーグ傾向
+                </button>
+                <button class="tab-btn" data-tab="tab-fanzone">
+                    🌟 対戦予習＆日程
+                </button>
+                <button class="tab-btn" data-tab="tab-pbp">
+                    ⚡ 全チーム 高度分析
+                </button>
+                <button class="tab-btn" data-tab="tab-videos">
+                    🎬 動画リンク集
+                </button>
+                <!-- iPad mini以下のアコーディオン内専用メニュー (ヒーブルール特化分析・用語集) -->
+                <div class="nav-accordion-extras">
+                    <button type="button" class="tab-btn nav-extra-btn nav-extra-nba" data-tab="tab-nba">
+                        🎯 NBA「ヒーブ・ルール」特化分析
+                    </button>
+                    <button type="button" id="open-glossary-btn-mobile" class="tab-btn nav-extra-btn nav-extra-glossary">
+                        📖 TS%・TRなどの用語集
+                    </button>
+                </div>
+            </nav>
+        </div>
     </header>
 
     <main class="container">
@@ -1356,6 +1378,19 @@
                 </div>
             </div>
         </section>
+        <!-- =========================================================
+             TAB 6: 動画リンク集 (準備中)
+             ========================================================= -->
+        <section id="tab-videos" class="tab-panel">
+            <div class="card-section coming-soon-card">
+                <div class="coming-soon-icon" aria-hidden="true">🎬</div>
+                <h2 class="coming-soon-title">動画リンク集</h2>
+                <p class="coming-soon-desc">
+                    ただいま準備中です。<br>
+                    公開までしばらくお待ちください。
+                </p>
+            </div>
+        </section>
     </main>
 
     <footer class="app-footer">
@@ -1534,9 +1569,9 @@
     </button>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
-    <script src="js/data.js?v=202612011409"></script>
+    <script src="js/data.js?v=202612011816"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612011409"></script>
+    <script src="js/main.js?v=202612011816"></script>
 </body>
 
 </html>

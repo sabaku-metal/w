@@ -50,6 +50,7 @@ let APP_STATE = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+    initTableScrollHints();
     loadInitialData();
     bindGlobalEvents();
 });
@@ -212,8 +213,25 @@ function updateHeaderLastUpdatedBadge() {
 // -------------------------------------------------------------------------
 // 2. イベントバインディング
 // -------------------------------------------------------------------------
+function closeMobileNavAccordion() {
+    const acc = document.getElementById('mobile-nav-accordion');
+    const toggleBtn = document.getElementById('nav-accordion-toggle');
+    if (acc) acc.classList.remove('is-open');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+}
+
 function bindGlobalEvents() {
-    // タブ切替 (ナビゲーションバー + ヘッダーのNBAヒーブ・ルール特化分析ボタン)
+    // レスポンシブ アコーディオンメニュー開閉 (iPad mini以下)
+    const navAccordion = document.getElementById('mobile-nav-accordion');
+    const navAccordionToggle = document.getElementById('nav-accordion-toggle');
+    if (navAccordion && navAccordionToggle) {
+        navAccordionToggle.addEventListener('click', () => {
+            const isOpen = navAccordion.classList.toggle('is-open');
+            navAccordionToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    }
+
+    // タブ切替 (ナビゲーションバー + ヘッダーのNBAヒーブ・ルール特化分析ボタン + アコーディオン内)
     document.querySelectorAll('.tab-btn, #open-nba-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             if (btn.dataset.tab) {
@@ -266,20 +284,30 @@ function bindGlobalEvents() {
         });
     }
 
-    // ウィンドウリサイズ・画面回転時にアクティブタブ内の全Plotlyグラフをコンテナ幅に合わせて再計算
+    // ウィンドウリサイズ・画面回転時にアクティブタブ内の全Plotlyグラフとテーブルスクロール表示を再計算
     let resizeTimer = null;
     window.addEventListener('resize', () => {
         if (resizeTimer) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
             resizeActiveTabPlots();
+            scheduleTableScrollHintsUpdate();
         }, 100);
     });
 
+    const openGlossaryModal = () => {
+        if (!glossaryModal) return;
+        glossaryModal.classList.add('open');
+        glossaryModal.setAttribute('aria-hidden', 'false');
+        closeMobileNavAccordion();
+        setTimeout(() => scheduleTableScrollHintsUpdate(), 60);
+    };
+
     if (openGlossaryBtn && glossaryModal) {
-        openGlossaryBtn.addEventListener('click', () => {
-            glossaryModal.classList.add('open');
-            glossaryModal.setAttribute('aria-hidden', 'false');
-        });
+        openGlossaryBtn.addEventListener('click', openGlossaryModal);
+    }
+    const openGlossaryBtnMobile = document.getElementById('open-glossary-btn-mobile');
+    if (openGlossaryBtnMobile && glossaryModal) {
+        openGlossaryBtnMobile.addEventListener('click', openGlossaryModal);
     }
     if (closeGlossaryBtn && glossaryModal) {
         closeGlossaryBtn.addEventListener('click', () => {
@@ -485,21 +513,114 @@ function bindGlobalEvents() {
 
 function switchTab(tabId) {
     APP_STATE.activeTab = tabId;
+    let activeLabel = '';
     document.querySelectorAll('.tab-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tabId);
+        const isActive = b.dataset.tab === tabId;
+        b.classList.toggle('active', isActive);
+        if (isActive && !activeLabel) {
+            activeLabel = b.textContent.trim();
+        }
     });
     const nbaHeaderBtn = document.getElementById('open-nba-tab-btn');
     if (nbaHeaderBtn) {
         nbaHeaderBtn.classList.toggle('active', tabId === 'tab-nba');
+        if (tabId === 'tab-nba' && !activeLabel) {
+            activeLabel = nbaHeaderBtn.textContent.trim();
+        }
     }
+    const accCurrent = document.getElementById('nav-accordion-current');
+    if (accCurrent && activeLabel) {
+        accCurrent.textContent = activeLabel;
+    }
+    closeMobileNavAccordion();
+
     document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.toggle('active', panel.id === tabId);
     });
 
-    // 表示されたタブ内のPlotlyチャートをリサイズ
+    // 表示されたタブ内のPlotlyチャートリサイズ & テーブル横スクロール判定更新
     setTimeout(() => {
         resizeActiveTabPlots();
+        scheduleTableScrollHintsUpdate();
     }, 50);
+}
+
+// =========================================================================
+// テーブル横スクロール可能インジケーター（右側に隠れた列がある場合のみ自動表示）
+// =========================================================================
+let _tableScrollRafId = null;
+
+function updateSingleTableScrollHint(container) {
+    const wrapper = container.closest('.table-scroll-wrapper');
+    if (!wrapper) return;
+    // 非表示タブ内の要素は幅が 0 のためスキップ
+    if (container.clientWidth === 0) return;
+
+    const overflowX = container.scrollWidth - container.clientWidth;
+    const isScrollable = overflowX > 6;
+    wrapper.classList.toggle('has-scroll-right', isScrollable);
+    if (isScrollable) {
+        const atEnd = (container.scrollLeft + container.clientWidth) >= (container.scrollWidth - 6);
+        wrapper.classList.toggle('is-scrolled-end', atEnd);
+    } else {
+        wrapper.classList.remove('is-scrolled-end');
+    }
+}
+
+function updateAllTableScrollHints() {
+    document.querySelectorAll('.stats-table-container, .glossary-table-wrap').forEach(el => {
+        updateSingleTableScrollHint(el);
+    });
+}
+
+function scheduleTableScrollHintsUpdate() {
+    if (_tableScrollRafId) cancelAnimationFrame(_tableScrollRafId);
+    _tableScrollRafId = requestAnimationFrame(() => {
+        _tableScrollRafId = null;
+        updateAllTableScrollHints();
+    });
+}
+
+function initTableScrollHints() {
+    const containers = document.querySelectorAll('.stats-table-container, .glossary-table-wrap');
+    containers.forEach(container => {
+        if (container.closest('.table-scroll-wrapper')) return;
+        const parent = container.parentNode;
+        if (!parent) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-scroll-wrapper';
+
+        const hint = document.createElement('div');
+        hint.className = 'table-scroll-hint';
+        hint.setAttribute('aria-hidden', 'true');
+        hint.innerHTML = `<span class="table-scroll-hint-pill">⇄ 横にスクロールできます <span class="table-scroll-hint-arrow">→</span></span>`;
+
+        const inner = document.createElement('div');
+        inner.className = 'table-scroll-inner';
+
+        parent.insertBefore(wrapper, container);
+        inner.appendChild(container);
+        wrapper.appendChild(hint);
+        wrapper.appendChild(inner);
+
+        container.addEventListener('scroll', () => {
+            updateSingleTableScrollHint(container);
+        }, { passive: true });
+    });
+
+    // テーブル内容や幅が変わった際も自動追従
+    if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => scheduleTableScrollHintsUpdate());
+        document.querySelectorAll('.table-scroll-inner').forEach(el => ro.observe(el));
+    }
+    if (typeof MutationObserver !== 'undefined') {
+        const mo = new MutationObserver(() => scheduleTableScrollHintsUpdate());
+        document.querySelectorAll('.stats-table-container tbody').forEach(tb => {
+            mo.observe(tb, { childList: true });
+        });
+    }
+    scheduleTableScrollHintsUpdate();
 }
 
 function jumpToPlayerDetail(playerName) {
@@ -999,6 +1120,7 @@ function renderAll() {
     renderNbaTab();
     renderFanZoneTab();
     renderPbpTeamLauncher();
+    scheduleTableScrollHintsUpdate();
 }
 
 function renderKpiSummaryBar() {
@@ -3295,6 +3417,7 @@ function renderPbpTab() {
     // 7. 全試合平均・通算 5-man ラインナップテーブル & クォーター別勝率傾向
     renderSeason5ManTable();
     renderPbpQuarterWinRateSection();
+    scheduleTableScrollHintsUpdate();
 }
 
 function renderPbpQuarterWinRateSection() {
