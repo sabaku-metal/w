@@ -4132,8 +4132,10 @@ function renderFanZoneMatchup() {
     const upcomingHtml = upcomingH2H.length > 0
         ? `<div class="matchup-sched-list">` + upcomingH2H.map(s => `
             <div class="matchup-sched-chip">
-                <strong>${s['週']} ${s['試合日'].slice(5)}(${s['曜日'] === '日' ? '<span class="dow-sun">日</span>' : s['曜日']})</strong>
-                <span class="tipoff-pill">🕒 ${s['開始時間']}</span>
+                <span class="matchup-sched-datetime">
+                    <strong>${s['週']} ${s['試合日'].slice(5)}(${s['曜日'] === '日' ? '<span class="dow-sun">日</span>' : s['曜日']})</strong>
+                    <span class="tipoff-pill">🕒 ${s['開始時間']}</span>
+                </span>
                 <span>[HOME] <b>${getTeamNickname(s['HOME正式名'] || s['HOME'])}</b> vs <b>${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</b></span>
                 <span class="venue-tag">📍${s['会場名']} <span class="city-pill">${s['開催都市']}</span></span>
                 ${s['備考'] ? `<small style="color:#b45309;">(${s['備考']})</small>` : ''}

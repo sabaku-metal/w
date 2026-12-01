@@ -2226,6 +2226,12 @@ tr:hover {
     border-left-color: #10b981;
 }
 
+.matchup-sched-datetime {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
 /* Footer */
 .app-footer {
     text-align: center;
@@ -2725,5 +2731,18 @@ tr:hover {
 @media (max-width: 768px) {
     .notice-two-col {
         grid-template-columns: 1fr;
+    }
+
+    .matchup-sched-chip {
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .matchup-sched-datetime {
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        line-height: 1.25;
     }
 }
