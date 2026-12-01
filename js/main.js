@@ -4272,7 +4272,7 @@ function renderFanZoneSchedule() {
     });
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">条件に一致する試合スケジュールがありません。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:#64748b;">条件に一致する試合スケジュールがありません。</td></tr>`;
         return;
     }
 
@@ -4300,8 +4300,12 @@ function renderFanZoneSchedule() {
         tr.innerHTML = `
             <td style="text-align:center;">${previewBtnHtml}</td>
             <td style="text-align:center; font-weight:700;">${s['週']}</td>
-            <td style="text-align:center; font-weight:700;">${shortDate} (${s['曜日'] === '日' ? '<span class="dow-sun">日</span>' : s['曜日']})</td>
-            <td style="text-align:center;"><span class="tipoff-pill">🕒 ${s['開始時間']}</span></td>
+            <td style="text-align:center;">
+                <div class="sched-date-stack">
+                    <span class="sched-date-main">${shortDate} (${s['曜日'] === '日' ? '<span class="dow-sun">日</span>' : s['曜日']})</span>
+                    <span class="tipoff-pill">🕒 ${s['開始時間']}</span>
+                </div>
+            </td>
             <td style="text-align:left; font-weight:800;">${homeLogo}${getTeamNickname(s['HOME正式名'] || s['HOME'])}</td>
             <td style="text-align:center;">${scoreHtml}</td>
             <td style="text-align:left; font-weight:800;">${awayLogo}${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</td>
