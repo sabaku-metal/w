@@ -11,15 +11,19 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-w-league-news
+  cancel-in-progress: false
+
 jobs:
   update-news:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -36,4 +40,9 @@ jobs:
             exit 0
           fi
           git commit -m "Update latest W-League news"
-          git push
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "Push conflict detected (attempt $i/3). Retrying..."
+            sleep 3
+          done
+          exit 1
