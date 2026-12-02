@@ -2,10 +2,10 @@ name: Update W-League & Women's Basketball News
 
 on:
   schedule:
-    # 毎日3回自動更新 (JST 07:00 / 12:30 / 21:00)
-    - cron: '0 22 * * *'
-    - cron: '30 3 * * *'
-    - cron: '0 12 * * *'
+    # 毎日3回自動更新 (JST 07:13 / 12:43 / 21:17 - :00/:30の混雑回避)
+    - cron: '13 22 * * *'
+    - cron: '43 3 * * *'
+    - cron: '17 12 * * *'
   workflow_dispatch:
 
 permissions:
