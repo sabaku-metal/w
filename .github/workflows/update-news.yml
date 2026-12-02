@@ -1,0 +1,39 @@
+name: Update W-League & Women's Basketball News
+
+on:
+  schedule:
+    # 毎日3回自動更新 (JST 07:00 / 12:30 / 21:00)
+    - cron: '0 22 * * *'
+    - cron: '30 3 * * *'
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest RSS news
+        run: python3 .github/scripts/fetch_w_news.py
+
+      - name: Commit and push updated news_data.js
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/news_data.js
+          if git diff --cached --quiet; then
+            echo "No news changes to commit."
+            exit 0
+          fi
+          git commit -m "Update latest W-League news"
+          git push

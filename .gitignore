@@ -6,6 +6,7 @@ __pycache__/
 
 # ローカル集計用Pythonスクリプト・レポート・未使用画像（Web公開不要）
 *.py
+!.github/scripts/fetch_w_news.py
 pbp_reports/
 img/
 

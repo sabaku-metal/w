@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wリーグ 選手・チーム総合分析ダッシュボード(非公式・β版)</title>
+    <title>Wリーグ 26-27 観戦＆データガイド (非公式・β版)</title>
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612011838">
+    <link rel="stylesheet" href="css/style.css?v=202612021012">
 </head>
 
 <body>
@@ -16,12 +16,11 @@
         <div class="header-inner">
             <div class="brand-area">
                 <div class="brand-badge-row">
-                    <div id="header-brand-badge" class="brand-badge">W LEAGUE PREMIER ANALYTICS</div>
                     <div id="header-last-updated" class="last-updated-badge">最終更新データ：第5週 11/29(日) 終了時点</div>
                     <a href="notice.html" class="header-disclaimer-note" title="ご利用にあたって・注意事項・免責事項を開く">※一個人が作成・公開している非公式ツールのため、データや表記に誤りが含まれる場合があることをご了承いただきご利用ください。</a>
                 </div>
-                <h1>Wリーグ26−27シーズン 選手・チーム総合分析ダッシュボード(非公式) <span class="beta-badge">β版・開発中</span></h1>
-                <p class="subtitle">ポジションレス指標・個人ゲームログ・チーム傾向・NBA「ヒーブ・ルール（Heave Rule）」補正を統合したインタラクティブ分析</p>
+                <h1>Wリーグ 26-27 観戦＆データガイド (非公式) <span class="beta-badge">β版・開発中</span></h1>
+                <p class="subtitle">最新ニュース・試合日程・対戦予習から、選手比較・全15チーム Play-by-Play 高度分析までをまとめた Wリーグ非公式ポータル</p>
             </div>
             <div class="header-actions">
                 <div class="global-rule-toggle league-division-toggle" title="分析対象のディビジョン（Wリーグ プレミア / フューチャー）を切り替えます">
@@ -108,6 +107,33 @@
              TAB 0: HOME ダッシュボード
              ========================================================= -->
         <section id="tab-home" class="tab-panel active">
+            <!-- 最新ニュース & Xリアルタイム話題 (HOME最上部) -->
+            <div id="home-news-section" class="card-section home-news-section">
+                <div class="home-news-header">
+                    <div class="home-news-title-row">
+                        <h2 class="section-title">📰 Wリーグ・女子バスケ 最新ニュース</h2>
+                        <span id="home-news-updated" class="news-updated-pill">読込中...</span>
+                    </div>
+                    <div id="home-news-filters" class="news-filter-pills" role="tablist" aria-label="ニュースカテゴリ">
+                        <button type="button" class="news-filter-btn active" data-news-cat="all">すべて</button>
+                        <button type="button" class="news-filter-btn" data-news-cat="wleague">🏀 Wリーグ</button>
+                        <button type="button" class="news-filter-btn" data-news-cat="fiba">🇯🇵 日本代表・FIBA</button>
+                        <button type="button" class="news-filter-btn" data-news-cat="players">⭐ 選手関連</button>
+                    </div>
+                </div>
+                <div id="home-news-list" class="home-news-list"></div>
+                <div class="home-news-footer">
+                    <div id="home-news-more-wrap"></div>
+                    <div class="news-x-shortcuts">
+                        <span class="news-x-label">𝕏 最新ポスト検索:</span>
+                        <a href="https://x.com/search?q=%23W%E3%83%AA%E3%83%BC%E3%82%B0&f=live" target="_blank" rel="noopener noreferrer" class="news-x-pill">#Wリーグ ↗</a>
+                        <a href="https://x.com/search?q=%23%E5%A5%B3%E5%AD%90%E3%83%90%E3%82%B9%E3%82%B1&f=live" target="_blank" rel="noopener noreferrer" class="news-x-pill">#女子バスケ ↗</a>
+                        <a href="https://x.com/search?q=Akatsuki%20Japan%20%E5%A5%B3%E5%AD%90&f=live" target="_blank" rel="noopener noreferrer" class="news-x-pill">Akatsuki Japan女子 ↗</a>
+                        <a href="https://x.com/search?q=FIBA%20%E5%A5%B3%E5%AD%90%E3%83%90%E3%82%B9%E3%82%B1&f=live" target="_blank" rel="noopener noreferrer" class="news-x-pill">FIBA女子 ↗</a>
+                    </div>
+                </div>
+            </div>
+
             <!-- リーグ全体KPIサマリーバー (各部門リーダー) -->
             <section id="kpi-summary-bar" class="kpi-grid"></section>
 
@@ -1571,9 +1597,9 @@
     </button>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
-    <script src="js/data.js?v=202612011838"></script>
+    <script src="js/data.js?v=202612021012"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612011838"></script>
+    <script src="js/main.js?v=202612021012"></script>
 </body>
 
 </html>

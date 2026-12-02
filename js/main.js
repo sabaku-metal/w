@@ -52,6 +52,7 @@ let APP_STATE = {
 document.addEventListener('DOMContentLoaded', () => {
     initTableScrollHints();
     loadInitialData();
+    loadWLeagueNewsData();
     bindGlobalEvents();
 });
 
@@ -106,12 +107,8 @@ function applyLeagueDivision(leagueKey) {
     const searchInput = document.getElementById('player-search-input');
     if (searchInput) searchInput.value = '';
 
-    // ヘッダーバッジ・最終更新データバッジ・タブ3タイトル・スケジュール初期フィルタ更新
+    // 最終更新データバッジ・タブ3タイトル・スケジュール初期フィルタ更新
     const isFuture = leagueKey === 'future';
-    const brandBadge = document.getElementById('header-brand-badge');
-    if (brandBadge) {
-        brandBadge.textContent = isFuture ? 'W LEAGUE FUTURE ANALYTICS' : 'W LEAGUE PREMIER ANALYTICS';
-    }
     updateHeaderLastUpdatedBadge();
     const tab3Title = document.getElementById('tab3-league-title');
     if (tab3Title) {
@@ -220,7 +217,163 @@ function closeMobileNavAccordion() {
     if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
 }
 
+// =========================================================================
+// HOME 最上部: Wリーグ・女子バスケ 最新ニュースフィード (動的読込)
+// =========================================================================
+let NEWS_STATE = {
+    bundle: null,
+    category: 'all',
+    expanded: false
+};
+
+window.__registerWLeagueNews = function (bundle) {
+    NEWS_STATE.bundle = bundle;
+    renderHomeNewsSection();
+};
+
+function loadWLeagueNewsData() {
+    if (NEWS_STATE.bundle) {
+        renderHomeNewsSection();
+        return;
+    }
+    const ver = Math.floor(Date.now() / 600000); // 10分刻みキャッシュバスター
+    const script = document.createElement('script');
+    script.src = `js/news_data.js?v=${ver}`;
+    script.async = true;
+    script.onerror = () => {
+        renderHomeNewsSection();
+    };
+    document.body.appendChild(script);
+}
+
+function jumpToPlayerAcrossDivisions(playerName) {
+    const inCurrent = APP_STATE.players.some(p => p['選手名'] === playerName);
+    if (!inCurrent && APP_STATE.bundle) {
+        const otherDiv = APP_STATE.league === 'premier' ? 'future' : 'premier';
+        const inOther = (APP_STATE.bundle[otherDiv]?.players || []).some(p => p['選手名'] === playerName);
+        if (inOther) {
+            const radio = document.querySelector(`input[name="league_div"][value="${otherDiv}"]`);
+            if (radio) radio.checked = true;
+            applyLeagueDivision(otherDiv);
+        }
+    }
+    jumpToPlayerDetail(playerName);
+}
+
+function escapeHtmlStr(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function renderHomeNewsSection() {
+    const listEl = document.getElementById('home-news-list');
+    const updatedEl = document.getElementById('home-news-updated');
+    const moreWrap = document.getElementById('home-news-more-wrap');
+    if (!listEl) return;
+
+    const bundle = NEWS_STATE.bundle;
+    const allItems = bundle?.items || [];
+
+    if (updatedEl) {
+        updatedEl.textContent = bundle?.updated_short
+            ? `自動更新: ${bundle.updated_short}`
+            : 'ニュース準備中';
+    }
+
+    const cat = NEWS_STATE.category || 'all';
+    const filtered = allItems.filter(it => {
+        if (cat === 'all') return true;
+        if (cat === 'players') return (it.players || []).length > 0;
+        return it.category === cat;
+    });
+
+    if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="home-news-empty">${allItems.length === 0 ? '最新ニュースを取得中です。しばらくお待ちください。' : '該当カテゴリのニュースはありません。'}</div>`;
+        if (moreWrap) moreWrap.innerHTML = '';
+        return;
+    }
+
+    const initialCount = 5;
+    const displayLimit = NEWS_STATE.expanded ? Math.min(filtered.length, 20) : initialCount;
+    const visible = filtered.slice(0, displayLimit);
+    const nowSec = Math.floor(Date.now() / 1000);
+
+    const catLabelMap = {
+        wleague: { text: 'Wリーグ', cls: 'cat-wleague' },
+        fiba: { text: '代表・FIBA', cls: 'cat-fiba' },
+        women_bball: { text: '女子バスケ', cls: 'cat-women' }
+    };
+
+    listEl.innerHTML = visible.map(it => {
+        const isNew = it.published_ts && (nowSec - it.published_ts) < 86400;
+        const newBadge = isNew ? `<span class="news-new-badge">NEW</span>` : '';
+        const cInfo = catLabelMap[it.category] || catLabelMap.women_bball;
+        const teamBadges = (it.teams || []).slice(0, 2).map(tn => getTeamLogoHtml(tn, 'team-logo-inline')).join('');
+        const playerPills = (it.players || []).slice(0, 2).map(pn =>
+            `<button type="button" class="news-player-pill" data-news-player="${escapeHtmlStr(pn)}" title="${escapeHtmlStr(pn)} 選手の個人詳細スタッツを開く">⛹️‍♀️ ${escapeHtmlStr(pn)}</button>`
+        ).join('');
+
+        return `
+            <article class="home-news-item">
+                <div class="home-news-meta">
+                    <span class="news-date">${escapeHtmlStr(it.published_short || it.published_at || '')}</span>
+                    ${newBadge}
+                    <span class="news-cat-pill ${cInfo.cls}">${cInfo.text}</span>
+                </div>
+                <div class="home-news-body">
+                    <a href="${escapeHtmlStr(it.url)}" target="_blank" rel="noopener noreferrer" class="home-news-link">
+                        ${teamBadges}<span class="home-news-headline">${escapeHtmlStr(it.title)}</span>
+                    </a>
+                    <div class="home-news-sub">
+                        <span class="news-source">${escapeHtmlStr(it.source || '')}</span>
+                        ${playerPills}
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-news-player]').forEach(btn => {
+        btn.addEventListener('click', () => jumpToPlayerAcrossDivisions(btn.dataset.newsPlayer));
+    });
+
+    if (moreWrap) {
+        const remaining = Math.min(filtered.length, 20) - initialCount;
+        if (remaining > 0) {
+            moreWrap.innerHTML = `
+                <button type="button" id="home-news-toggle-more" class="matchup-more-btn">
+                    ${NEWS_STATE.expanded ? '折りたたむ ▲' : `さらに表示（残り${remaining}件） ▼`}
+                </button>
+            `;
+            const btn = document.getElementById('home-news-toggle-more');
+            if (btn) {
+                btn.addEventListener('click', () => {
+                    NEWS_STATE.expanded = !NEWS_STATE.expanded;
+                    renderHomeNewsSection();
+                });
+            }
+        } else {
+            moreWrap.innerHTML = '';
+        }
+    }
+}
+
 function bindGlobalEvents() {
+    // HOME 最新ニュース カテゴリ切替
+    document.querySelectorAll('#home-news-filters .news-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            NEWS_STATE.category = btn.dataset.newsCat || 'all';
+            NEWS_STATE.expanded = false;
+            document.querySelectorAll('#home-news-filters .news-filter-btn').forEach(b => {
+                b.classList.toggle('active', b === btn);
+            });
+            renderHomeNewsSection();
+        });
+    });
+
     // レスポンシブ アコーディオンメニュー開閉 (iPad mini以下)
     const navAccordion = document.getElementById('mobile-nav-accordion');
     const navAccordionToggle = document.getElementById('nav-accordion-toggle');
