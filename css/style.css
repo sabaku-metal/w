@@ -265,7 +265,7 @@ body {
     background: rgba(255, 255, 255, 0.08);
     color: #cbd5e1;
     border: none;
-    padding: 11px 20px;
+    padding: 11px 16px;
     font-size: 13.5px;
     font-weight: 700;
     border-radius: 8px 8px 0 0;
@@ -2787,22 +2787,13 @@ tr:hover {
     transform: scale(0.95);
 }
 
-@media (max-width: 960px) {
+/* タブ7項目が1行に収まりきらない幅 (1200px以下: タブレット横/縦・iPad mini・スマホ・狭めPC) ではアコーディオンメニュー表示 */
+@media (max-width: 1200px) {
     .app-header {
-        position: static;
-    }
-}
-
-@media (max-width: 768px) {
-    .app-header {
-        padding: 14px 10px 12px 10px;
+        padding-bottom: 12px;
     }
 
-    .container {
-        padding: 20px 10px 40px 10px;
-    }
-
-    /* iPad mini以下ではヒーブルール特化分析・用語集をヘッダー上から隠し、アコーディオン内へ格納 */
+    /* ヒーブルール特化分析・用語集をヘッダー上から隠し、アコーディオン内へ格納 */
     .csv-upload-box {
         display: none;
     }
@@ -2866,7 +2857,7 @@ tr:hover {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        max-width: 56vw;
+        max-width: 65vw;
     }
 
     .nav-accordion-arrow {
@@ -2883,7 +2874,7 @@ tr:hover {
 
     .tab-nav {
         display: none;
-        flex-direction: column;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 6px;
         margin-top: 8px;
         padding: 10px;
@@ -2894,7 +2885,7 @@ tr:hover {
     }
 
     .nav-accordion.is-open .tab-nav {
-        display: flex;
+        display: grid;
     }
 
     .tab-btn {
@@ -2918,8 +2909,9 @@ tr:hover {
     }
 
     .nav-accordion-extras {
-        display: flex;
-        flex-direction: column;
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 6px;
         margin-top: 4px;
         padding-top: 8px;
@@ -2942,6 +2934,31 @@ tr:hover {
         background: rgba(59, 130, 246, 0.22);
         border: 1px solid rgba(147, 197, 253, 0.45);
         color: #dbeafe;
+    }
+}
+
+@media (max-width: 960px) {
+    .app-header {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .app-header {
+        padding: 14px 10px 12px 10px;
+    }
+
+    .container {
+        padding: 20px 10px 40px 10px;
+    }
+
+    .nav-accordion-current {
+        max-width: 56vw;
+    }
+
+    .tab-nav,
+    .nav-accordion-extras {
+        grid-template-columns: 1fr;
     }
 
     .card-section {
