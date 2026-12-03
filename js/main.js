@@ -1822,19 +1822,19 @@ function renderKpiSummaryBar() {
     };
 
     const row1 = [
+        renderEffLeaderCard(topEff),
+        renderLeaderCard(top3PM, 'fg3m', '3P成功数', 'leader-accent-rose', { isOriginal: true }),
         renderLeaderCard(topScorer, 'pts', '得点', 'leader-accent-red'),
         renderLeaderCard(topReb, 'reb', 'リバウンド', 'leader-accent-green'),
-        renderLeaderCard(topAst, 'ast', 'アシスト', 'leader-accent-blue'),
-        renderLeaderCard(topStl, 'stl', 'スティール', 'leader-accent-amber'),
-        renderLeaderCard(topBlk, 'blk', 'ブロック', 'leader-accent-indigo')
+        renderLeaderCard(topAst, 'ast', 'アシスト', 'leader-accent-blue')
     ].join('');
 
     const row2 = [
+        renderLeaderCard(topStl, 'stl', 'スティール', 'leader-accent-amber'),
+        renderLeaderCard(topBlk, 'blk', 'ブロック', 'leader-accent-indigo'),
         renderPctLeaderCard(topFgPct, 'FG成功率', 'FG%', fgPctKey, fgMadeKey, fgAttKey, 'leader-accent-teal', '#0d9488', 4.0),
         renderPctLeaderCard(top3pPct, '3P成功率', '3P%', p3PctKey, p3MadeKey, p3AttKey, 'leader-accent-violet', '#7c3aed', 1.0),
-        renderPctLeaderCard(topFtPct, 'FT成功率', 'FT%', 'FT%', 'FT_成功', 'FT_試投', 'leader-accent-sky', '#0284c7', 1.5),
-        renderLeaderCard(top3PM, 'fg3m', '3P成功数', 'leader-accent-rose', { isOriginal: true }),
-        renderEffLeaderCard(topEff)
+        renderPctLeaderCard(topFtPct, 'FT成功率', 'FT%', 'FT%', 'FT_成功', 'FT_試投', 'leader-accent-sky', '#0284c7', 1.5)
     ].join('');
 
     bar.innerHTML = `
@@ -1850,6 +1850,28 @@ function renderKpiSummaryBar() {
     const top5Grid = document.getElementById('leaders-top5-grid');
     if (top5Grid) {
         const categories = [
+            {
+                title: '👑 貢献度(EFF) ランキング TOP5',
+                sub: '1試合平均 (総合力)',
+                accent: '#d97706',
+                isOriginal: true,
+                list: effSorted.slice(0, 5),
+                fmt: (p) => ({
+                    primary: `${Number(p['EFF'] || 0).toFixed(1)} EFF`,
+                    secondary: `${Number(p['ポイント'] || 0).toFixed(1)}P / ${Number(p['トータルリバウンド数'] || 0).toFixed(1)}R`
+                })
+            },
+            {
+                title: '💥 3P成功数 ランキング TOP5',
+                sub: '1試合平均 (3PM)',
+                accent: '#be123c',
+                isOriginal: true,
+                list: p3mSorted.slice(0, 5),
+                fmt: (p) => ({
+                    primary: `${get3pmAvg(p).toFixed(1)} 3PM`,
+                    secondary: `通算 ${p['通算']?.[p3MadeKey] || 0}本`
+                })
+            },
             {
                 title: '🔥 得点 ランキング TOP5',
                 sub: '1試合平均 (PPG)',
@@ -1928,28 +1950,6 @@ function renderKpiSummaryBar() {
                 fmt: (p) => ({
                     primary: `${Number(p['FT%'] || 0).toFixed(1)}%`,
                     secondary: `${p['通算']?.['FT_成功'] || 0}/${p['通算']?.['FT_試投'] || 0}`
-                })
-            },
-            {
-                title: '💥 3P成功数 ランキング TOP5',
-                sub: '1試合平均 (3PM)',
-                accent: '#be123c',
-                isOriginal: true,
-                list: p3mSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${get3pmAvg(p).toFixed(1)} 3PM`,
-                    secondary: `通算 ${p['通算']?.[p3MadeKey] || 0}本`
-                })
-            },
-            {
-                title: '👑 貢献度(EFF) ランキング TOP5',
-                sub: '1試合平均 (総合力)',
-                accent: '#d97706',
-                isOriginal: true,
-                list: effSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${Number(p['EFF'] || 0).toFixed(1)} EFF`,
-                    secondary: `${Number(p['ポイント'] || 0).toFixed(1)}P / ${Number(p['トータルリバウンド数'] || 0).toFixed(1)}R`
                 })
             }
         ];

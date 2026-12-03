@@ -8,7 +8,7 @@
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612030932">
+    <link rel="stylesheet" href="css/style.css?v=202612030936">
 </head>
 
 <body>
@@ -166,8 +166,9 @@
                 </div>
             </div>
 
-            <!-- 試合日別ベスト5 & 急上昇(Hot)選手 -->
-            <div class="card-section">
+            <!-- 試合日別 大活躍選手 BEST 5 -->
+            <div class="card-section home-original-section">
+                <span class="leader-original-wrap" aria-label="このサイト独自"><span class="leader-original-badge"><span class="orig-sub">この<br>サイト</span><span class="orig-main">独自</span></span></span>
                 <div class="section-header">
                     <h2 id="fanzone-best5-title" class="section-title best5-title-bar">
                         <span class="best5-title-crown" aria-hidden="true">👑</span>
@@ -182,8 +183,16 @@
                 </div>
 
                 <div id="fanzone-best5-grid" class="best5-grid"></div>
+            </div>
 
-                <h2 class="section-title" style="margin: 22px 0 12px 0;">📈 直近2試合のブレイク選手 TOP6</h2>
+            <!-- 直近2試合のブレイク選手 (Hot Players) TOP6 -->
+            <div class="card-section home-original-section">
+                <span class="leader-original-wrap" aria-label="このサイト独自"><span class="leader-original-badge"><span class="orig-sub">この<br>サイト</span><span class="orig-main">独自</span></span></span>
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">📈 直近2試合のブレイク選手 TOP6</h2>
+                    </div>
+                </div>
                 <div id="fanzone-hot-grid" class="hot-players-grid"></div>
             </div>
 
@@ -1769,9 +1778,9 @@
     </button>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
-    <script src="js/data.js?v=202612030708"></script>
+    <script src="js/data.js?v=202612030938"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612030708"></script>
+    <script src="js/main.js?v=202612030938"></script>
 </body>
 
 </html>

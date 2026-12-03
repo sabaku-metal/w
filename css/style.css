@@ -1842,6 +1842,21 @@ select:focus,
     }
 }
 
+/* HOME 独自コンテンツ大枠（Best 5 / ブレイク選手 TOP6） */
+.home-original-section {
+    position: relative;
+    border-top: 3px solid #f59e0b;
+}
+
+.home-original-section > .leader-original-wrap {
+    right: 16px;
+}
+
+.home-original-section > .section-header {
+    padding-right: 56px;
+    min-height: 40px;
+}
+
 /* HOME TOP5 Digest Ranking Cards (6thマン / クラッチ / ホットライン) */
 .home-top5-grid {
     display: grid;
