@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wリーグ 26-27 観戦＆データガイド (非公式・β版)</title>
+    <title>Wリーグ 観戦＆データガイド (非公式・β版)</title>
     <!-- Plotly.js -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612030936">
+    <link rel="stylesheet" href="css/style.css?v=202612032218">
 </head>
 
 <body>
@@ -16,11 +16,11 @@
         <div class="header-inner">
             <div class="brand-area">
                 <div class="brand-badge-row">
-                    <div id="header-last-updated" class="last-updated-badge">最終更新データ：第5週 11/29(日) 終了時点</div>
+                    <div id="header-last-updated" class="last-updated-badge">最終更新：第5週 11/29(日) 終了時点</div>
                     <a href="notice.html" class="header-disclaimer-note" title="ご利用ガイド・注意事項・免責事項を開く">ご利用ガイド</a>
                 </div>
-                <h1>Wリーグ 26-27 観戦＆データガイド (非公式) <span class="beta-badge">β版・開発中</span></h1>
-                <p class="subtitle">最新ニュース・試合日程・対戦予習から、選手比較・全15チーム Play-by-Play 高度分析までをまとめた Wリーグ非公式ポータル</p>
+                <h1><span class="brand-title-main">Wリーグ 観戦＆データガイド</span> <span class="brand-title-tail">(非公式) <span class="beta-badge">β版・開発中</span></span></h1>
+                <p class="subtitle">最新ニュース・試合日程＆見どころから、選手比較・全15チーム Play-by-Play 高度分析までをまとめた Wリーグ非公式ポータル</p>
             </div>
             <div class="header-actions">
                 <div class="global-rule-toggle league-division-toggle" title="分析対象のディビジョン（Wリーグ プレミア / フューチャー）を切り替えます">
@@ -34,68 +34,69 @@
                         <span>🌱 フューチャー</span>
                     </label>
                 </div>
-                <div class="global-rule-toggle" title="全体のシュート効率指標（3P%, eFG%, TS%）の計算ルールを切り替えます">
-                    <span class="toggle-label">集計ルール:</span>
-                    <label class="pill-radio">
-                        <input type="radio" name="rule" value="normal" checked>
-                        <span>Wリーグ公式</span>
-                    </label>
-                    <label class="pill-radio">
-                        <input type="radio" name="rule" value="nba">
-                        <span>NBA ヒーブ・ルール (Heave Rule)</span>
-                    </label>
+                <div class="header-rule-and-links">
+                    <div class="global-rule-toggle" title="全体のシュート効率指標（3P%, eFG%, TS%）の計算ルールを切り替えます">
+                        <span class="toggle-label">集計ルール:</span>
+                        <label class="pill-radio">
+                            <input type="radio" name="rule" value="normal" checked>
+                            <span>Wリーグ</span>
+                        </label>
+                        <label class="pill-radio">
+                            <input type="radio" name="rule" value="nba">
+                            <span>NBAルール</span>
+                        </label>
+                    </div>
+                    <div class="csv-upload-box">
+                        <button type="button" id="open-nba-tab-btn" class="btn-glossary-trigger btn-nba-trigger"
+                            data-tab="tab-nba">
+                            🎯 NBAルール特化分析
+                        </button>
+                        <button type="button" id="open-glossary-btn" class="btn-glossary-trigger">
+                            📖 EFF・TS％等の用語集はこちら
+                        </button>
+                    </div>
                 </div>
-                <div class="csv-upload-box">
-                    <button type="button" id="open-nba-tab-btn" class="btn-glossary-trigger btn-nba-trigger"
-                        data-tab="tab-nba">
-                        🎯 NBA「ヒーブ・ルール」特化分析
-                    </button>
-                    <button type="button" id="open-glossary-btn" class="btn-glossary-trigger">
-                        📖 EFF・TS%・TRなどの用語集はこちらをクリック
-                    </button>
-                </div>
+                <button type="button" id="nav-accordion-toggle" class="nav-accordion-toggle" aria-expanded="false"
+                    aria-controls="main-tab-nav" data-active-tab="tab-home">
+                    <span class="nav-accordion-toggle-left">
+                        <span class="nav-accordion-hamburger" aria-hidden="true">☰</span>
+                        <span class="nav-accordion-label">メニュー</span>
+                        <span id="nav-accordion-current" class="nav-accordion-current">🏠 HOME</span>
+                    </span>
+                    <span class="nav-accordion-arrow" aria-hidden="true">▼</span>
+                </button>
             </div>
         </div>
 
-        <!-- ナビゲーションタブ (iPad mini以下ではアコーディオンメニュー表示) -->
+        <!-- ナビゲーションタブ (タブレット・スマホではアコーディオン展開) -->
         <div id="mobile-nav-accordion" class="nav-accordion">
-            <button type="button" id="nav-accordion-toggle" class="nav-accordion-toggle" aria-expanded="false" aria-controls="main-tab-nav">
-                <span class="nav-accordion-toggle-left">
-                    <span class="nav-accordion-hamburger" aria-hidden="true">☰</span>
-                    <span class="nav-accordion-label">メニュー</span>
-                    <span id="nav-accordion-current" class="nav-accordion-current">🏠 HOME</span>
-                </span>
-                <span class="nav-accordion-arrow" aria-hidden="true">▼</span>
-            </button>
             <nav id="main-tab-nav" class="tab-nav">
                 <button class="tab-btn active" data-tab="tab-home">
                     🏠 HOME
                 </button>
+                <button class="tab-btn" data-tab="tab-fanzone">
+                    🌟 試合日程＆見どころ
+                </button>
                 <button class="tab-btn" data-tab="tab-highlights">
                     🏆 チーム順位＆個人成績
-                </button>
-                <button class="tab-btn" data-tab="tab-fanzone">
-                    🌟 対戦予習＆日程
                 </button>
                 <button class="tab-btn" data-tab="tab-player">
                     ⛹️‍♀️ 選手プロフィール＆成績
                 </button>
                 <button class="tab-btn" data-tab="tab-compare">
-                    📊 分析：選手比較ツール
+                    📊 分析：選手比較
                 </button>
                 <button class="tab-btn" data-tab="tab-pbp">
-                    ⚡ 分析：起用・戦術データ
-                </button>
-                <button class="tab-btn" data-tab="tab-videos">
-                    🎬 動画リンク集
+                    ⚡ 分析：起用・戦術
                 </button>
                 <!-- iPad mini以下のアコーディオン内専用メニュー (ヒーブルール特化分析・用語集) -->
                 <div class="nav-accordion-extras">
                     <button type="button" class="tab-btn nav-extra-btn nav-extra-nba" data-tab="tab-nba">
-                        🎯 NBA「ヒーブ・ルール」特化分析
+                        🎯 NBAルール特化分析
                     </button>
-                    <button type="button" id="open-glossary-btn-mobile" class="tab-btn nav-extra-btn nav-extra-glossary">
-                        📖 EFF・TS%・TRなどの用語集
+                    <button type="button" id="open-glossary-btn-mobile"
+                        class="tab-btn nav-extra-btn nav-extra-glossary">
+                        📖 EFF・TS％等の用語集はこちら
                     </button>
                 </div>
             </nav>
@@ -132,10 +133,14 @@
                     <div id="home-news-more-wrap"></div>
                     <div class="news-x-shortcuts">
                         <span class="news-x-label">𝕏 最新ポスト検索:</span>
-                        <a href="https://x.com/search?q=%23W%E3%83%AA%E3%83%BC%E3%82%B0&f=live" target="_blank" rel="noopener noreferrer" class="news-x-pill">#Wリーグ ↗</a>
-                        <a href="https://x.com/search?q=%23%E5%A5%B3%E5%AD%90%E3%83%90%E3%82%B9%E3%82%B1&f=live" target="_blank" rel="noopener noreferrer" class="news-x-pill">#女子バスケ ↗</a>
-                        <a href="https://x.com/search?q=Akatsuki%20Japan%20%E5%A5%B3%E5%AD%90&f=live" target="_blank" rel="noopener noreferrer" class="news-x-pill">Akatsuki Japan女子 ↗</a>
-                        <a href="https://x.com/search?q=FIBA%20%E5%A5%B3%E5%AD%90%E3%83%90%E3%82%B9%E3%82%B1&f=live" target="_blank" rel="noopener noreferrer" class="news-x-pill">FIBA女子 ↗</a>
+                        <a href="https://x.com/search?q=%23W%E3%83%AA%E3%83%BC%E3%82%B0&f=live" target="_blank"
+                            rel="noopener noreferrer" class="news-x-pill">#Wリーグ ↗</a>
+                        <a href="https://x.com/search?q=%23%E5%A5%B3%E5%AD%90%E3%83%90%E3%82%B9%E3%82%B1&f=live"
+                            target="_blank" rel="noopener noreferrer" class="news-x-pill">#女子バスケ ↗</a>
+                        <a href="https://x.com/search?q=Akatsuki%20Japan%20%E5%A5%B3%E5%AD%90&f=live" target="_blank"
+                            rel="noopener noreferrer" class="news-x-pill">Akatsuki Japan女子 ↗</a>
+                        <a href="https://x.com/search?q=FIBA%20%E5%A5%B3%E5%AD%90%E3%83%90%E3%82%B9%E3%82%B1&f=live"
+                            target="_blank" rel="noopener noreferrer" class="news-x-pill">FIBA女子 ↗</a>
                     </div>
                 </div>
             </div>
@@ -146,39 +151,33 @@
                     <div>
                         <h2 class="section-title">🏆 各主要部門リーダー</h2>
                     </div>
-                    <button type="button" class="inline-glossary-link" data-open-glossary="true">
-                        📖 EFF等の用語集はこちら
-                    </button>
-                </div>
-                <div id="kpi-summary-bar" class="leaders-showcase"></div>
-                <div class="leaders-top5-toggle-wrap">
-                    <button type="button" id="toggle-leaders-top5-btn" class="leaders-top5-toggle-btn" aria-expanded="false" aria-controls="leaders-top5-panel">
-                        📊 各部門5位までのランキングはこちら ▼
-                    </button>
-                </div>
-                <div id="leaders-top5-panel" class="leaders-top5-panel" hidden>
-                    <div id="leaders-top5-grid" class="leaders-top5-grid"></div>
-                    <div class="leaders-top5-close-wrap">
-                        <button type="button" id="close-leaders-top5-btn" class="leaders-top5-close-btn">
-                            ▲ 各部門5位までのランキングを閉じる
+                    <div class="leaders-head-links">
+                        <button type="button" class="inline-glossary-link is-wimpact-link" data-open-wimpact="true">
+                            ✨ 独自指標 WIA+ (ウィア・プラス)の詳細はこちら
                         </button>
                     </div>
                 </div>
+                <div id="kpi-summary-bar" class="leaders-top5-showcase"></div>
             </div>
 
-            <!-- 試合日別 大活躍選手 BEST 5 -->
+            <!-- 試合日別 活躍選手 BEST 5 -->
             <div class="card-section home-original-section">
-                <span class="leader-original-wrap" aria-label="このサイト独自"><span class="leader-original-badge"><span class="orig-sub">この<br>サイト</span><span class="orig-main">独自</span></span></span>
+                <span class="leader-original-wrap" aria-label="ここだけのオリジナルRanking"><span class="leader-original-badge"><span
+                            class="orig-sub">ここだけの</span><span class="orig-main">オリジナル</span><span
+                            class="orig-main">Ranking</span></span></span>
                 <div class="section-header">
                     <h2 id="fanzone-best5-title" class="section-title best5-title-bar">
-                        <span class="best5-title-crown" aria-hidden="true">👑</span>
-                        <label class="best5-date-picker" for="fanzone-date-select">
-                            <span class="best5-date-picker-label">📅 対象試合日</span>
-                            <span class="best5-date-select-wrap">
-                                <select id="fanzone-date-select" class="best5-date-select" aria-label="対象試合日"></select>
-                            </span>
-                        </label>
-                        <span class="best5-title-suffix">の大活躍選手 BEST 5</span>
+                        <span class="best5-title-lead">
+                            <span class="best5-title-crown" aria-hidden="true">👑</span>
+                            <label class="best5-date-picker" for="fanzone-date-select">
+                                <span class="best5-date-picker-label">📅 対象Game</span>
+                                <span class="best5-date-select-wrap">
+                                    <select id="fanzone-date-select" class="best5-date-select"
+                                        aria-label="対象Game"></select>
+                                </span>
+                            </label>
+                        </span>
+                        <span class="best5-title-suffix">の活躍選手 BEST 5</span>
                     </h2>
                 </div>
 
@@ -187,54 +186,48 @@
 
             <!-- 直近2試合のブレイク選手 (Hot Players) TOP6 -->
             <div class="card-section home-original-section">
-                <span class="leader-original-wrap" aria-label="このサイト独自"><span class="leader-original-badge"><span class="orig-sub">この<br>サイト</span><span class="orig-main">独自</span></span></span>
+                <span class="leader-original-wrap" aria-label="ここだけのオリジナルRanking"><span class="leader-original-badge"><span
+                            class="orig-sub">ここだけの</span><span class="orig-main">オリジナル</span><span
+                            class="orig-main">Ranking</span></span></span>
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">📈 直近2試合のブレイク選手 TOP6</h2>
+                        <h2 class="section-title">🚀 直近2試合のブレイク選手 TOP6</h2>
                     </div>
                 </div>
                 <div id="fanzone-hot-grid" class="hot-players-grid"></div>
             </div>
 
-            <!-- 注目ランキング TOP5 ダイジェスト (6thマン / クラッチ / ホットライン) -->
+            <!-- 注目ランキング TOP5 ダイジェスト (クラッチ / ホットライン) -->
             <div class="home-top5-grid">
                 <div class="card-section home-top5-card">
-                    <span class="leader-original-wrap" aria-label="このサイト独自"><span class="leader-original-badge"><span class="orig-sub">この<br>サイト</span><span class="orig-main">独自</span></span></span>
-                    <div class="home-top5-header">
-                        <h2 class="home-top5-title">⚡ 6thマン ランキング TOP5</h2>
-                        <span class="home-top5-sub">ベンチ出場 平均得点（総得点順）</span>
-                    </div>
-                    <div id="home-sixth-top5" class="home-top5-list"></div>
-                    <div class="home-top5-footer">
-                        <button type="button" class="home-top5-more-btn" data-jump-tab="tab-highlights" data-jump-section="stats-sixth-man-section">
-                            6位以降のランキングはこちら →
-                        </button>
-                    </div>
-                </div>
-
-                <div class="card-section home-top5-card">
-                    <span class="leader-original-wrap" aria-label="このサイト独自"><span class="leader-original-badge"><span class="orig-sub">この<br>サイト</span><span class="orig-main">独自</span></span></span>
+                    <span class="leader-original-wrap" aria-label="ここだけのオリジナルRanking"><span class="leader-original-badge"><span
+                                class="orig-sub">ここだけの</span><span class="orig-main">オリジナル</span><span
+                                class="orig-main">Ranking</span></span></span>
                     <div class="home-top5-header">
                         <h2 class="home-top5-title">⏱️ クラッチタイム ランキング TOP5</h2>
                         <span class="home-top5-sub">4Q/OT残り5分・5点差以内</span>
                     </div>
                     <div id="home-clutch-top5" class="home-top5-list"></div>
                     <div class="home-top5-footer">
-                        <button type="button" class="home-top5-more-btn" data-jump-tab="tab-highlights" data-jump-section="stats-clutch-section">
+                        <button type="button" class="home-top5-more-btn" data-jump-tab="tab-highlights"
+                            data-jump-section="stats-clutch-section">
                             6位以降のランキングはこちら →
                         </button>
                     </div>
                 </div>
 
                 <div class="card-section home-top5-card">
-                    <span class="leader-original-wrap" aria-label="このサイト独自"><span class="leader-original-badge"><span class="orig-sub">この<br>サイト</span><span class="orig-main">独自</span></span></span>
+                    <span class="leader-original-wrap" aria-label="ここだけのオリジナルRanking"><span class="leader-original-badge"><span
+                                class="orig-sub">ここだけの</span><span class="orig-main">オリジナル</span><span
+                                class="orig-main">Ranking</span></span></span>
                     <div class="home-top5-header">
                         <h2 class="home-top5-title">🤝 ホットライン ランキング TOP5</h2>
                         <span class="home-top5-sub">パサー ➔ スコアラー創出得点</span>
                     </div>
                     <div id="home-hotline-top5" class="home-top5-list"></div>
                     <div class="home-top5-footer">
-                        <button type="button" class="home-top5-more-btn" data-jump-tab="tab-highlights" data-jump-section="stats-hotline-section">
+                        <button type="button" class="home-top5-more-btn" data-jump-tab="tab-highlights"
+                            data-jump-section="stats-hotline-section">
                             6位以降のランキングはこちら →
                         </button>
                     </div>
@@ -321,7 +314,8 @@
                         </label>
                         <label>指標ハイライト:
                             <select id="highlights-ranking-metric-select">
-                                <option value="ポイント" selected>得点 (PTS)</option>
+                                <option value="W_IMPACT" selected>WIA+ (サイト独自指標)</option>
+                                <option value="ポイント">得点 (PTS)</option>
                                 <option value="EFF">貢献度 (EFF)</option>
                                 <option value="出場試合数">出場試合数 (GP)</option>
                                 <option value="先発試合数">先発試合数 (GS)</option>
@@ -350,6 +344,8 @@
                                 <th data-sort="先発試合数" title="先発出場試合数">GS</th>
                                 <th data-sort="出場時間_分">MIN</th>
                                 <th data-sort="ポイント">PTS</th>
+                                <th data-sort="W_IMPACT" title="W-League Impact Analytics（BPM 2.0 × PBP 融合スコア）">WIA+
+                                </th>
                                 <th data-sort="EFF">EFF</th>
                                 <th data-sort="eFG%">eFG%</th>
                                 <th data-sort="TS%">TS%</th>
@@ -389,7 +385,7 @@
                                 <th>平均時間</th>
                                 <th>ベンチPPG</th>
                                 <th>ベンチ総得点</th>
-                                <th>平均EFF</th>
+                                <th title="ベンチ出場試合の平均 WIA+">平均WIA+</th>
                                 <th>eFG%</th>
                             </tr>
                         </thead>
@@ -527,7 +523,7 @@
                                 <th>PPG</th>
                                 <th>RPG</th>
                                 <th>APG</th>
-                                <th>EFF</th>
+                                <th title="W-League Impact Analytics（BPM 2.0 × PBP 融合スコア）">WIA+</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -805,7 +801,8 @@
                     <div class="ranking-controls">
                         <label>指標ハイライト:
                             <select id="ranking-metric-select">
-                                <option value="ポイント" selected>得点 (PTS)</option>
+                                <option value="W_IMPACT" selected>WIA+ (サイト独自指標)</option>
+                                <option value="ポイント">得点 (PTS)</option>
                                 <option value="EFF">貢献度 (EFF)</option>
                                 <option value="出場試合数">出場試合数 (GP)</option>
                                 <option value="先発試合数">先発試合数 (GS)</option>
@@ -835,6 +832,8 @@
                                 <th data-sort="先発試合数" title="先発出場試合数">GS</th>
                                 <th data-sort="出場時間_分">MIN</th>
                                 <th data-sort="ポイント">PTS</th>
+                                <th data-sort="W_IMPACT" title="W-League Impact Analytics（BPM 2.0 × PBP 融合スコア）">WIA+
+                                </th>
                                 <th data-sort="EFF">EFF</th>
                                 <th data-sort="eFG%">eFG%</th>
                                 <th data-sort="TS%">TS%</th>
@@ -947,6 +946,7 @@
                                 <th>BLK</th>
                                 <th>TO</th>
                                 <th>PF</th>
+                                <th title="単試合 WIA+（W-League Impact Analytics）">WIA+</th>
                                 <th>EFF</th>
                                 <th>会場 (開催都市)</th>
                             </tr>
@@ -966,12 +966,13 @@
                     <h2>🎯 NBA「ヒーブ・ルール（Heave Rule）」によるシュート効率変化の特化分析</h2>
                     <p>
                         クォーター終了間際に自陣やディープエリアから放つタフなブザービーター狙いのロングシュート（ヒーブ）は、公式記録では通常の3P試投ミスとして計上されるため、果敢にシュートを狙う選手ほど3P%やeFG%が低下してしまいます。<br>
-                        本分析では、NBAの「ヒーブ・ルール（Heave Rule）」に着想を得て、<strong>第1〜第3Q残り3秒以内の3Pシュート失敗</strong>を除外した試算（<code>3ポイント(NBAルール)</code>）との差分からシュート効率の変化を可視化します。
+                        本分析では、NBAの「ヒーブ・ルール（Heave
+                        Rule）」に着想を得て、<strong>第1〜第3Q残り3秒以内の3Pシュート失敗</strong>を除外した試算（<code>3ポイント(NBAルール)</code>）との差分からシュート効率の変化を可視化します。
                     </p>
                     <div class="nba-caveat-note">
                         <strong>※ 判定基準に関するご注意（簡易シミュレーション）</strong><br>
                         本来のNBA公式「ヒーブ・ルール」は、<strong>第1〜第3Qの残り3秒以内</strong>に<strong>バックコート（ハーフラインより自陣側）起点・距離36フィート（約11m）以上</strong>から放たれたシュート失敗のみを対象としています。<br>
-                        ただしWリーグの公開プレーログには<strong>シュート位置・距離のデータが含まれない</strong>ため、本サイトでは<strong>「第1〜第3Qの残り3秒以内の3P失敗」を残り時間のみで簡易判定</strong>しています。通常の3Pライン付近からのブザービーター狙いも含まれるため、厳密なNBAルールとは異なる参考値としてご覧ください。
+                        ただしこのサイトで用いているデータには<strong>シュート位置・距離のデータが含まれない</strong>ため、本サイトでは<strong>「第1〜第3Qの残り3秒以内の3P失敗」を残り時間のみで簡易判定</strong>しています。通常の3Pライン付近からのブザービーター狙いも含まれるため、厳密なNBAルールとは異なる参考値としてご覧ください。
                     </div>
                 </div>
                 <div id="nba-summary-stats" class="nba-mini-kpis"></div>
@@ -1109,130 +1110,151 @@
                     </div>
                 </div>
 
-            <!-- 試合サマリーバッジバー -->
-            <div id="pbp-game-summary-bar" class="kpi-grid"></div>
+                <!-- 試合サマリーバッジバー -->
+                <div id="pbp-game-summary-bar" class="kpi-grid"></div>
 
-            <!-- クォーター別スコア推移 & リード/ビハインド時の勝率傾向 (全試合自動集計) -->
-            <div class="card-section">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">📈 クォーター別・前半/後半のスコア推移 ＆ リード／ビハインド時の勝率分析</h2>
-                        <p class="section-desc">
-                            各クォーター終了時点（1Q終了・前半折り返し・3Q終了）および各Q単体で「リード」「ビハインド」だった際の勝敗・勝率と、全試合のクォーター別得失点推移です（試合行クリックでその試合の6軸詳細に切替）。
-                        </p>
+                <!-- クォーター別スコア推移 & リード/ビハインド時の勝率傾向 (全試合自動集計) -->
+                <div class="card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">📈 クォーター別・前半/後半のスコア推移 ＆ リード／ビハインド時の勝率分析</h2>
+                            <p class="section-desc">
+                                各クォーター終了時点（1Q終了・前半折り返し・3Q終了）および各Q単体で「リード」「ビハインド」だった際の勝敗・勝率と、全試合のクォーター別得失点推移です（試合行クリックでその試合の6軸詳細に切替）。
+                            </p>
+                        </div>
                     </div>
-                </div>
 
-                <!-- 状況別勝率サマリーカード -->
-                <div id="pbp-quarter-winrate-cards" class="q-winrate-grid"></div>
+                    <!-- 状況別勝率サマリーカード -->
+                    <div id="pbp-quarter-winrate-cards" class="q-winrate-grid"></div>
 
-                <div class="charts-grid two-col" style="margin-top: 16px;">
-                    <div class="pbp-subcard">
-                        <h3 class="pbp-subtitle">🏆 局面別（リード / 同点 / ビハインド）の勝敗・勝率一覧</h3>
-                        <div class="stats-table-container">
-                            <table id="pbp-situation-winrate-table">
+                    <div class="charts-grid two-col" style="margin-top: 16px;">
+                        <div class="pbp-subcard">
+                            <h3 class="pbp-subtitle">🏆 局面別（リード / 同点 / ビハインド）の勝敗・勝率一覧</h3>
+                            <div class="stats-table-container">
+                                <table id="pbp-situation-winrate-table">
+                                    <thead>
+                                        <tr>
+                                            <th>判定タイミング / 局面</th>
+                                            <th id="pbp-situation-score-th">平均スコア (自チーム - 相手)</th>
+                                            <th>平均得失点差</th>
+                                            <th>リード時の勝敗 (勝率)</th>
+                                            <th>ビハインド時の勝敗 (勝率)</th>
+                                            <th>同点時の勝敗</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div id="pbp-quarter-avg-chart" class="chart-box" style="min-height: 290px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="pbp-subcard" style="margin-top: 16px;">
+                        <h3 class="pbp-subtitle">🗓️ 全試合のクォーター別・前半／後半スコア推移一覧（行クリックで対象試合を切替）</h3>
+                        <div class="stats-table-container max-h-380">
+                            <table id="pbp-game-quarters-table">
                                 <thead>
                                     <tr>
-                                        <th>判定タイミング / 局面</th>
-                                        <th id="pbp-situation-score-th">平均スコア (自チーム - 相手)</th>
-                                        <th>平均得失点差</th>
-                                        <th>リード時の勝敗 (勝率)</th>
-                                        <th>ビハインド時の勝敗 (勝率)</th>
-                                        <th>同点時の勝敗</th>
+                                        <th>試合日</th>
+                                        <th>対戦相手</th>
+                                        <th>1Q</th>
+                                        <th>2Q</th>
+                                        <th>前半折り返し (点差)</th>
+                                        <th>3Q</th>
+                                        <th>4Q</th>
+                                        <th>後半計 (点差)</th>
+                                        <th>最終スコア</th>
+                                        <th>勝敗</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
                             </table>
                         </div>
                     </div>
-
-                    <div class="chart-card">
-                        <div id="pbp-quarter-avg-chart" class="chart-box" style="min-height: 290px;"></div>
-                    </div>
                 </div>
 
-                <div class="pbp-subcard" style="margin-top: 16px;">
-                    <h3 class="pbp-subtitle">🗓️ 全試合のクォーター別・前半／後半スコア推移一覧（行クリックで対象試合を切替）</h3>
-                    <div class="stats-table-container max-h-380">
-                        <table id="pbp-game-quarters-table">
-                            <thead>
-                                <tr>
-                                    <th>試合日</th>
-                                    <th>対戦相手</th>
-                                    <th>1Q</th>
-                                    <th>2Q</th>
-                                    <th>前半折り返し (点差)</th>
-                                    <th>3Q</th>
-                                    <th>4Q</th>
-                                    <th>後半計 (点差)</th>
-                                    <th>最終スコア</th>
-                                    <th>勝敗</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
+                <!-- 軸1: On/Offコート得失点差 & ラインナップ相性 -->
+                <div class="card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">1. On/Offコート得失点差（+/-）と「ラインナップ相性」解析</h2>
+                            <p class="section-desc">NBA/FIBA基準に合わせ、同一時刻の「ファウル→交代→フリースロー」はファウル発生時のオンコート選手へ得点を帰属させた厳密値です。
+                            </p>
+                        </div>
                     </div>
-                </div>
-            </div>
-
-            <!-- 軸1: On/Offコート得失点差 & ラインナップ相性 -->
-            <div class="card-section">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">1. On/Offコート得失点差（+/-）と「ラインナップ相性」解析</h2>
-                        <p class="section-desc">NBA/FIBA基準に合わせ、同一時刻の「ファウル→交代→フリースロー」はファウル発生時のオンコート選手へ得点を帰属させた厳密値です。</p>
-                    </div>
-                </div>
-                <div class="charts-grid two-col">
-                    <div class="stats-table-container">
-                        <table id="pbp-onoff-table">
-                            <thead>
-                                <tr>
-                                    <th>選手</th>
-                                    <th>出場時間</th>
-                                    <th>On-Court (得-失 / +/-)</th>
-                                    <th>Off-Court (得-失 / +/-)</th>
-                                    <th>On 10分換算</th>
-                                    <th>Off 10分換算</th>
-                                    <th>Net差 (On-Off)</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                    <div class="chart-card">
-                        <div id="pbp-onoff-chart" class="chart-box"></div>
-                    </div>
-                </div>
-
-                <!-- 注目2選手の4象限 & 2-man相性 (左右2列) -->
-                <div class="charts-grid two-col" style="margin-top: 16px;">
-                    <div class="pbp-subcard">
-                        <h3 id="pbp-quad-title" class="pbp-subtitle">注目ペアの4象限（同時出場 vs 別出場）</h3>
+                    <div class="charts-grid two-col">
                         <div class="stats-table-container">
-                            <table id="pbp-quad-table">
+                            <table id="pbp-onoff-table">
                                 <thead>
                                     <tr>
-                                        <th>組み合わせ</th>
-                                        <th>時間</th>
-                                        <th id="pbp-quad-score-th">スコア (自チーム - 相手)</th>
-                                        <th>得失点差</th>
-                                        <th>10分換算</th>
+                                        <th>選手</th>
+                                        <th>出場時間</th>
+                                        <th>On-Court (得-失 / +/-)</th>
+                                        <th>Off-Court (得-失 / +/-)</th>
+                                        <th>On 10分換算</th>
+                                        <th>Off 10分換算</th>
+                                        <th>Net差 (On-Off)</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
                             </table>
                         </div>
+                        <div class="chart-card">
+                            <div id="pbp-onoff-chart" class="chart-box"></div>
+                        </div>
                     </div>
 
-                    <div class="pbp-subcard">
-                        <h3 id="pbp-partner-title" class="pbp-subtitle">注目選手Aと他チームメイトの2-man相性</h3>
-                        <div class="stats-table-container max-h-240">
-                            <table id="pbp-2man-table">
+                    <!-- 注目2選手の4象限 & 2-man相性 (左右2列) -->
+                    <div class="charts-grid two-col" style="margin-top: 16px;">
+                        <div class="pbp-subcard">
+                            <h3 id="pbp-quad-title" class="pbp-subtitle">注目ペアの4象限（同時出場 vs 別出場）</h3>
+                            <div class="stats-table-container">
+                                <table id="pbp-quad-table">
+                                    <thead>
+                                        <tr>
+                                            <th>組み合わせ</th>
+                                            <th>時間</th>
+                                            <th id="pbp-quad-score-th">スコア (自チーム - 相手)</th>
+                                            <th>得失点差</th>
+                                            <th>10分換算</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="pbp-subcard">
+                            <h3 id="pbp-partner-title" class="pbp-subtitle">注目選手Aと他チームメイトの2-man相性</h3>
+                            <div class="stats-table-container max-h-240">
+                                <table id="pbp-2man-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ペア選手</th>
+                                            <th>同時出場時間</th>
+                                            <th>スコア</th>
+                                            <th>得失点差</th>
+                                            <th>10分換算</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5-man ラインナップ 2種（横幅100%で上下に配置） -->
+                    <div class="pbp-subcard" style="margin-top: 16px;">
+                        <h3 class="pbp-subtitle">5-man ラインナップ（5人組ユニット）出場時間上位 &amp; 得失点差（選択中の試合）</h3>
+                        <div class="stats-table-container max-h-380">
+                            <table id="pbp-5man-table">
                                 <thead>
                                     <tr>
-                                        <th>ペア選手</th>
-                                        <th>同時出場時間</th>
+                                        <th>オンコート5人組ユニット</th>
+                                        <th>出場時間</th>
                                         <th>スコア</th>
                                         <th>得失点差</th>
                                         <th>10分換算</th>
@@ -1242,219 +1264,201 @@
                             </table>
                         </div>
                     </div>
-                </div>
 
-                <!-- 5-man ラインナップ 2種（横幅100%で上下に配置） -->
-                <div class="pbp-subcard" style="margin-top: 16px;">
-                    <h3 class="pbp-subtitle">5-man ラインナップ（5人組ユニット）出場時間上位 &amp; 得失点差（選択中の試合）</h3>
-                    <div class="stats-table-container max-h-380">
-                        <table id="pbp-5man-table">
-                            <thead>
-                                <tr>
-                                    <th>オンコート5人組ユニット</th>
-                                    <th>出場時間</th>
-                                    <th>スコア</th>
-                                    <th>得失点差</th>
-                                    <th>10分換算</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="pbp-subcard" style="margin-top: 16px;">
-                    <h3 class="pbp-subtitle">🏆 5-man ラインナップ（5人組ユニット）全試合平均 &amp; 通算データ（これまでの全試合）</h3>
-                    <div class="stats-table-container max-h-380">
-                        <table id="pbp-season-5man-table">
-                            <thead>
-                                <tr>
-                                    <th data-sort="label">オンコート5人組ユニット</th>
-                                    <th data-sort="games">起用試合</th>
-                                    <th data-sort="avg_sec">1試合平均時間 (通算)</th>
-                                    <th data-sort="avg_gf">1試合平均スコア (通算)</th>
-                                    <th data-sort="avg_pm">平均得失点差 (通算)</th>
-                                    <th data-sort="per10">10分換算 +/-</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 軸2: アシストネットワーク & 得点関与率 -->
-            <div class="card-section">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">2. アシストネットワーク＆「得点関与率（Points Created）」</h2>
-                        <p class="section-desc">
-                            「誰のどのシュート（2P/3P）を何点分アシストで生み出したか」と「自身のFGがパス経由（Assisted）か単独クリエイト（Unassisted）か」を分離します。</p>
-                    </div>
-                </div>
-                <div class="charts-grid two-col">
-                    <div class="stats-table-container">
-                        <table id="pbp-creation-table">
-                            <thead>
-                                <tr>
-                                    <th>選手</th>
-                                    <th>自身得点</th>
-                                    <th>AST数</th>
-                                    <th>AST創出得点 (内訳)</th>
-                                    <th>総得点関与</th>
-                                    <th>チーム得点関与率</th>
-                                    <th>FG内訳 (Assisted / Unassisted)</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                    <div class="chart-card">
-                        <div id="pbp-hotline-chart" class="chart-box"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 軸3: クォーター別・スティント別の役割シフト -->
-            <div class="card-section">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">3. クォーター別・スティント（出場区間）別の「役割シフト」と交代トリガー</h2>
-                        <p class="section-desc">前半・後半での役割変化や、ベンチが交代を判断した引き金（タイムアウト同時・ファウル・失点ランなど）を時系列で可視化します。</p>
-                    </div>
-                </div>
-                <div class="charts-grid two-col">
-                    <div class="pbp-subcard">
-                        <h3 id="pbp-q-title-p1" class="pbp-subtitle">注目選手A のクォーター別・スティント別推移</h3>
-                        <div class="stats-table-container">
-                            <table id="pbp-q-table-p1">
+                    <div class="pbp-subcard" style="margin-top: 16px;">
+                        <h3 class="pbp-subtitle">🏆 5-man ラインナップ（5人組ユニット）全試合平均 &amp; 通算データ（これまでの全試合）</h3>
+                        <div class="stats-table-container max-h-380">
+                            <table id="pbp-season-5man-table">
                                 <thead>
                                     <tr>
-                                        <th>Q</th>
-                                        <th>時間</th>
-                                        <th>PTS</th>
-                                        <th>2P</th>
-                                        <th>3P</th>
-                                        <th>FT</th>
-                                        <th>REB</th>
-                                        <th>AST</th>
-                                        <th>TO</th>
-                                        <th>+/-</th>
-                                        <th>役割傾向</th>
+                                        <th data-sort="label">オンコート5人組ユニット</th>
+                                        <th data-sort="games">起用試合</th>
+                                        <th data-sort="avg_sec">1試合平均時間 (通算)</th>
+                                        <th data-sort="avg_gf">1試合平均スコア (通算)</th>
+                                        <th data-sort="avg_pm">平均得失点差 (通算)</th>
+                                        <th data-sort="per10">10分換算 +/-</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
                             </table>
                         </div>
-                        <div id="pbp-stints-p1" class="stint-timeline-box"></div>
                     </div>
+                </div>
 
-                    <div class="pbp-subcard">
-                        <h3 id="pbp-q-title-p2" class="pbp-subtitle">注目選手B のクォーター別・スティント別推移</h3>
+                <!-- 軸2: アシストネットワーク & 得点関与率 -->
+                <div class="card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">2. アシストネットワーク＆「得点関与率（Points Created）」</h2>
+                            <p class="section-desc">
+                                「誰のどのシュート（2P/3P）を何点分アシストで生み出したか」と「自身のFGがパス経由（Assisted）か単独クリエイト（Unassisted）か」を分離します。</p>
+                        </div>
+                    </div>
+                    <div class="charts-grid two-col">
                         <div class="stats-table-container">
-                            <table id="pbp-q-table-p2">
+                            <table id="pbp-creation-table">
                                 <thead>
                                     <tr>
-                                        <th>Q</th>
-                                        <th>時間</th>
-                                        <th>PTS</th>
-                                        <th>2P</th>
-                                        <th>3P</th>
-                                        <th>FT</th>
-                                        <th>REB</th>
-                                        <th>AST</th>
-                                        <th>TO</th>
-                                        <th>+/-</th>
-                                        <th>役割傾向</th>
+                                        <th>選手</th>
+                                        <th>自身得点</th>
+                                        <th>AST数</th>
+                                        <th>AST創出得点 (内訳)</th>
+                                        <th>総得点関与</th>
+                                        <th>チーム得点関与率</th>
+                                        <th>FG内訳 (Assisted / Unassisted)</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
                             </table>
                         </div>
-                        <div id="pbp-stints-p2" class="stint-timeline-box"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 軸4 & 軸5: 被ファウル獲得 & ターンオーバーの痛さ -->
-            <div class="charts-grid two-col">
-                <div class="card-section" style="margin-bottom:0;">
-                    <div class="section-header">
-                        <div>
-                            <h2 class="section-title">4. 被ファウル獲得（ファウルドローン）の抽出</h2>
-                            <p class="section-desc">誰が・相手の誰からファウルを引き出し、フリースロー得点を稼いだかの集計です。</p>
+                        <div class="chart-card">
+                            <div id="pbp-hotline-chart" class="chart-box"></div>
                         </div>
                     </div>
-                    <div class="stats-table-container">
-                        <table id="pbp-foul-summary-table">
+                </div>
+
+                <!-- 軸3: クォーター別・スティント別の役割シフト -->
+                <div class="card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">3. クォーター別・スティント（出場区間）別の「役割シフト」と交代トリガー</h2>
+                            <p class="section-desc">前半・後半での役割変化や、ベンチが交代を判断した引き金（タイムアウト同時・ファウル・失点ランなど）を時系列で可視化します。</p>
+                        </div>
+                    </div>
+                    <div class="charts-grid two-col">
+                        <div class="pbp-subcard">
+                            <h3 id="pbp-q-title-p1" class="pbp-subtitle">注目選手A のクォーター別・スティント別推移</h3>
+                            <div class="stats-table-container">
+                                <table id="pbp-q-table-p1">
+                                    <thead>
+                                        <tr>
+                                            <th>Q</th>
+                                            <th>時間</th>
+                                            <th>PTS</th>
+                                            <th>2P</th>
+                                            <th>3P</th>
+                                            <th>FT</th>
+                                            <th>REB</th>
+                                            <th>AST</th>
+                                            <th>TO</th>
+                                            <th>+/-</th>
+                                            <th>役割傾向</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                            <div id="pbp-stints-p1" class="stint-timeline-box"></div>
+                        </div>
+
+                        <div class="pbp-subcard">
+                            <h3 id="pbp-q-title-p2" class="pbp-subtitle">注目選手B のクォーター別・スティント別推移</h3>
+                            <div class="stats-table-container">
+                                <table id="pbp-q-table-p2">
+                                    <thead>
+                                        <tr>
+                                            <th>Q</th>
+                                            <th>時間</th>
+                                            <th>PTS</th>
+                                            <th>2P</th>
+                                            <th>3P</th>
+                                            <th>FT</th>
+                                            <th>REB</th>
+                                            <th>AST</th>
+                                            <th>TO</th>
+                                            <th>+/-</th>
+                                            <th>役割傾向</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                            <div id="pbp-stints-p2" class="stint-timeline-box"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 軸4 & 軸5: 被ファウル獲得 & ターンオーバーの痛さ -->
+                <div class="charts-grid two-col">
+                    <div class="card-section" style="margin-bottom:0;">
+                        <div class="section-header">
+                            <div>
+                                <h2 class="section-title">4. 被ファウル獲得（ファウルドローン）の抽出</h2>
+                                <p class="section-desc">誰が・相手の誰からファウルを引き出し、フリースロー得点を稼いだかの集計です。</p>
+                            </div>
+                        </div>
+                        <div class="stats-table-container">
+                            <table id="pbp-foul-summary-table">
+                                <thead>
+                                    <tr>
+                                        <th>選手</th>
+                                        <th>被ファウル計</th>
+                                        <th>FT獲得ファウル</th>
+                                        <th>非シュート</th>
+                                        <th>相手OFファウル誘発</th>
+                                        <th>FT獲得得点</th>
+                                        <th>ファウルを奪った相手選手</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div id="pbp-foul-log-list" class="stint-timeline-box" style="margin-top:12px;"></div>
+                    </div>
+
+                    <div class="card-section" style="margin-bottom:0;">
+                        <div class="section-header">
+                            <div>
+                                <h2 class="section-title">5. ターンオーバーの「痛さ（Live-ball TO &amp; 直後失点）」</h2>
+                                <p class="section-desc">被スティール（Live-ball TO）と、TO直後のポゼッションで何点失ったかを定量化します。</p>
+                            </div>
+                        </div>
+                        <div class="stats-table-container">
+                            <table id="pbp-to-summary-table">
+                                <thead>
+                                    <tr>
+                                        <th>選手</th>
+                                        <th>総TO数</th>
+                                        <th>Live-ball (被STL)</th>
+                                        <th>Dead-ball</th>
+                                        <th>TO直後失点</th>
+                                        <th>1TOあたり失点</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div id="pbp-to-log-list" class="stint-timeline-box" style="margin-top:12px;"></div>
+                    </div>
+                </div>
+
+                <!-- 軸6: タイムアウト直後(ATO) & クォーター終了間際ヒーブ判定 -->
+                <div class="card-section" style="margin-top: 20px;">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">6. タイムアウト直後（ATO）の設計 &amp; 終了間際3P（ヒーブ候補）</h2>
+                            <p class="section-desc">
+                                タイムアウト明け直後のセットプレーで誰に託し、何点獲得したかの全記録です。ヒーブ候補は元データに位置・距離情報がないため、第1〜第3Q残り3秒以内の3P試投を簡易抽出しています。
+                            </p>
+                        </div>
+                    </div>
+                    <div class="stats-table-container max-h-380">
+                        <table id="pbp-ato-table">
                             <thead>
                                 <tr>
-                                    <th>選手</th>
-                                    <th>被ファウル計</th>
-                                    <th>FT獲得ファウル</th>
-                                    <th>非シュート</th>
-                                    <th>相手OFファウル誘発</th>
-                                    <th>FT獲得得点</th>
-                                    <th>ファウルを奪った相手選手</th>
+                                    <th>Q / TO時刻</th>
+                                    <th>TO時スコア</th>
+                                    <th>直後プレー時刻</th>
+                                    <th>託された選手</th>
+                                    <th>プレー内容</th>
+                                    <th>獲得得点</th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
                         </table>
                     </div>
-                    <div id="pbp-foul-log-list" class="stint-timeline-box" style="margin-top:12px;"></div>
+                    <div id="pbp-buzzer-box" class="stint-timeline-box" style="margin-top:12px;"></div>
                 </div>
-
-                <div class="card-section" style="margin-bottom:0;">
-                    <div class="section-header">
-                        <div>
-                            <h2 class="section-title">5. ターンオーバーの「痛さ（Live-ball TO &amp; 直後失点）」</h2>
-                            <p class="section-desc">被スティール（Live-ball TO）と、TO直後のポゼッションで何点失ったかを定量化します。</p>
-                        </div>
-                    </div>
-                    <div class="stats-table-container">
-                        <table id="pbp-to-summary-table">
-                            <thead>
-                                <tr>
-                                    <th>選手</th>
-                                    <th>総TO数</th>
-                                    <th>Live-ball (被STL)</th>
-                                    <th>Dead-ball</th>
-                                    <th>TO直後失点</th>
-                                    <th>1TOあたり失点</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                    <div id="pbp-to-log-list" class="stint-timeline-box" style="margin-top:12px;"></div>
-                </div>
-            </div>
-
-            <!-- 軸6: タイムアウト直後(ATO) & クォーター終了間際ヒーブ判定 -->
-            <div class="card-section" style="margin-top: 20px;">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">6. タイムアウト直後（ATO）の設計 &amp; 終了間際3P（ヒーブ候補）</h2>
-                        <p class="section-desc">タイムアウト明け直後のセットプレーで誰に託し、何点獲得したかの全記録です。ヒーブ候補は元データに位置・距離情報がないため、第1〜第3Q残り3秒以内の3P試投を簡易抽出しています。</p>
-                    </div>
-                </div>
-                <div class="stats-table-container max-h-380">
-                    <table id="pbp-ato-table">
-                        <thead>
-                            <tr>
-                                <th>Q / TO時刻</th>
-                                <th>TO時スコア</th>
-                                <th>直後プレー時刻</th>
-                                <th>託された選手</th>
-                                <th>プレー内容</th>
-                                <th>獲得得点</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                <div id="pbp-buzzer-box" class="stint-timeline-box" style="margin-top:12px;"></div>
-            </div>
             </div>
         </section>
 
@@ -1588,23 +1592,10 @@
                 </div>
             </div>
         </section>
-        <!-- =========================================================
-             TAB 6: 動画リンク集 (準備中)
-             ========================================================= -->
-        <section id="tab-videos" class="tab-panel">
-            <div class="card-section coming-soon-card">
-                <div class="coming-soon-icon" aria-hidden="true">🎬</div>
-                <h2 class="coming-soon-title">動画リンク集</h2>
-                <p class="coming-soon-desc">
-                    ただいま準備中です。<br>
-                    公開までしばらくお待ちください。
-                </p>
-            </div>
-        </section>
     </main>
 
     <footer class="app-footer">
-        <p>Wリーグ 26-27 観戦＆データガイド (非公式・β版)</p>
+        <p>Wリーグ 観戦＆データガイド (非公式・β版)</p>
     </footer>
 
     <!-- =========================================================
@@ -1722,7 +1713,8 @@
                             <span class="g-tag warn">NBA ヒーブ・ルール（Heave Rule）</span>
                             <strong>第1〜第3Q終了間際のロングシュート除外補正（簡易試算）</strong>
                         </div>
-                        <p>本来のNBA公式ルールは<strong>「第1〜第3Q残り3秒以内・自陣バックコート起点・約11m（36フィート）以上」</strong>のシュート失敗のみを個人試投から除外します。ただしWリーグのプレーログにはシュート位置・距離のデータが含まれないため、本サイトでは<strong>第1〜第3Q残り3秒以内の3P失敗を時間条件のみで簡易判定</strong>した参考値として算出しています（通常の3Pライン付近からの試投も含まれる場合があります）。</p>
+                        <p>本来のNBA公式ルールは<strong>「第1〜第3Q残り3秒以内・自陣バックコート起点・約11m（36フィート）以上」</strong>のシュート失敗のみを個人試投から除外します。ただしこのサイトで用いているデータにはシュート位置・距離のデータが含まれないため、本サイトでは<strong>第1〜第3Q残り3秒以内の3P失敗を時間条件のみで簡易判定</strong>した参考値として算出しています（通常の3Pライン付近からの試投も含まれる場合があります）。
+                        </p>
                     </div>
 
                     <div class="glossary-item-card">
@@ -1737,6 +1729,19 @@
                 </div>
 
                 <h3 class="glossary-cat-title">3. ポジションレス独自評価指標（ガード〜センターを公平比較）</h3>
+                <div class="glossary-item-card wimpact-glossary-card" style="margin-bottom: 12px;">
+                    <div class="g-card-head">
+                        <span class="g-tag wimpact">WIA+</span>
+                        <strong>ウィア・プラス / W-League Impact Analytics（BPM 2.0 × 全15チーム Play-by-Play 融合）</strong>
+                    </div>
+                    <p><strong>W</strong>-League <strong>I</strong>mpact <strong>A</strong>nalytics（Wリーグ影響力解析指標）の略。従来の
+                        EFF がディフェンスリバウンドの多い長身選手に偏りやすい課題や、チーム勝敗への過度な偏りを解消するため、NBA最新のハイブリッド指標（EPM / LEBRON
+                        系）を参考に開発した本サイト独自の総合貢献度指標です。<strong>個人BPM 2.0（50%）＋ PBP 得点関与（25%）＋ PBP On/Off得失点差（20%・Net重視）＋ PBP
+                            クラッチ貢献（5%）</strong>を小標本補正のうえ合成し、リーグ平均を <code>0.00</code> として算出しています。</p>
+                    <div class="g-formula">
+                        <code>0.50×個人BPM(補正) + 0.25×PBP得点関与 + 0.20×PBP On/Off(Net重視) + 0.05×PBPクラッチ</code>
+                    </div>
+                </div>
                 <div class="glossary-cards three-col">
                     <div class="glossary-item-card">
                         <div class="g-card-head">
@@ -1769,6 +1774,139 @@
         </div>
     </div>
 
+    <!-- =========================================================
+         サイト独自指標「WIA+」詳細解説モーダル
+         ========================================================= -->
+    <div id="wimpact-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content wimpact-modal-content" role="dialog" aria-modal="true"
+            aria-labelledby="wimpact-modal-title">
+            <div class="modal-header wimpact-modal-header">
+                <h2 id="wimpact-modal-title">✨ サイト独自指標「WIA+（ウィア・プラス）」詳細解説</h2>
+                <div class="modal-header-actions">
+                    <button type="button" class="modal-header-glossary-btn" data-open-glossary="true">
+                        📖 その他EFFなどの用語集はこちら
+                    </button>
+                    <button type="button" id="close-wimpact-btn" class="modal-close-btn"
+                        aria-label="閉じる">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="wimpact-lead-box">
+                    <div class="wimpact-lead-badge-row">
+                        <span class="wimpact-pill-badge">★ サイト独自指標</span>
+                        <span class="wimpact-lead-sub">W-League Impact Analytics — BPM 2.0 × 全15チーム Play-by-Play
+                            融合スコア</span>
+                    </div>
+                    <p>
+                        <strong>WIA+（ウィア・プラス）</strong>は、<strong><u>W</u>-League <u>I</u>mpact
+                            <u>A</u>nalytics</strong>（Wリーグ影響力・貢献度解析指標）の頭文字に、チームへのプラス影響力を表す「+」を掛け合わせた本サイトオリジナルの指標名です。<br>
+                        一般的な総合評価指標 <strong>EFF</strong>
+                        は、ディフェンスリバウンド（DR）1本をスティールやアシストと同じ「+1.0」で評価するため、どうしても長身のインサイド選手に有利になりやすい特徴があります。<br>
+                        <strong>WIA+</strong> は、NBAフロントオフィス最前線のハイブリッド評価（EPM / LEBRON 系）の発想を
+                        Wリーグへ取り入れ、<strong>ポジション補正済みの個人効率（BPM 2.0）</strong>と<strong>本サイト独自の全試合 Play-by-Play
+                            解析データ</strong>を融合することで、ガードからセンターまで「チームの勝利にどれだけ直結しているか」を公平に可視化する指標です。
+                    </p>
+                </div>
+
+                <h3 class="glossary-cat-title">1. スコアの構成比率（4つの柱）</h3>
+                <div class="wimpact-ratio-bar" role="img"
+                    aria-label="個人BPM 2.0 50%、PBP 得点関与 25%、PBP On/Off（Net重視） 20%、PBP クラッチ 5%">
+                    <div class="wr-seg wr-bpm" style="width:50%;">個人BPM 2.0<br><b>50%</b></div>
+                    <div class="wr-seg wr-pc" style="width:25%;">得点関与<br><b>25%</b></div>
+                    <div class="wr-seg wr-onoff" style="width:20%;">PBP On/Off<br><b>20%</b></div>
+                    <div class="wr-seg wr-clutch" style="width:5%;" title="PBPクラッチ 5%"><b>5%</b></div>
+                </div>
+
+                <div class="glossary-cards two-col" style="margin-top: 12px;">
+                    <div class="glossary-item-card">
+                        <div class="g-card-head">
+                            <span class="g-tag wimpact">50%</span>
+                            <strong>個人BPM 2.0（ポジション補正済み個人効率）</strong>
+                        </div>
+                        <p>Basketball-Reference で採用される <strong>BPM 2.0（Daniel Myers 係数）</strong>
+                            をベースに、<strong>チームの勝敗・得失点差による上乗せを排した純粋な個人効率</strong>として算出。DR
+                            の過大評価を抑え（+0.12〜+0.18）、<strong>3Pのスペーシング価値・アシスト・スティール・シュート効率</strong>をポジション別係数で評価します。
+                        </p>
+                    </div>
+
+                    <div class="glossary-item-card">
+                        <div class="g-card-head">
+                            <span class="g-tag green">25%</span>
+                            <strong>PBP 得点関与（Points Created）</strong>
+                        </div>
+                        <p>「自身が奪った得点」＋「自分のアシストから生まれた2P/3Pの創出得点」の1試合平均。チーム順位にかかわらず、オフェンスの起点となる司令塔やエースの攻撃創出力を評価します。</p>
+                    </div>
+
+                    <div class="glossary-item-card">
+                        <div class="g-card-head">
+                            <span class="g-tag">20%</span>
+                            <strong>PBP On/Off 得失点差（Net重視のコート影響力）</strong>
+                        </div>
+                        <p>1秒単位の Play-by-Play から算出した<strong>「ベンチ時との差（Net: 80%）」</strong>を主軸に<strong>「出場中得失点差（On:
+                                20%）」</strong>を統合。下位チームであっても「その選手がいるとチームがどれだけ良くなるか」を公平に反映します。</p>
+                    </div>
+
+                    <div class="glossary-item-card">
+                        <div class="g-card-head">
+                            <span class="g-tag warn">5%</span>
+                            <strong>PBP クラッチ貢献（接戦の勝負強さ）</strong>
+                        </div>
+                        <p>第4Q・延長の<strong>残り5分以内・5点差以内</strong>の緊迫した場面における得点と得失点差を加点。勝負所でチームを勝たせる勝負強さをスパイスとして反映します。</p>
+                    </div>
+                </div>
+
+                <h3 class="glossary-cat-title">2. 規定条件・小標本補正（フェアに比較する工夫）</h3>
+                <div class="glossary-item-card">
+                    <ul class="wimpact-rules-list">
+                        <li><strong>対象基準（リーダー選出規定）</strong>: 所属チームの消化試合数 ×
+                            <strong>8分以上</strong>（最低40分以上／10試合時点で通算80分以上）出場した選手をランキング対象としています。
+                        </li>
+                        <li><strong>小標本シュリンケージ補正</strong>: 出場時間が短い選手の極端なプラスマイナス（外れ値）を防ぐため、NBA EPM
+                            と同様に出場分数に応じた収縮補正（<code>出場分 ÷ (出場分 + 定数)</code>）を BPM・On/Off それぞれに適用しています。</li>
+                        <li><strong>標準化とスケール</strong>: 4要素それぞれをディビジョン内の規定到達選手で標準化（zスコア化）して加重平均し、直感的に読みやすいよう
+                            <strong>リーグ平均 = <code>0.00</code></strong> のスコアへスケーリングしています。
+                        </li>
+                    </ul>
+                </div>
+
+                <h3 class="glossary-cat-title">3. 数値の見方（目安）</h3>
+                <div class="glossary-table-wrap">
+                    <table class="glossary-table">
+                        <thead>
+                            <tr>
+                                <th>WIA+ 数値</th>
+                                <th>評価イメージ</th>
+                                <th>特徴</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>+5.0 以上</strong></td>
+                                <td>👑 リーグ最強クラス</td>
+                                <td>個人効率・オンコート得失点差ともに圧倒的なMVP級インパクト</td>
+                            </tr>
+                            <tr>
+                                <td><strong>+3.0 〜 +4.9</strong></td>
+                                <td>⭐ オールスター主力級</td>
+                                <td>チームの勝敗を大きく左右するエース・司令塔・守備の要</td>
+                            </tr>
+                            <tr>
+                                <td><strong>+1.0 〜 +2.9</strong></td>
+                                <td>💪 優秀なプラス戦力</td>
+                                <td>攻守いずれか、あるいはバランス面で確実にチームを押し上げる存在</td>
+                            </tr>
+                            <tr>
+                                <td><strong>0.0 前後</strong></td>
+                                <td>⚖️ リーグ平均水準</td>
+                                <td>ディビジョン内の規定出場選手の平均的な貢献度</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ページトップへ戻るフローティングボタン (レスポンシブ用) -->
     <button type="button" id="back-to-top-btn" class="back-to-top-btn" aria-label="ページトップへ戻る" title="ページトップへ戻る">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6"
@@ -1778,9 +1916,9 @@
     </button>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
-    <script src="js/data.js?v=202612030938"></script>
+    <script src="js/data.js?v=202612031708"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612030938"></script>
+    <script src="js/main.js?v=202612032245"></script>
 </body>
 
 </html>

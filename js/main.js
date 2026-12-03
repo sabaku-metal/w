@@ -41,9 +41,9 @@ let APP_STATE = {
     cohortFilter: 'all',
     schoolFilter: 'all',
     searchQuery: '',
-    rankingSortKey: 'ポイント',
+    rankingSortKey: 'W_IMPACT',
     rankingSortAsc: false,
-    highlightsRankingSortKey: 'ポイント',
+    highlightsRankingSortKey: 'W_IMPACT',
     highlightsRankingSortAsc: false,
     highlightsRankingMode: 'avg',
     teamSortKey: '勝率',
@@ -207,7 +207,7 @@ function updateHeaderLastUpdatedBadge() {
 
     const weekPart = latestWeek ? `${latestWeek} ` : '';
     const dowPart = latestDow ? `(${latestDow})` : '';
-    el.textContent = `最終更新データ：${weekPart}${mmdd}${dowPart} 終了時点`;
+    el.textContent = `最終更新：${weekPart}${mmdd}${dowPart} 終了時点`;
 }
 
 // -------------------------------------------------------------------------
@@ -412,7 +412,7 @@ function renderHomeNewsSection() {
         return;
     }
 
-    const initialCount = 5;
+    const initialCount = 3;
     const displayLimit = NEWS_STATE.expanded ? Math.min(filtered.length, 20) : initialCount;
     const visible = filtered.slice(0, displayLimit);
     const nowSec = Math.floor(Date.now() / 1000);
@@ -509,33 +509,6 @@ function bindGlobalEvents() {
         });
     });
 
-    // HOME 各主要部門リーダー「5位までのランキングはこちら」開閉トグル
-    const toggleLeadersTop5Btn = document.getElementById('toggle-leaders-top5-btn');
-    const closeLeadersTop5Btn = document.getElementById('close-leaders-top5-btn');
-    const leadersTop5Panel = document.getElementById('leaders-top5-panel');
-    const setLeadersTop5Open = (isOpen) => {
-        if (!leadersTop5Panel || !toggleLeadersTop5Btn) return;
-        leadersTop5Panel.hidden = !isOpen;
-        toggleLeadersTop5Btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        toggleLeadersTop5Btn.classList.toggle('is-open', isOpen);
-        toggleLeadersTop5Btn.textContent = isOpen
-            ? '📊 各部門5位までのランキングを閉じる ▲'
-            : '📊 各部門5位までのランキングはこちら ▼';
-    };
-    if (toggleLeadersTop5Btn && leadersTop5Panel) {
-        toggleLeadersTop5Btn.addEventListener('click', () => {
-            setLeadersTop5Open(leadersTop5Panel.hidden);
-        });
-    }
-    if (closeLeadersTop5Btn && leadersTop5Panel) {
-        closeLeadersTop5Btn.addEventListener('click', () => {
-            setLeadersTop5Open(false);
-            if (toggleLeadersTop5Btn) {
-                toggleLeadersTop5Btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        });
-    }
-
     // HOME の TOP5 カード「6位以降のランキングはこちら」ボタン
     document.querySelectorAll('[data-jump-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -579,6 +552,8 @@ function bindGlobalEvents() {
     const glossaryModal = document.getElementById('glossary-modal');
     const openGlossaryBtn = document.getElementById('open-glossary-btn');
     const closeGlossaryBtn = document.getElementById('close-glossary-btn');
+    const wimpactModal = document.getElementById('wimpact-modal');
+    const closeWimpactBtn = document.getElementById('close-wimpact-btn');
 
     // ページトップへ戻るボタン
     const backToTopBtn = document.getElementById('back-to-top-btn');
@@ -610,6 +585,10 @@ function bindGlobalEvents() {
 
     const openGlossaryModal = () => {
         if (!glossaryModal) return;
+        if (wimpactModal && wimpactModal.classList.contains('open')) {
+            wimpactModal.classList.remove('open');
+            wimpactModal.setAttribute('aria-hidden', 'true');
+        }
         glossaryModal.classList.add('open');
         glossaryModal.setAttribute('aria-hidden', 'false');
         closeMobileNavAccordion();
@@ -645,6 +624,31 @@ function bindGlobalEvents() {
             if (e.key === 'Escape' && glossaryModal.classList.contains('open')) {
                 glossaryModal.classList.remove('open');
                 glossaryModal.setAttribute('aria-hidden', 'true');
+            }
+            if (e.key === 'Escape' && wimpactModal && wimpactModal.classList.contains('open')) {
+                wimpactModal.classList.remove('open');
+                wimpactModal.setAttribute('aria-hidden', 'true');
+            }
+        });
+    }
+
+    if (wimpactModal) {
+        document.querySelectorAll('[data-open-wimpact]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openWimpactDetailModal();
+            });
+        });
+        if (closeWimpactBtn) {
+            closeWimpactBtn.addEventListener('click', () => {
+                wimpactModal.classList.remove('open');
+                wimpactModal.setAttribute('aria-hidden', 'true');
+            });
+        }
+        wimpactModal.addEventListener('click', (e) => {
+            if (e.target === wimpactModal) {
+                wimpactModal.classList.remove('open');
+                wimpactModal.setAttribute('aria-hidden', 'true');
             }
         });
     }
@@ -718,7 +722,8 @@ function bindGlobalEvents() {
     });
 
     // ランキングハイライト指標セレクト
-    document.getElementById('ranking-metric-select').addEventListener('change', (e) => {
+    const rankMetricSel = document.getElementById('ranking-metric-select');
+    rankMetricSel.addEventListener('change', (e) => {
         APP_STATE.rankingSortKey = e.target.value;
         APP_STATE.rankingSortAsc = false;
         renderLeagueRankingTable();
@@ -734,6 +739,9 @@ function bindGlobalEvents() {
             } else {
                 APP_STATE.rankingSortKey = key;
                 APP_STATE.rankingSortAsc = (key === '選手名' || key === 'チーム名');
+            }
+            if (rankMetricSel && Array.from(rankMetricSel.options).some(opt => opt.value === key)) {
+                rankMetricSel.value = key;
             }
             renderLeagueRankingTable();
         });
@@ -891,6 +899,10 @@ function switchTab(tabId) {
     if (accCurrent && activeLabel) {
         accCurrent.textContent = activeLabel;
     }
+    const accToggle = document.getElementById('nav-accordion-toggle');
+    if (accToggle) {
+        accToggle.dataset.activeTab = tabId;
+    }
     closeMobileNavAccordion();
 
     document.querySelectorAll('.tab-panel').forEach(panel => {
@@ -913,12 +925,11 @@ function getTabDisplayLabel(tabId) {
     const fallback = {
         'tab-home': '🏠 HOME',
         'tab-highlights': '🏆 チーム順位＆個人成績',
-        'tab-fanzone': '🌟 対戦予習＆日程',
+        'tab-fanzone': '🌟 試合日程＆見どころ',
         'tab-player': '⛹️‍♀️ 選手プロフィール＆成績',
-        'tab-compare': '📊 分析：選手比較ツール',
-        'tab-pbp': '⚡ 分析：起用・戦術データ',
-        'tab-videos': '🎬 動画リンク集',
-        'tab-nba': '🎯 NBA「ヒーブ・ルール」特化分析'
+        'tab-compare': '📊 分析：選手比較',
+        'tab-pbp': '⚡ 分析：起用・戦術',
+        'tab-nba': '🎯 NBAルール特化分析'
     };
     return fallback[tabId] || '';
 }
@@ -1374,13 +1385,13 @@ function getTeamUniformColors(teamName) {
 function getPlayerPhotoHtml(player, cssClass = 'table-avatar') {
     const c = getTeamUniformColors(player['チーム名']);
     const num = String(player['背番号'] ?? '');
-    const isTank = ['profile-photo', 'best5-avatar', 'hot-avatar', 'kpi-leader-avatar'].includes(cssClass);
+    const isTank = ['profile-photo', 'best5-avatar', 'hot-avatar', 'kpi-leader-avatar', 'leaders-hero-avatar'].includes(cssClass);
 
     let size = 28;
     if (cssClass === 'profile-photo') size = 80;
     else if (cssClass === 'best5-avatar') size = 66;
     else if (cssClass === 'hot-avatar') size = 48;
-    else if (cssClass === 'kpi-leader-avatar') size = 50;
+    else if (cssClass === 'kpi-leader-avatar' || cssClass === 'leaders-hero-avatar') size = 50;
     else if (cssClass === '' || cssClass === 'alumni-avatar') size = 22;
     else if (cssClass === 'birthday-avatar') size = 24;
 
@@ -1482,17 +1493,23 @@ function getTeamLogoHtml(objOrName, cssClass = 'team-logo-inline') {
     </span>`;
 }
 
-function calcAgeFromBirthday(bdayStr) {
-    if (!bdayStr || bdayStr === '-' || !bdayStr.includes('/')) return '';
+function getPlayerAgeNumber(player) {
+    const bdayStr = player && player['生年月日'];
+    if (!bdayStr || bdayStr === '-' || !bdayStr.includes('/')) return null;
     const parts = bdayStr.split('/').map(Number);
-    if (parts.length < 3 || !parts[0]) return '';
+    if (parts.length < 3 || !parts[0]) return null;
     const today = new Date();
     let age = today.getFullYear() - parts[0];
     const m = today.getMonth() + 1 - parts[1];
     if (m < 0 || (m === 0 && today.getDate() < parts[2])) {
         age--;
     }
-    return age > 0 ? ` (${age}歳)` : '';
+    return age > 0 ? age : null;
+}
+
+function calcAgeFromBirthday(bdayStr) {
+    const age = getPlayerAgeNumber({ '生年月日': bdayStr });
+    return age !== null ? ` (${age}歳)` : '';
 }
 
 function getPlayerCohortYear(player) {
@@ -1522,8 +1539,8 @@ function matchesSchoolFilter(player) {
 
 function getStatVal(player, key, modeOverride = null) {
     const actualKey = getRuleKey(key);
-    // パーセンテージ・比率系はモードによらずそのまま返す
-    const pctKeys = ['2P%', '3P%', '3P%_NBA', 'FT%', 'eFG%', 'eFG%_NBA', 'TS%', 'TS%_NBA', 'FG%', 'FG%_NBA', '堅実性', 'AST_TO'];
+    // パーセンテージ・比率・独自総合指標はモードによらずそのまま返す
+    const pctKeys = ['2P%', '3P%', '3P%_NBA', 'FT%', 'eFG%', 'eFG%_NBA', 'TS%', 'TS%_NBA', 'FG%', 'FG%_NBA', '堅実性', 'AST_TO', 'W_IMPACT'];
     if (pctKeys.includes(actualKey)) {
         return Number(player[actualKey] || 0);
     }
@@ -1558,6 +1575,20 @@ function renderAll() {
     renderPbpTeamLauncher();
     updateBreadcrumb();
     scheduleTableScrollHintsUpdate();
+}
+
+function openWimpactDetailModal() {
+    const modal = document.getElementById('wimpact-modal');
+    if (!modal) return;
+    const glossaryModal = document.getElementById('glossary-modal');
+    if (glossaryModal && glossaryModal.classList.contains('open')) {
+        glossaryModal.classList.remove('open');
+        glossaryModal.setAttribute('aria-hidden', 'true');
+    }
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    closeMobileNavAccordion();
+    setTimeout(() => scheduleTableScrollHintsUpdate(), 60);
 }
 
 function renderKpiSummaryBar() {
@@ -1633,369 +1664,393 @@ function renderKpiSummaryBar() {
     const fgPctSorted = getPctRankedList(fgPctKey, fgMadeKey, fgAttKey, 4.0);
     const p3PctSorted = getPctRankedList(p3PctKey, p3MadeKey, p3AttKey, 1.0);
     const ftPctSorted = getPctRankedList('FT%', 'FT_成功', 'FT_試投', 1.5);
-    const effSorted = [...activePlayers].sort((a, b) => {
-        if (b['EFF'] !== a['EFF']) return b['EFF'] - a['EFF'];
-        return (b['通算']?.['EFF'] || 0) - (a['通算']?.['EFF'] || 0);
+    const wImpactQual = activePlayers.filter(p => p['W_IMPACT_対象'] && p['W_IMPACT'] !== null && p['W_IMPACT'] !== undefined);
+    const wImpactPool = wImpactQual.length > 0
+        ? wImpactQual
+        : activePlayers.filter(p => p['W_IMPACT'] !== null && p['W_IMPACT'] !== undefined);
+    const wImpactSorted = [...wImpactPool].sort((a, b) => {
+        const diff = Number(b['W_IMPACT'] ?? -999) - Number(a['W_IMPACT'] ?? -999);
+        if (diff !== 0) return diff;
+        return Number(b['EFF'] || 0) - Number(a['EFF'] || 0);
+    });
+    const isU25Player = (p) => {
+        const age = getPlayerAgeNumber(p);
+        return age !== null && age <= 25;
+    };
+    const wImpactU25Qual = wImpactQual.filter(isU25Player);
+    const wImpactU25Pool = wImpactU25Qual.length > 0 ? wImpactU25Qual : wImpactPool.filter(isU25Player);
+    const wImpactU25Sorted = [...wImpactU25Pool].sort((a, b) => {
+        const diff = Number(b['W_IMPACT'] ?? -999) - Number(a['W_IMPACT'] ?? -999);
+        if (diff !== 0) return diff;
+        return Number(b['EFF'] || 0) - Number(a['EFF'] || 0);
     });
 
-    const topScorer = scorerSorted[0];
-    const topReb = rebSorted[0];
-    const topAst = astSorted[0];
-    const topStl = stlSorted[0];
-    const topBlk = blkSorted[0];
-    const top3PM = p3mSorted[0];
-    const topFgPct = fgPctSorted[0];
-    const top3pPct = p3PctSorted[0];
-    const topFtPct = ftPctSorted[0];
-    const topEff = effSorted[0];
+    const rookieWImpactSorted = activePlayers
+        .filter(p => p['ルーキー'] && p['W_IMPACT'] !== null && p['W_IMPACT'] !== undefined && !Number.isNaN(Number(p['W_IMPACT'])))
+        .sort((a, b) => {
+            const qa = a['W_IMPACT_対象'] ? 1 : 0;
+            const qb = b['W_IMPACT_対象'] ? 1 : 0;
+            if (qa !== qb) return qb - qa;
+            const diff = Number(b['W_IMPACT']) - Number(a['W_IMPACT']);
+            if (diff !== 0) return diff;
+            return Number(b['EFF'] || 0) - Number(a['EFF'] || 0);
+        });
 
-    const statDefs = [
-        { key: 'pts', label: 'PTS', color: '#e11d48', get: (p) => Number(p['ポイント'] || 0) },
-        { key: 'reb', label: 'REB', color: '#059669', get: (p) => Number(p['トータルリバウンド数'] || 0) },
-        { key: 'ast', label: 'AST', color: '#2563eb', get: (p) => Number(p['アシスト数'] || 0) },
-        { key: 'stl', label: 'STL', color: '#d97706', get: (p) => Number(p['スティール数'] || 0) },
-        { key: 'blk', label: 'BLK', color: '#4f46e5', get: (p) => Number(p['ブロック数'] || 0) },
-        { key: 'fg3m', label: '3PM', color: '#be123c', get: (p) => get3pmAvg(p) }
+    const sixthManBenchMap = {};
+    const sixthManSorted = [];
+    APP_STATE.players.forEach(p => {
+        const bs = getBenchStatsForPlayer(p);
+        if (bs && bs.benchGames >= 2 && bs.totPts > 0) {
+            sixthManBenchMap[p['選手名']] = bs;
+            sixthManSorted.push(p);
+        }
+    });
+    sixthManSorted.sort((a, b) => {
+        const ba = sixthManBenchMap[a['選手名']];
+        const bb = sixthManBenchMap[b['選手名']];
+        if (bb.totPts !== ba.totPts) return bb.totPts - ba.totPts;
+        return bb.avgPts - ba.avgPts;
+    });
+
+    const crownSvg = `<svg class="kpi-crown-icon" viewBox="0 0 24 24" width="16" height="16" fill="#f59e0b" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18z"/><line x1="4" y1="21" x2="20" y2="21" stroke="#b45309" stroke-width="2" stroke-linecap="round"/></svg>`;
+    const originalBadgeMarkup = `<span class="leader-original-wrap" aria-label="ここだけのオリジナルRanking"><span class="leader-original-badge"><span class="orig-sub">ここだけの</span><span class="orig-main">オリジナル</span><span class="orig-main">Ranking</span></span></span>`;
+    const originalMetricBadgeMarkup = `<span class="leader-original-wrap is-metric-badge" aria-label="ここだけのオリジナル指標"><span class="leader-original-badge"><span class="orig-sub">ここだけの</span><span class="orig-main">オリジナル</span><span class="orig-main">指標</span></span></span>`;
+    const fmtSigned1 = (v) => `${Number(v || 0) >= 0 ? '+' : ''}${Number(v || 0).toFixed(1)}`;
+    const fmtSigned2 = (v) => `${Number(v || 0) >= 0 ? '+' : ''}${Number(v || 0).toFixed(2)}`;
+
+    const featuredCategories = [
+        {
+            title: '👑 WIA+ TOP5',
+            sub: 'BPM×PBP総合支配力（規定到達）',
+            tagline: '👑 リーグ最強の総合支配力！',
+            taglineCls: '',
+            accent: '#be123c',
+            isMetricOriginal: true,
+            cardTheme: 'warm',
+            footerHtml: `<div class="home-top5-footer"><button type="button" class="home-top5-more-btn is-warm-more" data-open-wimpact="true">📘 WIA+ の詳細・計算方法はこちら</button></div>`,
+            list: wImpactSorted.slice(0, 5),
+            fmt: (p) => {
+                const wi = Number(p['W_IMPACT'] || 0);
+                return {
+                    val: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
+                    unit: 'WIA+',
+                    primary: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
+                    secondary: `BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])}`,
+                    heroSub: `BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])} / Net ${fmtSigned1(p['PBP_Net10'])}`
+                };
+            }
+        },
+        {
+            title: '🌟 WIA+ U-25 TOP5',
+            sub: '満25歳以下・BPM×PBP総合支配力',
+            tagline: '🌟 25歳以下の次世代エース！',
+            taglineCls: ' is-wimpact',
+            accent: '#4338ca',
+            isMetricOriginal: true,
+            showAge: true,
+            cardTheme: 'blue',
+            footerHtml: `<div class="home-top5-footer"><button type="button" class="home-top5-more-btn" data-jump-tab="tab-highlights" data-jump-section="stats-player-ranking-section">全選手の WIA+ ランキングはこちら →</button></div>`,
+            list: wImpactU25Sorted.slice(0, 5),
+            fmt: (p) => {
+                const wi = Number(p['W_IMPACT'] || 0);
+                const age = getPlayerAgeNumber(p);
+                const ageTxt = age !== null ? `${age}歳 / ` : '';
+                return {
+                    val: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
+                    unit: 'WIA+',
+                    primary: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
+                    secondary: `${ageTxt}BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])}`,
+                    heroSub: `BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])} / Net ${fmtSigned1(p['PBP_Net10'])}`
+                };
+            }
+        },
+        {
+            title: '🌱 ルーキー WIA+ TOP5',
+            sub: '26-27 新人選手（規定優先 / ※参考＝規定出場時間未満）',
+            tagline: '🌱 新人選手の注目株！',
+            taglineCls: ' is-rookie',
+            accent: '#0f766e',
+            isMetricOriginal: true,
+            isRookie: true,
+            showAge: true,
+            cardTheme: 'emerald',
+            footerHtml: `<div class="home-top5-footer"><button type="button" class="home-top5-more-btn is-emerald-more" data-jump-tab="tab-highlights" data-jump-section="stats-player-ranking-section">全選手の WIA+ ランキングはこちら →</button></div>`,
+            list: rookieWImpactSorted.slice(0, 5),
+            fmt: (p) => {
+                const wi = Number(p['W_IMPACT'] || 0);
+                const isQual = Boolean(p['W_IMPACT_対象']);
+                const wiStr = `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`;
+                const refSuffix = isQual ? '' : '<small style="font-size:10px; font-weight:700; margin-left:2px;">※参考</small>';
+                return {
+                    val: `${wiStr}${refSuffix}`,
+                    unit: 'WIA+',
+                    primary: `${wiStr}${refSuffix}`,
+                    secondary: `BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])}`,
+                    heroSub: `BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])} / Net ${fmtSigned1(p['PBP_Net10'])}`,
+                    muted: !isQual
+                };
+            }
+        }
     ];
-    const statDefMap = Object.fromEntries(statDefs.map(d => [d.key, d]));
-    const statOrder = statDefs.map(d => d.key);
 
-    // リーグ内順位・最大値を事前算出（「他のカテゴリのうち成績の良い2つ」選定用）
-    const statRankMaps = {};
-    const statMaxMap = {};
-    statDefs.forEach(def => {
-        const sorted = [...activePlayers].sort((a, b) => def.get(b) - def.get(a));
-        statMaxMap[def.key] = sorted.length > 0 ? Math.max(def.get(sorted[0]), 0.001) : 1;
-        const rMap = {};
-        let prevVal = null;
-        let prevRank = 1;
-        sorted.forEach((p, idx) => {
-            const val = def.get(p);
-            const rank = (prevVal !== null && val === prevVal) ? prevRank : (idx + 1);
-            rMap[p['選手名']] = rank;
-            prevVal = val;
-            prevRank = rank;
-        });
-        statRankMaps[def.key] = rMap;
-    });
-
-    const crownSvg = `<svg class="kpi-crown-icon" viewBox="0 0 24 24" width="14" height="14" fill="#f59e0b" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18z"/><line x1="4" y1="21" x2="20" y2="21" stroke="#b45309" stroke-width="2" stroke-linecap="round"/></svg>`;
-
-    const renderLeaderStatline = (p, primaryKey, subLine) => {
-        if (!p) return '<div class="best5-statline kpi-statline">-</div>';
-        let keys;
-        if (primaryKey === 'pts' || primaryKey === 'reb' || primaryKey === 'ast') {
-            keys = ['pts', 'reb', 'ast'];
-        } else {
-            const otherKeys = statOrder
-                .filter(k => k !== primaryKey)
-                .sort((a, b) => {
-                    const rankA = statRankMaps[a]?.[p['選手名']] ?? 9999;
-                    const rankB = statRankMaps[b]?.[p['選手名']] ?? 9999;
-                    if (rankA !== rankB) return rankA - rankB;
-                    const ratioA = statDefMap[a].get(p) / (statMaxMap[a] || 1);
-                    const ratioB = statDefMap[b].get(p) / (statMaxMap[b] || 1);
-                    return ratioB - ratioA;
-                })
-                .slice(0, 2);
-            keys = [primaryKey, ...otherKeys].sort((a, b) => statOrder.indexOf(a) - statOrder.indexOf(b));
-        }
-
-        const parts = keys.map(k => {
-            const def = statDefMap[k];
-            const valStr = def.get(p).toFixed(1);
-            const isPrimary = k === primaryKey;
-            const titleAttr = (k === 'fg3m') ? ` title="シーズン通算 ${p['通算']?.[p3MadeKey] || 0}本"` : '';
-            if (isPrimary) {
-                return `<span class="kpi-stat-item is-leader" style="color:${def.color};"${titleAttr}>${crownSvg}${valStr} <small>${def.label}</small></span>`;
+    const standardCategories = [
+        {
+            title: '⚡ 6thマン ランキング TOP5',
+            sub: 'ベンチ出場 平均得点（総得点順）',
+            accent: '#d97706',
+            isOriginal: true,
+            cardTheme: 'warm',
+            footerHtml: `<div class="home-top5-footer"><button type="button" class="home-top5-more-btn is-amber-more" data-jump-tab="tab-highlights" data-jump-section="stats-sixth-man-section">6位以降のランキングはこちら →</button></div>`,
+            list: sixthManSorted.slice(0, 5),
+            metaSuffix: (p) => {
+                const bs = sixthManBenchMap[p['選手名']];
+                return bs ? `ベンチ${bs.benchGames}試合` : `${p['出場試合数']}試合`;
+            },
+            fmt: (p) => {
+                const bs = sixthManBenchMap[p['選手名']] || { avgPts: 0, totPts: 0, benchGames: 0 };
+                return {
+                    val: bs.avgPts.toFixed(1),
+                    unit: 'PPG',
+                    primary: `${bs.avgPts.toFixed(1)} PPG`,
+                    secondary: `計 ${bs.totPts}点`,
+                    heroSub: `ベンチ通算 ${bs.totPts}点 (${bs.benchGames}試合)`
+                };
             }
-            return `<span class="kpi-stat-item"${titleAttr}>${valStr} <small>${def.label}</small></span>`;
-        });
-
-        return `
-            <div class="best5-statline kpi-statline">
-                <div class="kpi-statline-main">${parts.join('<span class="kpi-stat-sep">/</span>')}</div>
-                <div class="kpi-statline-sub">${subLine}</div>
-            </div>
-        `;
-    };
-
-    const originalBadgeMarkup = `<span class="leader-original-wrap" aria-label="このサイト独自"><span class="leader-original-badge"><span class="orig-sub">この<br>サイト</span><span class="orig-main">独自</span></span></span>`;
-
-    const renderLeaderCard = (p, primaryKey, ribbonLabel, accentClass, options = {}) => {
-        const isOriginal = !!options.isOriginal;
-        const originalBadgeHtml = isOriginal ? originalBadgeMarkup : '';
-        const cardExtraCls = isOriginal ? ' is-site-original' : '';
-        if (!p) {
-            return `
-                <div class="best5-card leader-card ${accentClass}${cardExtraCls}">
-                    <span class="best5-rank-ribbon">${ribbonLabel}</span>
-                    ${originalBadgeHtml}
-                    <div class="best5-name">-</div>
-                </div>
-            `;
+        },
+        {
+            title: '🔥 得点 TOP5',
+            sub: '1試合平均 (PPG)',
+            accent: '#e11d48',
+            list: scorerSorted.slice(0, 5),
+            fmt: (p) => ({
+                val: Number(p['ポイント'] || 0).toFixed(1),
+                unit: 'PPG',
+                primary: `${Number(p['ポイント'] || 0).toFixed(1)} PPG`,
+                secondary: `計 ${p['通算']?.['ポイント'] || 0}点`,
+                heroSub: `通算 ${p['通算']?.['ポイント'] || 0}点 / WIA+ ${fmtSigned2(p['W_IMPACT'])}`
+            })
+        },
+        {
+            title: '💪 リバウンド TOP5',
+            sub: '1試合平均 (RPG)',
+            accent: '#059669',
+            list: rebSorted.slice(0, 5),
+            fmt: (p) => ({
+                val: Number(p['トータルリバウンド数'] || 0).toFixed(1),
+                unit: 'RPG',
+                primary: `${Number(p['トータルリバウンド数'] || 0).toFixed(1)} RPG`,
+                secondary: `計 ${p['通算']?.['トータルリバウンド数'] || 0}本`,
+                heroSub: `通算 ${p['通算']?.['トータルリバウンド数'] || 0}本 / WIA+ ${fmtSigned2(p['W_IMPACT'])}`
+            })
+        },
+        {
+            title: '🪄 アシスト TOP5',
+            sub: '1試合平均 (APG)',
+            accent: '#2563eb',
+            list: astSorted.slice(0, 5),
+            fmt: (p) => ({
+                val: Number(p['アシスト数'] || 0).toFixed(1),
+                unit: 'APG',
+                primary: `${Number(p['アシスト数'] || 0).toFixed(1)} APG`,
+                secondary: `計 ${p['通算']?.['アシスト数'] || 0}本`,
+                heroSub: `通算 ${p['通算']?.['アシスト数'] || 0}本 / WIA+ ${fmtSigned2(p['W_IMPACT'])}`
+            })
+        },
+        {
+            title: '⚡ スティール TOP5',
+            sub: '1試合平均 (SPG)',
+            accent: '#d97706',
+            list: stlSorted.slice(0, 5),
+            fmt: (p) => ({
+                val: Number(p['スティール数'] || 0).toFixed(1),
+                unit: 'SPG',
+                primary: `${Number(p['スティール数'] || 0).toFixed(1)} SPG`,
+                secondary: `計 ${p['通算']?.['スティール数'] || 0}本`,
+                heroSub: `通算 ${p['通算']?.['スティール数'] || 0}本 / WIA+ ${fmtSigned2(p['W_IMPACT'])}`
+            })
+        },
+        {
+            title: '🛡️ ブロック TOP5',
+            sub: '1試合平均 (BPG)',
+            accent: '#4f46e5',
+            list: blkSorted.slice(0, 5),
+            fmt: (p) => ({
+                val: Number(p['ブロック数'] || 0).toFixed(1),
+                unit: 'BPG',
+                primary: `${Number(p['ブロック数'] || 0).toFixed(1)} BPG`,
+                secondary: `計 ${p['通算']?.['ブロック数'] || 0}本`,
+                heroSub: `通算 ${p['通算']?.['ブロック数'] || 0}本 / WIA+ ${fmtSigned2(p['W_IMPACT'])}`
+            })
+        },
+        {
+            title: '🎯 FG成功率 TOP5',
+            sub: 'Wリーグ規定基準',
+            accent: '#0d9488',
+            list: fgPctSorted.slice(0, 5),
+            fmt: (p) => ({
+                val: `${Number(p[fgPctKey] || 0).toFixed(1)}%`,
+                unit: 'FG%',
+                primary: `${Number(p[fgPctKey] || 0).toFixed(1)}%`,
+                secondary: `${p['通算']?.[fgMadeKey] || 0}/${p['通算']?.[fgAttKey] || 0}`,
+                heroSub: `成功/試投 ${p['通算']?.[fgMadeKey] || 0}/${p['通算']?.[fgAttKey] || 0}`
+            })
+        },
+        {
+            title: '🏹 3P成功率 TOP5',
+            sub: 'Wリーグ規定基準',
+            accent: '#7c3aed',
+            list: p3PctSorted.slice(0, 5),
+            fmt: (p) => ({
+                val: `${Number(p[p3PctKey] || 0).toFixed(1)}%`,
+                unit: '3P%',
+                primary: `${Number(p[p3PctKey] || 0).toFixed(1)}%`,
+                secondary: `${p['通算']?.[p3MadeKey] || 0}/${p['通算']?.[p3AttKey] || 0}`,
+                heroSub: `成功/試投 ${p['通算']?.[p3MadeKey] || 0}/${p['通算']?.[p3AttKey] || 0}`
+            })
+        },
+        {
+            title: '🧊 FT成功率 TOP5',
+            sub: 'Wリーグ規定基準',
+            accent: '#0284c7',
+            list: ftPctSorted.slice(0, 5),
+            fmt: (p) => ({
+                val: `${Number(p['FT%'] || 0).toFixed(1)}%`,
+                unit: 'FT%',
+                primary: `${Number(p['FT%'] || 0).toFixed(1)}%`,
+                secondary: `${p['通算']?.['FT_成功'] || 0}/${p['通算']?.['FT_試投'] || 0}`,
+                heroSub: `成功/試投 ${p['通算']?.['FT_成功'] || 0}/${p['通算']?.['FT_試投'] || 0}`
+            })
         }
-        const effStr = Number(p['EFF'] || 0).toFixed(1);
-        let subLine = `平均 EFF: ${effStr} (${p['出場試合数']}試合)`;
-        if (primaryKey === 'fg3m') {
-            subLine = `通算 ${p['通算']?.[p3MadeKey] || 0}本 / 平均 EFF: ${effStr}`;
-        } else if (primaryKey === 'blk') {
-            subLine = `通算 ${p['通算']?.['ブロック数'] || 0}本 / 平均 EFF: ${effStr}`;
-        }
-        return `
-            <div class="best5-card leader-card ${accentClass}${cardExtraCls}" data-jump="${p['選手名']}">
-                <span class="best5-rank-ribbon">${ribbonLabel}</span>
-                ${originalBadgeHtml}
-                ${getPlayerPhotoHtml(p, 'best5-avatar')}
-                <div class="best5-name">#${p['背番号']} ${p['選手名']}</div>
-                <div class="best5-team">${getTeamLogoHtml(p, 'team-logo-inline')}${getTeamNickname(p['チーム名'])}</div>
-                ${renderLeaderStatline(p, primaryKey, subLine)}
-            </div>
-        `;
-    };
+    ];
 
-    const renderEffLeaderCard = (p) => {
-        if (!p) {
-            return `
-                <div class="best5-card leader-card leader-accent-gold is-site-original is-mvp-card">
-                    <span class="best5-rank-ribbon">貢献度(EFF)</span>
-                    ${originalBadgeMarkup}
-                    <div class="best5-name">-</div>
-                </div>
-            `;
-        }
-        const effStr = Number(p['EFF'] || 0).toFixed(1);
-        const ptsStr = Number(p['ポイント'] || 0).toFixed(1);
-        const rebStr = Number(p['トータルリバウンド数'] || 0).toFixed(1);
-        const astStr = Number(p['アシスト数'] || 0).toFixed(1);
-        return `
-            <div class="best5-card leader-card leader-accent-gold is-site-original is-mvp-card" data-jump="${p['選手名']}">
-                <span class="best5-rank-ribbon">貢献度(EFF)</span>
-                ${originalBadgeMarkup}
-                ${getPlayerPhotoHtml(p, 'best5-avatar')}
-                <div class="best5-name">#${p['背番号']} ${p['選手名']}</div>
-                <div class="best5-team">${getTeamLogoHtml(p, 'team-logo-inline')}${getTeamNickname(p['チーム名'])}</div>
-                <div class="leader-mvp-badge">👑 リーグ最強の総合貢献度！</div>
-                <div class="best5-statline kpi-statline">
-                    <div class="kpi-statline-main">
-                        <span class="kpi-stat-item is-leader" style="color:#b45309;">${crownSvg}${effStr} <small>EFF</small></span>
-                    </div>
-                    <div class="kpi-statline-sub">${ptsStr} PTS / ${rebStr} REB / ${astStr} AST</div>
-                </div>
-            </div>
-        `;
-    };
+    const renderLeaderTop5Card = (cat, isFeatured) => {
+        const hasRibbon = Boolean(cat.isMetricOriginal || cat.isOriginal);
+        const extraCardCls = (cat.cardTheme === 'warm'
+            ? ' is-original'
+            : (cat.cardTheme === 'blue'
+                ? ' is-metric-original'
+                : (cat.cardTheme === 'emerald' ? ' is-emerald-original' : '')))
+            + (hasRibbon ? ' has-orig-ribbon' : '')
+            + (isFeatured ? ' is-featured-top5' : '');
 
-    const renderPctLeaderCard = (p, ribbonLabel, statLabel, pctKey, madeKey, attKey, accentClass, colorHex, ratePerGame) => {
-        if (!p) {
-            return `
-                <div class="best5-card leader-card ${accentClass}">
-                    <span class="best5-rank-ribbon">${ribbonLabel}</span>
-                    <div class="best5-name">-</div>
-                </div>
-            `;
-        }
-        const pctStr = Number(p[pctKey] || 0).toFixed(1);
-        const made = Number(p['通算']?.[madeKey] || 0);
-        const att = Number(p['通算']?.[attKey] || 0);
-        const minMade = Math.ceil(getTeamGames(p) * ratePerGame);
-        const ptsStr = Number(p['ポイント'] || 0).toFixed(1);
-        const effStr = Number(p['EFF'] || 0).toFixed(1);
-        const qualTip = `Wリーグ規定基準：チーム試合数×${ratePerGame.toFixed(1)}本以上成功（${minMade}本以上）`;
+        const ribbonHtml = cat.isMetricOriginal
+            ? originalMetricBadgeMarkup
+            : (cat.isOriginal ? originalBadgeMarkup : '');
+        const taglineHtml = cat.tagline
+            ? `<div class="leader-top5-tagline leader-mvp-badge${cat.taglineCls || ''}">${cat.tagline}</div>`
+            : '';
 
-        return `
-            <div class="best5-card leader-card ${accentClass}" data-jump="${p['選手名']}" title="${qualTip}">
-                <span class="best5-rank-ribbon">${ribbonLabel}</span>
-                ${getPlayerPhotoHtml(p, 'best5-avatar')}
-                <div class="best5-name">#${p['背番号']} ${p['選手名']}</div>
-                <div class="best5-team">${getTeamLogoHtml(p, 'team-logo-inline')}${getTeamNickname(p['チーム名'])}</div>
-                <div class="best5-statline kpi-statline">
-                    <div class="kpi-statline-main">
-                        <span class="kpi-stat-item is-leader" style="color:${colorHex};">${crownSvg}${pctStr}% <small>${statLabel}</small></span>
-                        <span class="kpi-stat-sep">/</span>
-                        <span class="kpi-stat-item">${made}/${att} <small>成功/試投</small></span>
-                    </div>
-                    <div class="kpi-statline-sub">平均 ${ptsStr} PTS / EFF: ${effStr}</div>
-                </div>
-            </div>
-        `;
-    };
-
-    const row1 = [
-        renderEffLeaderCard(topEff),
-        renderLeaderCard(top3PM, 'fg3m', '3P成功数', 'leader-accent-rose', { isOriginal: true }),
-        renderLeaderCard(topScorer, 'pts', '得点', 'leader-accent-red'),
-        renderLeaderCard(topReb, 'reb', 'リバウンド', 'leader-accent-green'),
-        renderLeaderCard(topAst, 'ast', 'アシスト', 'leader-accent-blue')
-    ].join('');
-
-    const row2 = [
-        renderLeaderCard(topStl, 'stl', 'スティール', 'leader-accent-amber'),
-        renderLeaderCard(topBlk, 'blk', 'ブロック', 'leader-accent-indigo'),
-        renderPctLeaderCard(topFgPct, 'FG成功率', 'FG%', fgPctKey, fgMadeKey, fgAttKey, 'leader-accent-teal', '#0d9488', 4.0),
-        renderPctLeaderCard(top3pPct, '3P成功率', '3P%', p3PctKey, p3MadeKey, p3AttKey, 'leader-accent-violet', '#7c3aed', 1.0),
-        renderPctLeaderCard(topFtPct, 'FT成功率', 'FT%', 'FT%', 'FT_成功', 'FT_試投', 'leader-accent-sky', '#0284c7', 1.5)
-    ].join('');
-
-    bar.innerHTML = `
-        <div class="leaders-row leaders-row-5">${row1}</div>
-        <div class="leaders-row leaders-row-5">${row2}</div>
-    `;
-
-    bar.querySelectorAll('[data-jump]').forEach(card => {
-        card.addEventListener('click', () => jumpToPlayerDetail(card.dataset.jump));
-    });
-
-    // 各主要部門 5位までのランキング（展開パネル用・6thマンTOP5カードと同形式）
-    const top5Grid = document.getElementById('leaders-top5-grid');
-    if (top5Grid) {
-        const categories = [
-            {
-                title: '👑 貢献度(EFF) ランキング TOP5',
-                sub: '1試合平均 (総合力)',
-                accent: '#d97706',
-                isOriginal: true,
-                list: effSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${Number(p['EFF'] || 0).toFixed(1)} EFF`,
-                    secondary: `${Number(p['ポイント'] || 0).toFixed(1)}P / ${Number(p['トータルリバウンド数'] || 0).toFixed(1)}R`
-                })
-            },
-            {
-                title: '💥 3P成功数 ランキング TOP5',
-                sub: '1試合平均 (3PM)',
-                accent: '#be123c',
-                isOriginal: true,
-                list: p3mSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${get3pmAvg(p).toFixed(1)} 3PM`,
-                    secondary: `通算 ${p['通算']?.[p3MadeKey] || 0}本`
-                })
-            },
-            {
-                title: '🔥 得点 ランキング TOP5',
-                sub: '1試合平均 (PPG)',
-                accent: '#e11d48',
-                list: scorerSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${Number(p['ポイント'] || 0).toFixed(1)} PPG`,
-                    secondary: `計 ${p['通算']?.['ポイント'] || 0}点`
-                })
-            },
-            {
-                title: '💪 リバウンド ランキング TOP5',
-                sub: '1試合平均 (RPG)',
-                accent: '#059669',
-                list: rebSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${Number(p['トータルリバウンド数'] || 0).toFixed(1)} RPG`,
-                    secondary: `計 ${p['通算']?.['トータルリバウンド数'] || 0}本`
-                })
-            },
-            {
-                title: '🪄 アシスト ランキング TOP5',
-                sub: '1試合平均 (APG)',
-                accent: '#2563eb',
-                list: astSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${Number(p['アシスト数'] || 0).toFixed(1)} APG`,
-                    secondary: `計 ${p['通算']?.['アシスト数'] || 0}本`
-                })
-            },
-            {
-                title: '⚡ スティール ランキング TOP5',
-                sub: '1試合平均 (SPG)',
-                accent: '#d97706',
-                list: stlSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${Number(p['スティール数'] || 0).toFixed(1)} SPG`,
-                    secondary: `計 ${p['通算']?.['スティール数'] || 0}本`
-                })
-            },
-            {
-                title: '🛡️ ブロック ランキング TOP5',
-                sub: '1試合平均 (BPG)',
-                accent: '#4f46e5',
-                list: blkSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${Number(p['ブロック数'] || 0).toFixed(1)} BPG`,
-                    secondary: `計 ${p['通算']?.['ブロック数'] || 0}本`
-                })
-            },
-            {
-                title: '🎯 FG成功率 ランキング TOP5',
-                sub: 'Wリーグ規定基準',
-                accent: '#0d9488',
-                list: fgPctSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${Number(p[fgPctKey] || 0).toFixed(1)}%`,
-                    secondary: `${p['通算']?.[fgMadeKey] || 0}/${p['通算']?.[fgAttKey] || 0}`
-                })
-            },
-            {
-                title: '🏹 3P成功率 ランキング TOP5',
-                sub: 'Wリーグ規定基準',
-                accent: '#7c3aed',
-                list: p3PctSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${Number(p[p3PctKey] || 0).toFixed(1)}%`,
-                    secondary: `${p['通算']?.[p3MadeKey] || 0}/${p['通算']?.[p3AttKey] || 0}`
-                })
-            },
-            {
-                title: '🧊 FT成功率 ランキング TOP5',
-                sub: 'Wリーグ規定基準',
-                accent: '#0284c7',
-                list: ftPctSorted.slice(0, 5),
-                fmt: (p) => ({
-                    primary: `${Number(p['FT%'] || 0).toFixed(1)}%`,
-                    secondary: `${p['通算']?.['FT_成功'] || 0}/${p['通算']?.['FT_試投'] || 0}`
-                })
-            }
-        ];
-
-        top5Grid.innerHTML = categories.map(cat => {
-            const origPill = cat.isOriginal
-                ? `<span class="leaders-top5-orig-pill">★このサイト独自</span>`
-                : '';
-            const rowsHtml = cat.list.length === 0
-                ? `<div class="home-top5-empty">データがありません</div>`
-                : cat.list.map((p, idx) => {
-                    const rankCls = idx < 3 ? `rank-${idx + 1}` : 'rank-other';
-                    const val = cat.fmt(p);
-                    return `
-                        <div class="home-top5-row" data-jump="${escapeHtmlStr(p['選手名'])}">
-                            <span class="top5-rank-badge ${rankCls}">${idx + 1}</span>
-                            ${getPlayerPhotoHtml(p, 'table-avatar')}
-                            <div class="home-top5-meta">
-                                <div class="home-top5-name">${escapeHtmlStr(p['選手名'])}</div>
-                                <div class="home-top5-team">${escapeHtmlStr(getTeamNickname(p['チーム名']))}・${p['出場試合数']}試合</div>
+        let listHtml = `<div class="home-top5-empty">データがありません</div>`;
+        if (cat.list.length > 0) {
+            const hero = cat.list[0];
+            const heroVal = cat.fmt(hero);
+            const heroAge = cat.showAge ? getPlayerAgeNumber(hero) : null;
+            const heroAgeTxt = heroAge !== null ? ` (${heroAge}歳)` : '';
+            const heroGamesTxt = cat.metaSuffix ? cat.metaSuffix(hero) : `${hero['出場試合数']}試合`;
+            const heroValColor = heroVal.muted ? '#64748b' : cat.accent;
+            const heroHtml = `
+                <div class="leaders-hero-row" data-jump="${escapeHtmlStr(hero['選手名'])}">
+                    <div class="leaders-hero-left">
+                        <span class="top5-rank-badge rank-1 leaders-hero-rank">1</span>
+                        ${getPlayerPhotoHtml(hero, 'leaders-hero-avatar')}
+                        <div class="leaders-hero-info">
+                            <div class="leaders-hero-identity">
+                                <span class="leaders-hero-num" style="color:${cat.accent};">#${escapeHtmlStr(hero['背番号'])}</span>
+                                <span class="leaders-hero-name">${escapeHtmlStr(hero['選手名'])}</span>
                             </div>
-                            <div class="home-top5-val">
-                                <div class="home-top5-primary" style="color:${cat.accent};">${val.primary}</div>
-                                <div class="home-top5-secondary">${val.secondary}</div>
+                            <div class="leaders-hero-team">
+                                ${getTeamLogoHtml(hero, 'team-logo-inline')}${escapeHtmlStr(getTeamNickname(hero['チーム名']))}・${heroGamesTxt}${heroAgeTxt}
                             </div>
                         </div>
-                    `;
-                }).join('');
-
-            return `
-                <div class="leaders-top5-card${cat.isOriginal ? ' is-original' : ''}" style="--cat-accent:${cat.accent};">
-                    <div class="home-top5-header">
-                        <h3 class="home-top5-title">${cat.title}</h3>
-                        <span class="home-top5-sub">${origPill}${cat.sub}</span>
                     </div>
-                    <div class="home-top5-list">
-                        ${rowsHtml}
+                    <div class="leaders-hero-stat">
+                        <div class="leaders-hero-val" style="color:${heroValColor};">${crownSvg}<span>${heroVal.val}</span><small>${heroVal.unit}</small></div>
+                        <div class="leaders-hero-sub">${heroVal.heroSub}</div>
                     </div>
                 </div>
             `;
-        }).join('');
 
-        top5Grid.querySelectorAll('[data-jump]').forEach(row => {
-            row.addEventListener('click', () => jumpToPlayerDetail(row.dataset.jump));
+            const restHtml = cat.list.slice(1).map((p, i) => {
+                const rank = i + 2;
+                const rankCls = rank <= 3 ? `rank-${rank}` : 'rank-other';
+                const val = cat.fmt(p);
+                const gamesTxt = cat.metaSuffix ? cat.metaSuffix(p) : `${p['出場試合数']}試合`;
+                const age = cat.showAge ? getPlayerAgeNumber(p) : null;
+                const ageTxt = (cat.isRookie && age !== null) ? ` (${age}歳)` : '';
+                const isQual = !cat.isRookie || Boolean(p['W_IMPACT_対象']);
+                const valColor = val.muted ? '#64748b' : cat.accent;
+                return `
+                    <div class="home-top5-row" data-jump="${escapeHtmlStr(p['選手名'])}"${isQual ? '' : ' title="規定出場時間未満のため参考順位"'}>
+                        <span class="top5-rank-badge ${rankCls}">${rank}</span>
+                        ${getPlayerPhotoHtml(p, 'table-avatar')}
+                        <div class="home-top5-meta">
+                            <div class="home-top5-name"><span class="top5-mini-num">#${escapeHtmlStr(p['背番号'])}</span> ${escapeHtmlStr(p['選手名'])}</div>
+                            <div class="home-top5-team">${escapeHtmlStr(getTeamNickname(p['チーム名']))}・${gamesTxt}${ageTxt}</div>
+                        </div>
+                        <div class="home-top5-val">
+                            <div class="home-top5-primary" style="color:${valColor};">${val.primary}</div>
+                            <div class="home-top5-secondary">${val.secondary}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            listHtml = `${heroHtml}<div class="leaders-rest-list">${restHtml}</div>`;
+        }
+
+        return `
+            <div class="leaders-top5-card${extraCardCls}" style="--cat-accent:${cat.accent};">
+                ${ribbonHtml}
+                <div class="home-top5-header">
+                    <h3 class="home-top5-title">${cat.title}</h3>
+                    <span class="home-top5-sub">${cat.sub}</span>
+                    ${taglineHtml}
+                </div>
+                <div class="home-top5-list">
+                    ${listHtml}
+                </div>
+                ${cat.footerHtml || ''}
+            </div>
+        `;
+    };
+
+    const allCategories = [
+        ...featuredCategories.map(c => ({ ...c, _featured: true })),
+        ...standardCategories.map(c => ({ ...c, _featured: false }))
+    ];
+
+    bar.innerHTML = `
+        <div class="leaders-top5-grid leaders-top5-all">
+            ${allCategories.map(c => renderLeaderTop5Card(c, c._featured)).join('')}
+        </div>
+    `;
+
+    bar.querySelectorAll('[data-open-wimpact]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openWimpactDetailModal();
         });
-    }
+    });
+
+    bar.querySelectorAll('[data-jump-tab]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const targetTab = btn.dataset.jumpTab;
+            const targetSec = btn.dataset.jumpSection;
+            if (!targetTab) return;
+            switchTab(targetTab);
+            if (targetSec) {
+                setTimeout(() => {
+                    const secEl = document.getElementById(targetSec);
+                    if (secEl) secEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            }
+        });
+    });
+
+    bar.querySelectorAll('[data-jump]').forEach(el => {
+        el.addEventListener('click', () => jumpToPlayerDetail(el.dataset.jump));
+    });
 }
 
 // -------------------------------------------------------------------------
@@ -2268,11 +2323,64 @@ function renderScatterPlot() {
     }, { responsive: true, displayModeBar: false });
 }
 
+function compareRankingPlayers(a, b, sortKey, asc, modeOverride = null) {
+    if (sortKey === '選手名' || sortKey === 'チーム名') {
+        return asc ? a[sortKey].localeCompare(b[sortKey], 'ja') : b[sortKey].localeCompare(a[sortKey], 'ja');
+    }
+    if (sortKey === 'W_IMPACT') {
+        const aNull = a['W_IMPACT'] === null || a['W_IMPACT'] === undefined || Number.isNaN(Number(a['W_IMPACT']));
+        const bNull = b['W_IMPACT'] === null || b['W_IMPACT'] === undefined || Number.isNaN(Number(b['W_IMPACT']));
+        if (aNull && bNull) return 0;
+        if (aNull) return 1;
+        if (bNull) return -1;
+        const va = Number(a['W_IMPACT']);
+        const vb = Number(b['W_IMPACT']);
+        return asc ? va - vb : vb - va;
+    }
+    const va = getStatVal(a, sortKey, modeOverride);
+    const vb = getStatVal(b, sortKey, modeOverride);
+    return asc ? va - vb : vb - va;
+}
+
+function formatWImpactTableCell(p, isHighlight) {
+    const cls = isHighlight ? ' class="highlight-col"' : '';
+    const raw = p['W_IMPACT'];
+    if (raw === null || raw === undefined || Number.isNaN(Number(raw))) {
+        return `<td${cls} style="color:#94a3b8;" title="出場データなし">-</td>`;
+    }
+    const val = Number(raw);
+    const sign = val >= 0 ? '+' : '';
+    const qualified = Boolean(p['W_IMPACT_対象']);
+    const parts = [];
+    if (!qualified) parts.push('規定出場時間未満（参考値）');
+    if (p['BPM'] !== null && p['BPM'] !== undefined) {
+        const bpm = Number(p['BPM']);
+        parts.push(`BPM ${bpm >= 0 ? '+' : ''}${bpm.toFixed(2)}`);
+    }
+    if (p['PBP_Net10'] !== null && p['PBP_Net10'] !== undefined) {
+        const net = Number(p['PBP_Net10']);
+        parts.push(`On/Off ${net >= 0 ? '+' : ''}${net.toFixed(2)}`);
+    }
+    if (p['PBP_得点関与'] !== null && p['PBP_得点関与'] !== undefined) {
+        parts.push(`得点関与 ${Number(p['PBP_得点関与']).toFixed(1)}%`);
+    }
+    const titleAttr = parts.length ? ` title="${parts.join(' / ')}"` : '';
+    let style = 'font-weight:600; color:#475569;';
+    if (!qualified) {
+        style = 'color:#94a3b8;';
+    } else if (val > 0) {
+        style = 'font-weight:700; color:#4338ca;';
+    } else if (val < 0) {
+        style = 'font-weight:600; color:#64748b;';
+    }
+    return `<td${cls} style="${style}"${titleAttr}>${sign}${val.toFixed(2)}</td>`;
+}
+
 function renderLeagueRankingTable() {
     const tbody = document.querySelector('#league-ranking-table tbody');
     tbody.innerHTML = '';
 
-    const sortKey = APP_STATE.rankingSortKey;
+    const sortKey = APP_STATE.rankingSortKey || 'W_IMPACT';
     const asc = APP_STATE.rankingSortAsc;
 
     const filtered = APP_STATE.players.filter(p => {
@@ -2286,14 +2394,7 @@ function renderLeagueRankingTable() {
         return matchMin && matchTeam && matchCohort && matchSchool && matchSearch;
     });
 
-    filtered.sort((a, b) => {
-        if (sortKey === '選手名' || sortKey === 'チーム名') {
-            return asc ? a[sortKey].localeCompare(b[sortKey], 'ja') : b[sortKey].localeCompare(a[sortKey], 'ja');
-        }
-        const va = getStatVal(a, sortKey);
-        const vb = getStatVal(b, sortKey);
-        return asc ? va - vb : vb - va;
-    });
+    filtered.sort((a, b) => compareRankingPlayers(a, b, sortKey, asc));
 
     const digits = APP_STATE.statMode === 'total' ? 0 : 1;
 
@@ -2320,6 +2421,7 @@ function renderLeagueRankingTable() {
             <td style="text-align:center;"${cellClass('先発試合数')}>${p['先発試合数']}</td>
             <td${cellClass('出場時間_分')}>${getStatVal(p, '出場時間_分').toFixed(1)}</td>
             <td${cellClass('ポイント')}><b>${getStatVal(p, 'ポイント').toFixed(digits)}</b></td>
+            ${formatWImpactTableCell(p, sortKey === 'W_IMPACT')}
             <td${cellClass('EFF')}>${getStatVal(p, 'EFF').toFixed(digits)}</td>
             <td${cellClass('eFG%')}>${getStatVal(p, 'eFG%').toFixed(1)}%</td>
             <td${cellClass('TS%')}>${getStatVal(p, 'TS%').toFixed(1)}%</td>
@@ -2360,7 +2462,7 @@ function renderHighlightsPlayerRankingTable() {
     if (!tbody) return;
     tbody.innerHTML = '';
 
-    const sortKey = APP_STATE.highlightsRankingSortKey || 'ポイント';
+    const sortKey = APP_STATE.highlightsRankingSortKey || 'W_IMPACT';
     const asc = !!APP_STATE.highlightsRankingSortAsc;
     const mode = APP_STATE.highlightsRankingMode || 'avg';
     const teamSel = document.getElementById('highlights-ranking-team-filter');
@@ -2370,14 +2472,7 @@ function renderHighlightsPlayerRankingTable() {
         return teamFilter === 'all' || p['チーム名'] === teamFilter;
     });
 
-    filtered.sort((a, b) => {
-        if (sortKey === '選手名' || sortKey === 'チーム名') {
-            return asc ? a[sortKey].localeCompare(b[sortKey], 'ja') : b[sortKey].localeCompare(a[sortKey], 'ja');
-        }
-        const va = getStatVal(a, sortKey, mode);
-        const vb = getStatVal(b, sortKey, mode);
-        return asc ? va - vb : vb - va;
-    });
+    filtered.sort((a, b) => compareRankingPlayers(a, b, sortKey, asc, mode));
 
     const digits = mode === 'total' ? 0 : 1;
 
@@ -2398,6 +2493,7 @@ function renderHighlightsPlayerRankingTable() {
             <td style="text-align:center;"${cellClass('先発試合数')}>${p['先発試合数']}</td>
             <td${cellClass('出場時間_分')}>${getStatVal(p, '出場時間_分', mode).toFixed(1)}</td>
             <td${cellClass('ポイント')}><b>${getStatVal(p, 'ポイント', mode).toFixed(digits)}</b></td>
+            ${formatWImpactTableCell(p, sortKey === 'W_IMPACT')}
             <td${cellClass('EFF')}>${getStatVal(p, 'EFF', mode).toFixed(digits)}</td>
             <td${cellClass('eFG%')}>${getStatVal(p, 'eFG%', mode).toFixed(1)}%</td>
             <td${cellClass('TS%')}>${getStatVal(p, 'TS%', mode).toFixed(1)}%</td>
@@ -2796,6 +2892,14 @@ function renderPlayerGameLogTable(player) {
         const haBadge = g['ホームアウェイ']
             ? `<span style="font-size:10.5px; font-weight:800; padding:1px 5px; border-radius:4px; margin-right:4px; background:${g['ホームアウェイ'] === 'HOME' ? '#dbeafe; color:#1e40af;' : '#f1f5f9; color:#475569;'}">${g['ホームアウェイ']}</span>`
             : '';
+        let wImpactCell = '<td style="color:#94a3b8;">-</td>';
+        if (g['W_IMPACT'] !== null && g['W_IMPACT'] !== undefined && !Number.isNaN(Number(g['W_IMPACT']))) {
+            const wiVal = Number(g['W_IMPACT']);
+            const wiSign = wiVal >= 0 ? '+' : '';
+            const wiColor = wiVal > 0 ? '#4338ca' : (wiVal < 0 ? '#64748b' : '#475569');
+            const wiWeight = wiVal > 0 ? '700' : '600';
+            wImpactCell = `<td style="font-weight:${wiWeight}; color:${wiColor};" title="単試合 WIA+（BPM 2.0 × PBP）">${wiSign}${wiVal.toFixed(2)}</td>`;
+        }
 
         tr.innerHTML = `
             <td>${g['試合日']}${weekLabel}</td>
@@ -2818,6 +2922,7 @@ function renderPlayerGameLogTable(player) {
             <td>${g['ブロック数']}</td>
             <td>${g['ターンオーバー数']}</td>
             <td>${g['ファウル数']}</td>
+            ${wImpactCell}
             <td style="font-weight:700;">${g['EFF']}</td>
             <td style="text-align:left;">${venueLabel}</td>
         `;
@@ -3200,10 +3305,15 @@ function renderNbaTab() {
         margin: { t: 55, l: 50, r: 50, b: 85 }
     }, { responsive: true, displayModeBar: false });
 
-    // 3. 選手別 シーズン通算ヒーブ比較テーブル
+    // 3. 選手別 シーズン通算ヒーブ比較テーブル（ヒーブ除外本数が多い順、同数は3P%上昇幅順）
     const summaryTbody = document.querySelector('#nba-player-summary-table tbody');
     summaryTbody.innerHTML = '';
-    heavePlayers.forEach(p => {
+    const sortedForTable = [...heavePlayers].sort((a, b) => {
+        const diffCount = (b['通算']?.['ヒーブ除外数'] || 0) - (a['通算']?.['ヒーブ除外数'] || 0);
+        if (diffCount !== 0) return diffCount;
+        return b['3P%_diff'] - a['3P%_diff'];
+    });
+    sortedForTable.forEach(p => {
         const t = p['通算'];
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -4943,16 +5053,26 @@ function renderFanZoneBest5AndHot() {
     if (!dateSelect || !best5Grid || !hotGrid) return;
 
     const targetDate = dateSelect.value;
-    const dayPerformances = [];
+    const dayAll = [];
     APP_STATE.players.forEach(p => {
         const g = (p['試合ログ'] || []).find(log => log['試合日'] === targetDate && log['出場フラグ']);
         if (g) {
-            dayPerformances.push({ player: p, game: g });
+            dayAll.push({ player: p, game: g });
         }
     });
+    const dayQual = dayAll.filter(x => Number(x.game['出場時間_分'] || 0) >= 10);
+    const dayPerformances = dayQual.length >= 5 ? dayQual : dayAll;
+
+    const fmtSignedWi = (v) => {
+        if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';
+        const num = Number(v);
+        return `${num >= 0 ? '+' : ''}${num.toFixed(2)}`;
+    };
 
     dayPerformances.sort((a, b) => {
-        if (b.game['EFF'] !== a.game['EFF']) return b.game['EFF'] - a.game['EFF'];
+        const wa = Number(a.game['W_IMPACT'] ?? -999);
+        const wb = Number(b.game['W_IMPACT'] ?? -999);
+        if (wb !== wa) return wb - wa;
         return b.game['ポイント'] - a.game['ポイント'];
     });
 
@@ -4992,35 +5112,45 @@ function renderFanZoneBest5AndHot() {
                 <div class="best5-statline">
                     <span style="color:#e11d48; font-size:14px;">${g['ポイント']} PTS</span> /
                     ${g['トータルリバウンド数']} REB / ${g['アシスト数']} AST<br>
-                    <span style="color:#1e3a8a;">貢献度 EFF: ${g['EFF']}</span> (${g['出場時間']})
+                    <span style="color:#4338ca; font-weight:800;">WIA+: ${fmtSignedWi(g['W_IMPACT'])}</span> (${g['出場時間']})
                 </div>
             </div>
         `;
     }).join('');
 
-    // 直近2試合の急上昇選手 (Hot Players)
-    const hotCandidates = [];
+    // 直近2試合のブレイク選手 (Hot Players: WIA+ の上昇幅で選出)
+    const hotStrict = [];
+    const hotFallback = [];
     APP_STATE.players.forEach(p => {
         const playedLogs = (p['試合ログ'] || []).filter(g => g['出場フラグ']);
         if (playedLogs.length >= 3) {
             const last2 = playedLogs.slice(-2);
-            const last2Pts = (last2[0]['ポイント'] + last2[1]['ポイント']) / 2.0;
-            const last2Eff = (last2[0]['EFF'] + last2[1]['EFF']) / 2.0;
-            const diffPts = last2Pts - p['ポイント'];
-            const diffEff = last2Eff - p['EFF'];
-            if (diffPts > 0.5 || diffEff > 1.0) {
-                hotCandidates.push({
-                    player: p,
-                    last2Pts,
-                    last2Eff,
-                    diffPts,
-                    diffEff
-                });
+            const last2Min = (Number(last2[0]['出場時間_分'] || 0) + Number(last2[1]['出場時間_分'] || 0)) / 2.0;
+            const last2Pts = (Number(last2[0]['ポイント'] || 0) + Number(last2[1]['ポイント'] || 0)) / 2.0;
+            const last2Wi = (Number(last2[0]['W_IMPACT'] || 0) + Number(last2[1]['W_IMPACT'] || 0)) / 2.0;
+            const seasonWi = Number(p['W_IMPACT'] || 0);
+            const diffPts = last2Pts - Number(p['ポイント'] || 0);
+            const diffWi = last2Wi - seasonWi;
+            const rec = {
+                player: p,
+                last2Min,
+                last2Pts,
+                last2Wi,
+                seasonWi,
+                diffPts,
+                diffWi
+            };
+            if (last2Wi > 0 && diffWi > 0.3 && last2Min >= 8) {
+                hotStrict.push(rec);
+            } else if (diffWi > 0.3 && last2Min >= 8) {
+                hotFallback.push(rec);
             }
         }
     });
 
-    hotCandidates.sort((a, b) => b.diffPts - a.diffPts);
+    hotStrict.sort((a, b) => b.diffWi - a.diffWi || b.last2Wi - a.last2Wi);
+    hotFallback.sort((a, b) => b.diffWi - a.diffWi || b.last2Wi - a.last2Wi);
+    const hotCandidates = [...hotStrict, ...hotFallback];
     hotGrid.innerHTML = hotCandidates.slice(0, 6).map(item => {
         const p = item.player;
         return `
@@ -5029,11 +5159,11 @@ function renderFanZoneBest5AndHot() {
                 <div style="flex:1;">
                     <div style="font-weight:800; font-size:13.5px;">#${p['背番号']} ${p['選手名']} <small style="color:#64748b;">(${getTeamNickname(p['チーム名'])})</small></div>
                     <div style="font-size:12px; color:#334155; margin-top:2px;">
-                        直近2試合平均: <b style="color:#e11d48;">${item.last2Pts.toFixed(1)} PPG</b>
-                        <span class="diff-pos">(+${item.diffPts.toFixed(1)}点UP!)</span>
+                        直近2試合 WIA+: <b style="color:#4338ca;">${fmtSignedWi(item.last2Wi)}</b>
+                        <span class="diff-pos">(+${item.diffWi.toFixed(2)} UP!)</span>
                     </div>
                     <div style="font-size:11px; color:#64748b;">
-                        シーズン平均: ${p['ポイント'].toFixed(1)} PPG / 直近EFF: ${item.last2Eff.toFixed(1)}
+                        通算 WIA+: ${fmtSignedWi(item.seasonWi)} / 直近平均: ${item.last2Pts.toFixed(1)} PPG
                     </div>
                 </div>
             </div>
@@ -5278,7 +5408,7 @@ function renderFanZoneMatchup() {
         el.addEventListener('click', () => jumpToPlayerDetail(el.dataset.jump));
     });
 
-    // 両チーム直近2試合 Hot Players (各チーム2名)
+    // 両チーム直近2試合 Hot Players (各チーム2名: WIA+ の上昇幅で選出)
     const hotPlayersBox = document.getElementById('matchup-hot-players');
     if (hotPlayersBox) {
         const getTeamHotPlayers = (teamPlayers, limit = 2) => {
@@ -5287,26 +5417,28 @@ function renderFanZoneMatchup() {
                 const playedLogs = (p['試合ログ'] || []).filter(g => g['出場フラグ']);
                 if (playedLogs.length >= 2) {
                     const last2 = playedLogs.slice(-2);
-                    const last2Pts = (last2[0]['ポイント'] + last2[1]['ポイント']) / 2.0;
-                    const last2Eff = (last2[0]['EFF'] + last2[1]['EFF']) / 2.0;
-                    const diffPts = last2Pts - p['ポイント'];
-                    const diffEff = last2Eff - p['EFF'];
-                    const isStrictHot = playedLogs.length >= 3 && (diffPts > 0.5 || diffEff > 1.0);
-                    scored.push({ player: p, last2Pts, last2Eff, diffPts, diffEff, isStrictHot });
+                    const last2Min = (Number(last2[0]['出場時間_分'] || 0) + Number(last2[1]['出場時間_分'] || 0)) / 2.0;
+                    const last2Pts = (Number(last2[0]['ポイント'] || 0) + Number(last2[1]['ポイント'] || 0)) / 2.0;
+                    const last2Wi = (Number(last2[0]['W_IMPACT'] || 0) + Number(last2[1]['W_IMPACT'] || 0)) / 2.0;
+                    const diffPts = last2Pts - Number(p['ポイント'] || 0);
+                    const diffWi = last2Wi - Number(p['W_IMPACT'] || 0);
+                    const isStrictHot = playedLogs.length >= 3 && last2Wi > 0 && diffWi > 0.3 && last2Min >= 8;
+                    scored.push({ player: p, last2Min, last2Pts, last2Wi, diffPts, diffWi, isStrictHot });
                 }
             });
-            const strict = scored.filter(x => x.isStrictHot).sort((a, b) => b.diffPts - a.diffPts || b.diffEff - a.diffEff);
+            const strict = scored.filter(x => x.isStrictHot).sort((a, b) => b.diffWi - a.diffWi || b.last2Wi - a.last2Wi);
             if (strict.length >= limit) return strict.slice(0, limit);
             const used = new Set(strict.map(x => x.player['選手名']));
-            const rest = scored.filter(x => !used.has(x.player['選手名'])).sort((a, b) => b.diffPts - a.diffPts || b.last2Pts - a.last2Pts);
+            const rest = scored.filter(x => !used.has(x.player['選手名'])).sort((a, b) => b.diffWi - a.diffWi || b.last2Wi - a.last2Wi);
             return [...strict, ...rest].slice(0, limit);
         };
 
         const hotA = getTeamHotPlayers(playersA, 2);
         const hotB = getTeamHotPlayers(playersB, 2);
+        const fmtHotWi = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}`;
         const fmtHotDiff = (d) => {
-            if (d >= 0.05) return `<span class="diff-pos">(+${d.toFixed(1)})</span>`;
-            return `<span style="color:#64748b;">(${d.toFixed(1)})</span>`;
+            if (d >= 0.005) return `<span class="diff-pos">(+${d.toFixed(2)})</span>`;
+            return `<span style="color:#64748b;">(${d.toFixed(2)})</span>`;
         };
         const renderHotCell = (item, alignRight) => {
             if (!item) return `<div style="font-size:11px; color:#94a3b8; ${alignRight ? 'text-align:right;' : ''}">該当なし</div>`;
@@ -5314,7 +5446,7 @@ function renderFanZoneMatchup() {
             const metaHtml = `
                 <div>
                     <div style="font-weight:800; font-size:12.5px;">#${p['背番号']} ${p['選手名']}</div>
-                    <div style="font-size:11px; color:#64748b;">直近2戦 <b style="color:#e11d48;">${item.last2Pts.toFixed(1)}P</b> ${fmtHotDiff(item.diffPts)}</div>
+                    <div style="font-size:11px; color:#64748b;">直近WIA+ <b style="color:#4338ca;">${fmtHotWi(item.last2Wi)}</b> ${fmtHotDiff(item.diffWi)}</div>
                 </div>
             `;
             return alignRight
@@ -5793,7 +5925,7 @@ function getBenchStatsForPlayer(p) {
     if (bGames === 0) return null;
     const totPts = benchLogs.reduce((s, g) => s + (g['ポイント'] || 0), 0);
     const totMin = benchLogs.reduce((s, g) => s + (g['出場時間_分'] || 0), 0);
-    const totEff = benchLogs.reduce((s, g) => s + (g['EFF'] || 0), 0);
+    const totWImpact = benchLogs.reduce((s, g) => s + Number(g['W_IMPACT'] ?? p['W_IMPACT'] ?? 0), 0);
     const efgKey = APP_STATE.rule === 'nba' ? 'eFG%_NBA' : 'eFG%';
     const avgEfg = benchLogs.reduce((s, g) => s + (g[efgKey] || 0), 0) / bGames;
     return {
@@ -5802,7 +5934,7 @@ function getBenchStatsForPlayer(p) {
         totPts,
         avgPts: totPts / bGames,
         avgMin: totMin / bGames,
-        avgEff: totEff / bGames,
+        avgWImpact: totWImpact / bGames,
         avgEfg
     };
 }
@@ -5841,7 +5973,7 @@ function renderSixthManSection() {
             <td>${item.avgMin.toFixed(1)}分</td>
             <td style="font-weight:800; color:#e11d48;">${item.avgPts.toFixed(1)} PPG</td>
             <td style="font-weight:800;">${item.totPts}点</td>
-            <td style="font-weight:700; color:#1d4ed8;">${item.avgEff.toFixed(1)}</td>
+            <td style="font-weight:700; color:${item.avgWImpact >= 0 ? '#4338ca' : '#64748b'};">${item.avgWImpact >= 0 ? '+' : ''}${item.avgWImpact.toFixed(2)}</td>
             <td>${item.avgEfg.toFixed(1)}%</td>
         `;
         tr.querySelectorAll('[data-jump]').forEach(el => {
@@ -5900,7 +6032,12 @@ function renderPositionAndSizeSection() {
             const pos = String(p['ポジション'] || '').toUpperCase();
             return pos === mode || pos.split('/').includes(mode);
         }).sort((a, b) => {
-            if (b['EFF'] !== a['EFF']) return b['EFF'] - a['EFF'];
+            const qa = a['W_IMPACT_対象'] ? 1 : 0;
+            const qb = b['W_IMPACT_対象'] ? 1 : 0;
+            if (qa !== qb) return qb - qa;
+            const wa = Number(a['W_IMPACT'] ?? -999);
+            const wb = Number(b['W_IMPACT'] ?? -999);
+            if (wb !== wa) return wb - wa;
             return b['ポイント'] - a['ポイント'];
         });
     }
@@ -5908,6 +6045,14 @@ function renderPositionAndSizeSection() {
     tbody.innerHTML = '';
     pool.slice(0, 15).forEach((p, idx) => {
         const age = parseAgeYears(p['生年月日']);
+        const wiVal = p['W_IMPACT'];
+        const hasWi = wiVal !== null && wiVal !== undefined && !Number.isNaN(Number(wiVal));
+        const wiNum = hasWi ? Number(wiVal) : 0;
+        const isQual = Boolean(p['W_IMPACT_対象']);
+        const wiText = hasWi
+            ? `${wiNum >= 0 ? '+' : ''}${wiNum.toFixed(2)}${isQual ? '' : '<small style="font-size:10px; font-weight:700; color:#64748b; margin-left:2px;">※参考</small>'}`
+            : '-';
+        const wiColor = !hasWi ? '#94a3b8' : (!isQual ? '#64748b' : (wiNum >= 0 ? '#4338ca' : '#475569'));
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td style="text-align:center; font-weight:800;">${idx + 1}</td>
@@ -5924,7 +6069,7 @@ function renderPositionAndSizeSection() {
             <td style="font-weight:800; color:${mode !== 'under170_reb' ? '#e11d48' : '#0f172a'};">${p['ポイント'].toFixed(1)}</td>
             <td style="font-weight:800; color:${mode === 'under170_reb' ? '#e11d48' : '#0f172a'};">${p['トータルリバウンド数'].toFixed(1)}</td>
             <td>${p['アシスト数'].toFixed(1)}</td>
-            <td style="font-weight:800; color:#1d4ed8;">${p['EFF'].toFixed(1)}</td>
+            <td style="font-weight:800; color:${wiColor};">${wiText}</td>
         `;
         tr.querySelectorAll('[data-jump]').forEach(el => {
             el.addEventListener('click', () => jumpToPlayerDetail(el.dataset.jump));

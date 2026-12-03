@@ -21,3 +21,9 @@ org_data/player_images/
 org_data/player_images_orig_backup/
 org_data/player_images_illust_backup/
 org_data/team_logos/
+
+# 新デザイン検証用テストファイル（本番公開不要）
+index-test.html
+notice-test.html
+css/style-test.css
+js/milestone-test.js
