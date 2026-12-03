@@ -1851,12 +1851,18 @@ select:focus,
 }
 
 .home-top5-card {
+    position: relative;
     margin-bottom: 0;
     padding: 16px;
+    border-top: 3px solid #f59e0b;
     display: flex;
     flex-direction: column;
     min-width: 0;
     max-width: 100%;
+}
+
+.home-top5-card .leader-original-wrap {
+    right: 12px;
 }
 
 .home-top5-header {
@@ -1868,6 +1874,14 @@ select:focus,
     padding-bottom: 10px;
     margin-bottom: 8px;
     border-bottom: 2px solid #e2e8f0;
+}
+
+.home-top5-card .home-top5-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding-right: 54px;
+    min-height: 48px;
 }
 
 .home-top5-title {
