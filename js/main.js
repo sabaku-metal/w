@@ -1645,6 +1645,52 @@ function bindGlobalEvents() {
         });
     }
 
+    // タブメニュー表示時（961px以上）のスマートヘッダー自動非表示
+    // ある程度下へスクロールするとヘッダーを隠し、上へスクロールまたは最上部付近で再表示
+    const appHeader = document.querySelector('.app-header');
+    if (appHeader) {
+        let lastScrollY = window.scrollY || 0;
+        let ticking = false;
+        const HIDE_THRESHOLD = 180;
+        const SHOW_NEAR_TOP = 120;
+        const DELTA_MIN = 8;
+
+        const updateHeaderVisibility = () => {
+            ticking = false;
+            const curY = Math.max(0, window.scrollY || 0);
+            const navAcc = document.getElementById('mobile-nav-accordion');
+            const isAccOpen = Boolean(navAcc && navAcc.classList.contains('is-open'));
+
+            if (window.innerWidth <= 960 || isAccOpen || curY <= SHOW_NEAR_TOP) {
+                appHeader.classList.remove('is-header-hidden');
+                lastScrollY = curY;
+                return;
+            }
+
+            const delta = curY - lastScrollY;
+            if (delta > DELTA_MIN && curY > HIDE_THRESHOLD) {
+                appHeader.classList.add('is-header-hidden');
+                lastScrollY = curY;
+            } else if (delta < -DELTA_MIN) {
+                appHeader.classList.remove('is-header-hidden');
+                lastScrollY = curY;
+            }
+        };
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                ticking = true;
+                window.requestAnimationFrame(updateHeaderVisibility);
+            }
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth <= 960) {
+                appHeader.classList.remove('is-header-hidden');
+            }
+        });
+    }
+
     // ウィンドウリサイズ・画面回転時にアクティブタブ内の全Plotlyグラフとテーブルスクロール表示を再計算
     let resizeTimer = null;
     window.addEventListener('resize', () => {

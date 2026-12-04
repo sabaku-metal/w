@@ -10472,6 +10472,20 @@ body.french-casual-theme.font-size-xlarge .schedule-filters label {
     font-size: 15.5px;
 }
 
+/* ヘッダー（PC幅のタブ表示時：下スクロールで自動非表示・上スクロールで再表示） */
+@media (min-width: 961px) {
+    body.french-casual-theme .app-header {
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+        will-change: transform;
+    }
+
+    body.french-casual-theme .app-header.is-header-hidden {
+        transform: translateY(-100%);
+        box-shadow: none;
+        pointer-events: none;
+    }
+}
+
 /* =========================================================================
    言語切替（JP / EN）＆ Google翻訳ウィジェット非表示制御
    ========================================================================= */
