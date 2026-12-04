@@ -97,8 +97,8 @@
         'Wリーグ 観戦＆データガイド｜ファンサイト': 'W-League Fan & Stats Guide',
 
         // HOME 主要セクション
-        '今週のバースデー選手': 'Birthdays This Week',
-        '本日お誕生日 ＆ 今週のバースデー選手': 'Happy Birthday Today & This Week',
+        '今週のバースデー': 'Birthdays This Week',
+        '本日お誕生日 ＆ 今週のバースデー': 'Happy Birthday Today & This Week',
         'おすすめの対戦カード': 'Featured Upcoming Matchups',
         '予習 →': 'Preview →',
         '全試合日程・会場を見る →': 'Full Schedule & Venues →',
@@ -243,8 +243,8 @@
         if ((m = text.match(/^第(\d+)週$/))) {
             return `Week ${m[1]}`;
         }
-        if ((m = text.match(/^(プレミア|フューチャー)\s+第(\d+)週・(.+?)\s*\((\d+)カード\)$/))) {
-            const divEn = m[1] === 'プレミア' ? 'Premier' : 'Future';
+        if ((m = text.match(/^(プレミア|フューチャー|全15チーム)\s+第(\d+)週・(.+?)\s*\((\d+)カード\)$/))) {
+            const divEn = m[1] === 'プレミア' ? 'Premier' : (m[1] === 'フューチャー' ? 'Future' : 'All 15 Teams');
             const span = m[3]
                 .replace(/\(月\)/g, '(Mon)').replace(/\(火\)/g, '(Tue)').replace(/\(水\)/g, '(Wed)')
                 .replace(/\(木\)/g, '(Thu)').replace(/\(金\)/g, '(Fri)').replace(/\(土\)/g, '(Sat)')

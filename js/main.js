@@ -843,7 +843,7 @@ function renderHomeBirthdayBanner() {
 
     banner.innerHTML = `
         <div class="bday-banner-head">
-            <span class="bday-banner-title">${hasToday ? '本日お誕生日 ＆ 今週のバースデー選手' : '今週のバースデー選手'}</span>
+            <span class="bday-banner-title">${hasToday ? '本日お誕生日 ＆ 今週のバースデー' : '今週のバースデー'}</span>
             <span class="bday-banner-sub">全15チーム・前2日〜後7日 (${items.length}名)</span>
         </div>
         ${todayRibbonsHtml}
@@ -859,13 +859,11 @@ function renderHomeMatchupsBanner() {
     const banner = document.getElementById('home-matchups-banner');
     if (!banner) return;
 
-    const isFuture = APP_STATE.league === 'future';
-    const divJp = isFuture ? 'フューチャー' : 'プレミア';
     const allSched = (APP_STATE.schedule && APP_STATE.schedule.length > 0)
         ? APP_STATE.schedule
         : (APP_STATE.bundle?.schedule || []);
 
-    const unplayed = allSched.filter(s => s && s['リーグ'] === divJp && !s['実施済']);
+    const unplayed = allSched.filter(s => s && !s['実施済'] && (s['リーグ'] === 'プレミア' || s['リーグ'] === 'フューチャー'));
     if (unplayed.length === 0) {
         banner.hidden = true;
         banner.innerHTML = '';
@@ -888,14 +886,18 @@ function renderHomeMatchupsBanner() {
     const targetWeek = sortedPool[0]['週'];
     const weekGames = sortGames(unplayed.filter(s => s['週'] === targetWeek));
 
-    // 同節の同一対戦カード（土日2連戦など）を1カードに集約（プレミア通常4試合・フューチャー通常3試合、節ごとに自動対応）
+    // ディビジョン関係なく同節の全対戦カード（土日2連戦など）を1カードに集約（プレミア→フューチャー順）
     const seriesMap = new Map();
     weekGames.forEach(g => {
+        const leagueJp = g['リーグ'] === 'フューチャー' ? 'フューチャー' : 'プレミア';
+        const divKey = leagueJp === 'フューチャー' ? 'future' : 'premier';
         const homeFull = g['HOME正式名'] || g['HOME'] || '';
         const awayFull = g['AWAY正式名'] || g['AWAY'] || '';
-        const key = `${homeFull}||${awayFull}`;
+        const key = `${divKey}||${homeFull}||${awayFull}`;
         if (!seriesMap.has(key)) {
             seriesMap.set(key, {
+                divKey,
+                leagueJp,
                 homeFull,
                 awayFull,
                 homeShort: g['HOME'] || homeFull,
@@ -906,7 +908,12 @@ function renderHomeMatchupsBanner() {
         seriesMap.get(key).games.push(g);
     });
 
-    const seriesList = Array.from(seriesMap.values());
+    const seriesList = Array.from(seriesMap.values()).sort((a, b) => {
+        if (a.divKey !== b.divKey) return a.divKey === 'premier' ? -1 : 1;
+        const ga = `${a.games[0]?.['試合日'] || ''} ${a.games[0]?.['開始時間'] || ''}`;
+        const gb = `${b.games[0]?.['試合日'] || ''} ${b.games[0]?.['開始時間'] || ''}`;
+        return ga.localeCompare(gb);
+    });
     if (seriesList.length === 0) {
         banner.hidden = true;
         banner.innerHTML = '';
@@ -914,18 +921,21 @@ function renderHomeMatchupsBanner() {
         return;
     }
 
-    // 現在ディビジョンのチーム順位マップとチームオブジェクトマップを作成
-    const teamList = APP_STATE.teams || [];
+    // プレミア・フューチャー両ディビジョンのチーム順位マップとオブジェクトマップを作成
     const teamObjMap = {};
-    teamList.forEach(t => { teamObjMap[t['チーム名']] = t; });
-    const sortedStandings = [...teamList].sort((a, b) => {
-        const wa = Number(a['勝率'] || 0);
-        const wb = Number(b['勝率'] || 0);
-        if (wb !== wa) return wb - wa;
-        return Number(b['得失点差'] || 0) - Number(a['得失点差'] || 0);
-    });
     const rankMap = {};
-    sortedStandings.forEach((t, idx) => { rankMap[t['チーム名']] = idx + 1; });
+    const bundle = APP_STATE.bundle || window.W_LEAGUE_BUNDLE;
+    ['premier', 'future'].forEach(dk => {
+        const list = (bundle && bundle[dk]?.teams) ? bundle[dk].teams : (dk === APP_STATE.league ? (APP_STATE.teams || []) : []);
+        list.forEach(t => { teamObjMap[t['チーム名']] = t; });
+        const sorted = [...list].sort((a, b) => {
+            const wa = Number(a['勝率'] || 0);
+            const wb = Number(b['勝率'] || 0);
+            if (wb !== wa) return wb - wa;
+            return Number(b['得失点差'] || 0) - Number(a['得失点差'] || 0);
+        });
+        sorted.forEach((t, idx) => { rankMap[t['チーム名']] = idx + 1; });
+    });
 
     const fmtShortDate = (ymd) => {
         const m = String(ymd || '').match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
@@ -949,6 +959,7 @@ function renderHomeMatchupsBanner() {
         const awayNick = getTeamNickname(s.awayFull || s.awayShort);
         const homeRank = rankMap[s.homeFull];
         const awayRank = rankMap[s.awayFull];
+        const isFut = s.divKey === 'future';
 
         const gList = s.games;
         let dateTimeText = '';
@@ -970,10 +981,11 @@ function renderHomeMatchupsBanner() {
             ? venues[0].replace(/（.*?）$/, '')
             : (cities.length > 0 ? cities.join(' / ') : (venues[0] || ''));
 
-        const tip = `${homeNick} vs ${awayNick}（${dateTimeText}）の対戦予習を見る`;
+        const tip = `[${s.leagueJp}] ${homeNick} vs ${awayNick}（${dateTimeText}）の対戦予習を見る`;
         return `
-            <button type="button" class="home-matchup-card" data-mu-home="${escapeHtmlStr(s.homeFull)}" data-mu-away="${escapeHtmlStr(s.awayFull)}" title="${escapeHtmlStr(tip)}">
+            <button type="button" class="home-matchup-card${isFut ? ' is-future' : ''}" data-mu-div="${s.divKey}" data-mu-home="${escapeHtmlStr(s.homeFull)}" data-mu-away="${escapeHtmlStr(s.awayFull)}" title="${escapeHtmlStr(tip)}">
                 <div class="home-mu-main">
+                    <span class="home-mu-div-badge ${isFut ? 'is-future' : 'is-premier'}">${escapeHtmlStr(s.leagueJp)}</span>
                     <span class="home-mu-team">
                         ${homeLogo}
                         <span class="home-mu-name">${escapeHtmlStr(homeNick)}</span>
@@ -1001,7 +1013,7 @@ function renderHomeMatchupsBanner() {
     banner.innerHTML = `
         <div class="matchups-banner-head">
             <span class="matchups-banner-title">おすすめの対戦カード</span>
-            <span class="matchups-banner-sub">${escapeHtmlStr(divJp)} ${escapeHtmlStr(targetWeek)}・${escapeHtmlStr(weekDateSpan)} (${seriesList.length}カード)</span>
+            <span class="matchups-banner-sub">全15チーム ${escapeHtmlStr(targetWeek)}・${escapeHtmlStr(weekDateSpan)} (${seriesList.length}カード)</span>
             <button type="button" class="home-matchups-all-btn" id="home-matchups-all-sched-btn">全試合日程・会場を見る →</button>
         </div>
         <div class="home-matchups-list">
@@ -1011,8 +1023,12 @@ function renderHomeMatchupsBanner() {
 
     banner.querySelectorAll('.home-matchup-card').forEach(btn => {
         btn.addEventListener('click', () => {
+            const targetDiv = btn.dataset.muDiv;
             const h = btn.dataset.muHome;
             const a = btn.dataset.muAway;
+            if (targetDiv && targetDiv !== APP_STATE.league) {
+                applyLeagueDivision(targetDiv);
+            }
             switchTab('tab-fanzone');
             const selA = document.getElementById('matchup-team-a');
             const selB = document.getElementById('matchup-team-b');
@@ -1023,7 +1039,7 @@ function renderHomeMatchupsBanner() {
             }
             if (typeof window.trackGaEvent === 'function') {
                 window.trackGaEvent('home_matchup_click', {
-                    league_div: APP_STATE.league,
+                    league_div: targetDiv || APP_STATE.league,
                     matchup: `${h} vs ${a}`
                 });
             }
@@ -1040,7 +1056,7 @@ function renderHomeMatchupsBanner() {
             switchTab('tab-fanzone');
             const leagueSel = document.getElementById('fanzone-sched-league');
             if (leagueSel) {
-                leagueSel.value = divJp;
+                leagueSel.value = 'all';
                 renderFanZoneScheduleTable();
             }
             setTimeout(() => {
@@ -1058,18 +1074,13 @@ let MILESTONE_EXPANDED = false;
 
 function syncHomeTopHighlightsLayout() {
     const row = document.getElementById('home-top-highlights-row');
-    const leftStack = document.getElementById('home-top-left-stack');
-    const bday = document.getElementById('home-birthday-banner');
     const matchups = document.getElementById('home-matchups-banner');
     const ms = document.getElementById('home-milestone-banner');
     if (!row) return;
-    const bdayVisible = Boolean(bday && !bday.hidden && bday.innerHTML.trim() !== '');
     const matchupsVisible = Boolean(matchups && !matchups.hidden && matchups.innerHTML.trim() !== '');
-    const leftVisible = bdayVisible || matchupsVisible;
     const msVisible = Boolean(ms && !ms.hidden && ms.innerHTML.trim() !== '');
-    if (leftStack) leftStack.hidden = !leftVisible;
-    row.hidden = !(leftVisible || msVisible);
-    row.classList.toggle('is-single-col', !(leftVisible && msVisible));
+    row.hidden = !(matchupsVisible || msVisible);
+    row.classList.toggle('is-single-col', !(matchupsVisible && msVisible));
 }
 
 function findPlayerObjAcrossDivisions(name) {
@@ -2996,8 +3007,8 @@ function renderKpiSummaryBar() {
                     val: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
                     unit: 'WIA+',
                     primary: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
-                    secondary: `BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])}`,
-                    heroSub: `BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])} / Net ${fmtSigned1(p['PBP_Net10'])}`
+                    secondary: '',
+                    heroSub: ''
                 };
             }
         },
@@ -3014,14 +3025,12 @@ function renderKpiSummaryBar() {
             list: wImpactU25Sorted.slice(0, 5),
             fmt: (p) => {
                 const wi = Number(p['W_IMPACT'] || 0);
-                const age = getPlayerAgeNumber(p);
-                const ageTxt = age !== null ? `${age}歳 / ` : '';
                 return {
                     val: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
                     unit: 'WIA+',
                     primary: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
-                    secondary: `${ageTxt}BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])}`,
-                    heroSub: `BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])} / Net ${fmtSigned1(p['PBP_Net10'])}`
+                    secondary: '',
+                    heroSub: ''
                 };
             }
         },
@@ -3046,8 +3055,8 @@ function renderKpiSummaryBar() {
                     val: `${wiStr}${refSuffix}`,
                     unit: 'WIA+',
                     primary: `${wiStr}${refSuffix}`,
-                    secondary: `BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])}`,
-                    heroSub: `BPM ${fmtSigned1(p['BPM'])} / On ${fmtSigned1(p['PBP_On10'])} / Net ${fmtSigned1(p['PBP_Net10'])}`,
+                    secondary: '',
+                    heroSub: '',
                     muted: !isQual
                 };
             }
@@ -3226,7 +3235,7 @@ function renderKpiSummaryBar() {
                     </div>
                     <div class="leaders-hero-stat">
                         <div class="leaders-hero-val" style="color:${heroValColor};">${crownSvg}<span>${heroVal.val}</span><small>${heroVal.unit}</small></div>
-                        <div class="leaders-hero-sub">${heroVal.heroSub}</div>
+                        ${heroVal.heroSub ? `<div class="leaders-hero-sub">${heroVal.heroSub}</div>` : ''}
                     </div>
                 </div>
             `;
@@ -3237,7 +3246,7 @@ function renderKpiSummaryBar() {
                 const val = cat.fmt(p);
                 const gamesTxt = cat.metaSuffix ? cat.metaSuffix(p) : `${p['出場試合数']}試合`;
                 const age = cat.showAge ? getPlayerAgeNumber(p) : null;
-                const ageTxt = (cat.isRookie && age !== null) ? ` (${age}歳)` : '';
+                const ageTxt = (cat.showAge && age !== null) ? ` (${age}歳)` : '';
                 const isQual = !cat.isRookie || Boolean(p['W_IMPACT_対象']);
                 const valColor = val.muted ? '#64748b' : cat.accent;
                 return `
@@ -3250,7 +3259,7 @@ function renderKpiSummaryBar() {
                         </div>
                         <div class="home-top5-val">
                             <div class="home-top5-primary" style="color:${valColor};">${val.primary}</div>
-                            <div class="home-top5-secondary">${val.secondary}</div>
+                            ${val.secondary ? `<div class="home-top5-secondary">${val.secondary}</div>` : ''}
                         </div>
                     </div>
                 `;
@@ -3878,14 +3887,18 @@ function renderPlayerProfileCard(player) {
                 <div class="profile-info-col">
                     <div class="profile-head-info">
                         <div class="profile-name-row">
-                            <h2 class="profile-name">${player['選手名']}</h2>
-                            ${posBadgeHtml}
-                            ${enNameHtml}
-                            ${wYearsHtml}
-                            <button type="button" class="btn-copy-player-url" data-copy-player="${escapeHtmlStr(player['選手名'])}" title="この選手のプロフィールURLをコピー">
-                                <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                                <span>URLをコピー</span>
-                            </button>
+                            <div class="profile-name-primary">
+                                <h2 class="profile-name">${player['選手名']}</h2>
+                                ${posBadgeHtml}
+                                ${enNameHtml}
+                            </div>
+                            <div class="profile-name-actions">
+                                ${wYearsHtml}
+                                <button type="button" class="btn-copy-player-url" data-copy-player="${escapeHtmlStr(player['選手名'])}" title="この選手のプロフィールURLをコピー">
+                                    <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                    <span>URLをコピー</span>
+                                </button>
+                            </div>
                         </div>
                         <div class="profile-team">
                             ${getTeamLogoHtml(player, 'team-logo-profile')}${player['チーム名']} | 出場: ${player['出場試合数']}試合 (先発 ${player['先発試合数']}試合 / ベンチ入り ${player['ベンチ入り試合数']}試合)

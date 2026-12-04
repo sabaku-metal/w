@@ -3107,10 +3107,62 @@ tr:hover {
     align-content: flex-start;
 }
 
+.profile-name-primary,
+.profile-name-actions {
+    display: contents;
+}
+
 @media (max-width: 860px) {
     .profile-details-row {
         grid-template-columns: 1fr;
         gap: 10px;
+    }
+}
+
+@media (max-width: 640px) {
+    .profile-identity {
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 10px;
+        row-gap: 6px;
+    }
+
+    .profile-identity .profile-avatar-wrap,
+    .profile-identity .profile-photo {
+        width: 64px;
+        height: 64px;
+    }
+
+    .profile-identity .profile-name-row {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        align-self: center;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+
+    .profile-identity .profile-name-primary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 3px 6px;
+        width: 100%;
+    }
+
+    .profile-identity .profile-name-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .profile-identity .profile-team {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        width: 100%;
+        margin-top: 4px;
     }
 }
 
@@ -5169,7 +5221,6 @@ tr:hover {
 
     .profile-identity {
         column-gap: 12px;
-        row-gap: 4px;
     }
 
     .profile-identity .profile-name-row {
@@ -6261,7 +6312,7 @@ body.french-casual-theme #tab-home .leaders-top5-card.is-emerald-original .leade
 }
 
 /* =========================================================================
-   3. 誕生日＆おすすめの対戦カード（左列2行1列）＆ 記録達成カウントダウン（右列）
+   3. 今週のバースデー（1行1列・全幅）＆ おすすめの対戦カード／記録達成カウントダウン（1行2列）
    ========================================================================= */
 body.french-casual-theme .home-top-highlights-row {
     display: grid;
@@ -6272,37 +6323,14 @@ body.french-casual-theme .home-top-highlights-row {
 }
 
 body.french-casual-theme .home-top-highlights-row[hidden],
-body.french-casual-theme .home-top-left-stack[hidden],
 body.french-casual-theme #home-birthday-banner[hidden],
 body.french-casual-theme #home-matchups-banner[hidden] {
     display: none !important;
 }
 
-body.french-casual-theme .home-top-left-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-}
-
-body.french-casual-theme .home-top-left-stack > #home-matchups-banner {
-    flex: 1 1 auto;
-}
-
 body.french-casual-theme .home-top-highlights-row.is-single-col,
 body.french-casual-theme .home-top-highlights-row:has(> [hidden]) {
     grid-template-columns: 1fr;
-}
-
-@media (max-width: 860px) {
-    body.french-casual-theme .home-top-highlights-row {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    body.french-casual-theme .home-top-left-stack {
-        gap: 12px;
-    }
 }
 
 body.french-casual-theme #home-matchups-banner,
@@ -6320,6 +6348,21 @@ body.french-casual-theme #home-milestone-banner {
     overflow: hidden;
     display: flex;
     flex-direction: column;
+}
+
+body.french-casual-theme #home-birthday-banner {
+    margin-bottom: 16px;
+}
+
+@media (max-width: 860px) {
+    body.french-casual-theme .home-top-highlights-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    body.french-casual-theme #home-birthday-banner {
+        margin-bottom: 12px;
+    }
 }
 
 body.french-casual-theme #home-milestone-banner[hidden] {
@@ -6438,6 +6481,36 @@ body.french-casual-theme #home-matchups-banner .home-matchup-card:hover {
     background: var(--fc-bg-subtle);
     border-color: var(--fc-primary);
     box-shadow: 0 4px 10px rgba(27, 39, 66, 0.1);
+}
+
+body.french-casual-theme #home-matchups-banner .home-matchup-card.is-future {
+    border-left-color: var(--fc-sage);
+}
+
+body.french-casual-theme #home-matchups-banner .home-matchup-card.is-future:hover {
+    border-color: var(--fc-sage);
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-div-badge {
+    flex: 0 0 auto;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-div-badge.is-premier {
+    background: var(--fc-primary-soft);
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-div-badge.is-future {
+    background: var(--fc-sage-soft);
+    border: 1px solid var(--fc-sage-border);
+    color: var(--fc-sage);
 }
 
 body.french-casual-theme #home-matchups-banner .home-mu-main {
