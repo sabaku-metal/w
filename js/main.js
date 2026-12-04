@@ -745,7 +745,7 @@ function getNearbyBirthdayPlayers(playersList, minDays = -2, maxDays = 7, refDat
         if (bestDiff >= minDays && bestDiff <= maxDays) {
             seen.add(name);
             let statusLabel = '';
-            if (bestDiff === 0) statusLabel = '🎉 TODAY!';
+            if (bestDiff === 0) statusLabel = 'TODAY';
             else if (bestDiff === 1) statusLabel = '明日';
             else if (bestDiff > 1) statusLabel = `あと${bestDiff}日`;
             else if (bestDiff === -1) statusLabel = '昨日';
@@ -805,21 +805,49 @@ function renderHomeBirthdayBanner() {
     const items = getNearbyBirthdayPlayers(allPlayers, -2, 7);
     if (items.length === 0) {
         banner.hidden = true;
+        banner.classList.remove('has-today-celebration');
         banner.innerHTML = '';
         syncHomeTopHighlightsLayout();
         return;
     }
 
-    const hasToday = items.some(x => x.isToday);
+    const todayItems = items.filter(x => x.isToday);
+    const otherItems = items.filter(x => !x.isToday);
+    const hasToday = todayItems.length > 0;
     banner.hidden = false;
+    banner.classList.toggle('has-today-celebration', hasToday);
+
+    const todayRibbonsHtml = hasToday ? `
+        <div class="bday-today-ribbons">
+            ${todayItems.map(item => {
+                const p = item.player;
+                const posText = p['ポジション'] ? ` / ${p['ポジション']}` : '';
+                return `
+                    <button type="button" class="bday-today-ribbon" data-bday-player="${escapeHtmlStr(p['選手名'])}" title="${escapeHtmlStr(p['選手名'])} (${escapeHtmlStr(p['チーム名'])}) の個人詳細を見る">
+                        <span class="bday-today-ribbon-badge notranslate" translate="no">${escapeHtmlStr(item.dateLabel)} TODAY</span>
+                        ${getPlayerPhotoHtml(p, 'birthday-avatar bday-ribbon-avatar')}
+                        <span class="bday-today-ribbon-name">${escapeHtmlStr(p['選手名'])}</span>
+                        <span class="bday-today-ribbon-team">${escapeHtmlStr(p['チーム名'])}${escapeHtmlStr(posText)}</span>
+                        <span class="bday-today-ribbon-script notranslate" translate="no">Happy Birthday</span>
+                    </button>
+                `;
+            }).join('')}
+        </div>
+    ` : '';
+
+    const otherChipsHtml = otherItems.length > 0 ? `
+        <div class="bday-chips-row">
+            ${renderBirthdayChipsHtml(otherItems)}
+        </div>
+    ` : '';
+
     banner.innerHTML = `
         <div class="bday-banner-head">
             <span class="bday-banner-title">${hasToday ? '本日お誕生日 ＆ 今週のバースデー選手' : '今週のバースデー選手'}</span>
             <span class="bday-banner-sub">全15チーム・前2日〜後7日 (${items.length}名)</span>
         </div>
-        <div class="bday-chips-row">
-            ${renderBirthdayChipsHtml(items)}
-        </div>
+        ${todayRibbonsHtml}
+        ${otherChipsHtml}
     `;
     banner.querySelectorAll('[data-bday-player]').forEach(btn => {
         btn.addEventListener('click', () => jumpToPlayerAcrossDivisions(btn.dataset.bdayPlayer));
@@ -1071,12 +1099,139 @@ function renderMilestoneChipHtml(item) {
     `;
 }
 
+const MILESTONE_ACHIEVED_WINDOW_DAYS = 8; // Wリーグ週末開催サイクルに合わせ、前節(金〜日)の達成を翌週末まで表示
+const MILESTONE_ACHIEVED_RULES = [
+    { key: 'pts', label: '得点', shortLabel: '得点', unit: '点', logKey: 'ポイント', targets: [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000] },
+    { key: 'tot', label: 'リバウンド', shortLabel: 'REB', unit: '本', logKey: 'トータルリバウンド数', targets: [300, 500, 1000, 1500, 2000, 2500] },
+    { key: 'ast', label: 'アシスト', shortLabel: 'AST', unit: '本', logKey: 'アシスト数', targets: [200, 300, 500, 1000, 1500, 2000] },
+    { key: 'p3m', label: '3P成功', shortLabel: '3P', unit: '本', logKey: '3P_成功', targets: [100, 200, 300, 400, 500] },
+    { key: 'stl', label: 'スティール', shortLabel: 'STL', unit: '本', logKey: 'スティール数', targets: [100, 200, 300, 400, 500] },
+    { key: 'blk', label: 'ブロック', shortLabel: 'BLK', unit: '本', logKey: 'ブロック数', targets: [100, 200, 300] },
+    { key: 'g',   label: '試合出場', shortLabel: '試合', unit: '試合', logKey: null, targets: [100, 150, 200, 250, 300, 350, 400] }
+];
+
+function extractRecentAchievedMilestones(windowDays = MILESTONE_ACHIEVED_WINDOW_DAYS) {
+    const bundle = APP_STATE.bundle || window.W_LEAGUE_BUNDLE;
+    if (!bundle) return [];
+
+    const now = new Date();
+    const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const parseYmd = (s) => {
+        const m = String(s || '').match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (!m) return null;
+        return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+    };
+
+    const grouped = new Map();
+    ['premier', 'future'].forEach(divKey => {
+        const players = bundle[divKey]?.players || [];
+        players.forEach(p => {
+            const career = p['キャリア通算'];
+            const rawLogs = p['試合ログ'] || [];
+            if (!career || rawLogs.length === 0) return;
+
+            const logs = rawLogs
+                .filter(g => Number(g['出場時間_分'] || 0) > 0)
+                .sort((a, b) => String(a['試合日'] || '').localeCompare(String(b['試合日'] || '')));
+            if (logs.length === 0) return;
+
+            MILESTONE_ACHIEVED_RULES.forEach(rule => {
+                const cur = Number(career[rule.key] || 0);
+                if (cur <= 0) return;
+                const getVal = (g) => rule.logKey ? Number(g[rule.logKey] || 0) : 1;
+                const seasonAdd = logs.reduce((acc, g) => acc + getVal(g), 0);
+                const prev = cur - seasonAdd;
+
+                rule.targets.forEach(tgt => {
+                    if (prev < tgt && tgt <= cur) {
+                        let running = prev;
+                        let crossGame = null;
+                        for (let i = 0; i < logs.length; i++) {
+                            running += getVal(logs[i]);
+                            if (running >= tgt) {
+                                crossGame = logs[i];
+                                break;
+                            }
+                        }
+                        if (!crossGame) return;
+                        const dtObj = parseYmd(crossGame['試合日']);
+                        if (!dtObj) return;
+                        const diffDays = Math.floor((todayMid - dtObj.getTime()) / 86400000);
+                        if (diffDays < 0 || diffDays > windowDays) return;
+
+                        const dateIso = String(crossGame['試合日'] || '');
+                        const shortDate = `${dtObj.getMonth() + 1}/${dtObj.getDate()}`;
+                        const dow = crossGame['曜日'] || '';
+                        const opp = crossGame['対戦相手'] || '';
+                        const gKey = `${p['選手名']}||${dateIso}`;
+                        if (!grouped.has(gKey)) {
+                            grouped.set(gKey, {
+                                name: p['選手名'],
+                                team: p['チーム名'],
+                                div: divKey,
+                                dateIso,
+                                shortDate,
+                                dow,
+                                opp,
+                                diffDays,
+                                records: []
+                            });
+                        }
+                        grouped.get(gKey).records.push({
+                            key: rule.key,
+                            target: tgt,
+                            label: rule.label,
+                            shortLabel: rule.shortLabel,
+                            unit: rule.unit
+                        });
+                    }
+                });
+            });
+        });
+    });
+
+    const list = Array.from(grouped.values());
+    list.sort((a, b) => {
+        if (b.dateIso !== a.dateIso) return b.dateIso.localeCompare(a.dateIso);
+        const maxA = Math.max(...a.records.map(r => r.target));
+        const maxB = Math.max(...b.records.map(r => r.target));
+        return maxB - maxA;
+    });
+    return list;
+}
+
+function renderAchievedMilestoneChipHtml(item) {
+    const pObj = findPlayerObjAcrossDivisions(item.name);
+    const avatarHtml = pObj ? getPlayerPhotoHtml(pObj, 'birthday-avatar') : '';
+    const nick = getTeamNickname(item.team);
+    const recText = item.records
+        .map(r => {
+            const num = Number(r.target).toLocaleString('ja-JP');
+            return r.key === 'p3m' ? `3P ${num}本` : `${num}${r.label}`;
+        })
+        .join('・');
+    const oppShort = item.opp ? ` vs ${getTeamNickname(item.opp)}` : '';
+    const dowText = item.dow ? `(${item.dow})` : '';
+    const tip = `${item.shortDate}${dowText}${oppShort} にて ${item.name}（${item.team}）が公式戦通算${recText}を達成`;
+
+    return `
+        <button type="button" class="ms-achieved-chip" data-ms-player="${escapeHtmlStr(item.name)}" title="${escapeHtmlStr(tip)}">
+            <span class="ms-ach-date">${escapeHtmlStr(item.shortDate)}</span>
+            ${avatarHtml}
+            <span class="ms-chip-name">${escapeHtmlStr(item.name)}</span>
+            <span class="ms-chip-team">${escapeHtmlStr(nick)}</span>
+            <span class="ms-ach-record">通算${escapeHtmlStr(recText)} 達成</span>
+        </button>
+    `;
+}
+
 function renderHomeMilestoneBanner() {
     const banner = document.getElementById('home-milestone-banner');
     if (!banner) return;
 
+    const achievedItems = extractRecentAchievedMilestones(MILESTONE_ACHIEVED_WINDOW_DAYS);
     const items = APP_STATE.bundle?.milestones || [];
-    if (!items.length) {
+    if (!items.length && !achievedItems.length) {
         banner.hidden = true;
         banner.innerHTML = '';
         syncHomeTopHighlightsLayout();
@@ -1090,15 +1245,36 @@ function renderHomeMilestoneBanner() {
         ? `<button type="button" class="ms-toggle-btn" id="ms-toggle-more-btn">${MILESTONE_EXPANDED ? '折りたたむ' : `他 ${hiddenCount}名を見る →`}</button>`
         : '';
 
+    const achievedZoneHtml = achievedItems.length > 0 ? `
+        <div class="ms-achieved-zone">
+            <div class="ms-achieved-head">
+                <span class="ms-achieved-head-left">
+                    <span class="ms-achieved-script notranslate" translate="no">Congratulations</span>
+                    <span class="ms-achieved-jp">記録達成おめでとう</span>
+                </span>
+                <span class="ms-achieved-period">直近${MILESTONE_ACHIEVED_WINDOW_DAYS}日間 (${achievedItems.length}件)</span>
+            </div>
+            <div class="ms-chips-row">
+                ${achievedItems.map(renderAchievedMilestoneChipHtml).join('')}
+            </div>
+        </div>
+        ${items.length > 0 ? '<div class="ms-countdown-divider">まもなく達成</div>' : ''}
+    ` : '';
+
+    const countdownHtml = items.length > 0 ? `
+        <div class="ms-chips-row">
+            ${visibleItems.map(renderMilestoneChipHtml).join('')}
+        </div>
+    ` : '';
+
     banner.hidden = false;
     banner.innerHTML = `
         <div class="ms-banner-head">
             <span class="ms-banner-title">記録達成カウントダウン</span>
             <span class="ms-banner-sub">全15チーム・公式戦通算 (${items.length}名)</span>
         </div>
-        <div class="ms-chips-row">
-            ${visibleItems.map(renderMilestoneChipHtml).join('')}
-        </div>
+        ${achievedZoneHtml}
+        ${countdownHtml}
         <div class="ms-footer-row">
             <button type="button" class="ms-club-jump-btn" id="ms-jump-club-btn">記録達成クラブはこちら →</button>
             ${moreBtnHtml}
