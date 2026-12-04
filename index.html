@@ -75,7 +75,7 @@
     <!-- Plotly.js (非ブロッキングdefer読込) -->
     <script defer src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612041230">
+    <link rel="stylesheet" href="css/style.css?v=202612041338">
     <!-- Google Analytics 4 (本番環境のみ自動有効化) -->
     <script src="js/analytics.js?v=202612041003"></script>
 </head>
@@ -103,7 +103,7 @@
                     </div>
                 </div>
                 <h1><a href="index.html" id="header-brand-home-link" class="brand-home-link" title="HOMEに戻る"><span class="brand-title-main">Wリーグ 観戦＆データガイド</span> <span class="brand-title-tail">ファンサイト</span></a></h1>
-                <p class="subtitle">最新ニュース・試合日程＆見どころから、選手プロフィール＆達成クラブ・全15チーム Play-by-Play 高度分析までをまとめた Wリーグ 応援ファンポータル</p>
+                <p class="subtitle">最新ニュース・試合日程＆見どころから、チーム順位・選手プロフィール＆公式戦通算達成クラブまでをまとめた Wリーグ 応援ファンポータル</p>
             </div>
             <div class="header-actions">
                 <div class="global-rule-toggle league-division-toggle" title="分析対象のディビジョン（Wリーグ プレミア / フューチャー）を切り替えます">
@@ -171,9 +171,11 @@
                     📊 分析：選手比較
                 </button>
                 -->
+                <!-- [一時非表示：後日復活予定]
                 <button class="tab-btn" data-tab="tab-pbp">
                     ⚡ 分析：起用・戦術
                 </button>
+                -->
                 <!-- iPad mini以下のアコーディオン内専用メニュー (ヒーブルール特化分析・用語集) -->
                 <div class="nav-accordion-extras">
                     <button type="button" class="tab-btn nav-extra-btn nav-extra-nba" data-tab="tab-nba">
@@ -407,8 +409,8 @@
                 </div>
             </div>
 
-            <!-- リーグ全体 選手ランキング & フルスタッツ一覧 -->
-            <div id="stats-player-ranking-section" class="card-section">
+            <!-- リーグ全体 選手ランキング & フルスタッツ一覧（一時非表示） -->
+            <div id="stats-player-ranking-section" class="card-section" hidden>
                 <div class="section-header">
                     <div>
                         <span class="french-kicker">League Leaders &amp; Full Stats</span>
@@ -1085,7 +1087,6 @@
                                 <th>BLK</th>
                                 <th>TO</th>
                                 <th>PF</th>
-                                <th title="単試合 WIA+（W-League Impact Analytics）">WIA+</th>
                                 <th>EFF</th>
                                 <th>会場 (開催都市)</th>
                             </tr>
@@ -1798,7 +1799,6 @@
                 <p>本サイトは JavaScript を有効にしてご利用ください。Wリーグ（バスケットボール女子日本リーグ）プレミア・フューチャー全15チームの順位表、試合日程＆見どころ、全登録選手のプロフィール・公式戦通算達成クラブ・試合別ログ、独自総合貢献度指標「WIA+」、および全試合 Play-by-Play 6軸高度分析を掲載しています。</p>
                 <p><strong>Wリーグ プレミア（8チーム）：</strong>富士通 レッドウェーブ / デンソー アイリス / ENEOSサンフラワーズ / トヨタ自動車 アンテロープス / シャンソン化粧品 シャンソンVマジック / トヨタ紡織 サンシャインラビッツ / 日立ハイテク クーガーズ / アイシン ウィングス</p>
                 <p><strong>Wリーグ フューチャー（7チーム）：</strong>三菱電機 コアラーズ / 東京羽田ヴィッキーズ / 山梨クィーンビーズ / プレステージインターナショナル アランマーレ / 新潟アルビレックスBBラビッツ / 広島イーグレッツ / SMBC TOKYO SOLUA</p>
-                <p><a href="notice.html">ご利用にあたって・注意事項を見る</a></p>
             </section>
         </noscript>
     </main>
@@ -1806,7 +1806,9 @@
     <footer class="app-footer">
         <div class="app-footer-inner">
             <span class="app-footer-brand">Wリーグ 観戦＆データガイド｜ファンサイト</span>
-            <a href="notice.html" class="header-disclaimer-note footer-guide-link" title="ご利用ガイド・注意事項・免責事項を開く">ご利用ガイド</a>
+            <button type="button" id="open-notice-btn" class="header-disclaimer-note footer-guide-link"
+                data-open-notice="true" aria-haspopup="dialog" aria-controls="notice-modal"
+                title="ご利用ガイド・注意事項・免責事項を開く">ご利用ガイド</button>
         </div>
     </footer>
     <!-- ページ最下部 マリンボーダー帯 -->
@@ -2140,9 +2142,150 @@
                 <p>あくまで一ファンの勝手な主観ではありますが、現在のWリーグは、選手や関係者の皆様が積み重ねている実力や努力にまだ十分に見合った環境・注目度ではないと感じることがあります。「微力ながら、観戦の面白さや選手の魅力を伝えることで何か力になれないか」——そんな想いから、本サイトを立ち上げました。</p>
                 <p>試合の振り返りや新たな注目選手との出会いなど、Wリーグを楽しむきっかけの一つになれば幸いです。Wリーグ、そして日本女子バスケットボールが、これからもより良く、多くの人に愛される舞台になっていくことを心から願っています。</p>
                 <div class="admin-msg-sign">
-                    <a href="notice.html" class="admin-msg-notice-link">ご利用にあたって・注意事項を見る</a>
+                    <button type="button" class="admin-msg-notice-link" data-open-notice="true">ご利用にあたって・注意事項を見る</button>
                     <span class="admin-msg-sign-name">管理人より</span>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ご利用にあたって・注意事項・免責事項モーダル
+         ========================================================= -->
+    <div id="notice-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content notice-modal-content" role="dialog" aria-modal="true"
+            aria-labelledby="notice-modal-title">
+            <div class="modal-header">
+                <div class="modal-title-stack">
+                    <span class="french-kicker">User Guide &amp; Disclaimer</span>
+                    <h2 id="notice-modal-title">ご利用にあたって・注意事項・免責事項</h2>
+                </div>
+                <button type="button" id="close-notice-btn" class="modal-close-btn" aria-label="閉じる">&times;</button>
+            </div>
+            <div class="modal-body notice-modal-body">
+                <div class="notice-lead-card">
+                    <span class="french-kicker">About This Guide</span>
+                    <p>
+                        本サイトは、バスケットボールと Wリーグを応援する<strong>一人のファンが個人で作成・公開している非公式の観戦＆データガイド</strong>です。
+                        観戦やデータ振り返りの楽しみを広げることを目的として、非営利で運営しています。以下の内容をご確認・ご了承のうえ、ご自由にお楽しみください。
+                    </p>
+                </div>
+
+                <section class="notice-card">
+                    <span class="french-kicker">Unofficial &amp; Non-Profit</span>
+                    <h3 class="notice-section-title">
+                        <span class="notice-num">1</span>
+                        運営スタンスについて（非公式・非営利）
+                    </h3>
+                    <ul class="notice-list">
+                        <li>本サイトは、一般社団法人バスケットボール女子日本リーグ（Wリーグ / WJBL）、各加盟チーム、選手、その他いかなる関係団体・企業にも<strong>一切所属していない、所属した経験もない一バスケファン</strong>が個人で運営・公開しています。</li>
+                        <li>利益を目的としたものではなく、Wリーグの魅力や観戦の面白さを深めるための<strong>非営利の個人ファンプロジェクト</strong>です。</li>
+                    </ul>
+                </section>
+
+                <section class="notice-card">
+                    <span class="french-kicker">Data Sources</span>
+                    <h3 class="notice-section-title">
+                        <span class="notice-num">2</span>
+                        データの取得方法について
+                    </h3>
+                    <p class="notice-text">
+                        本サイトで使用している試合スタッツや Play-by-Play 等のデータは、<strong>インターネット上で一般公開されている場所から、誰でも閲覧・取得できる方法</strong>をもとに独自に集計・整理しています。
+                    </p>
+                </section>
+
+                <section class="notice-card">
+                    <span class="french-kicker">Accuracy &amp; Original Metrics</span>
+                    <h3 class="notice-section-title">
+                        <span class="notice-num">3</span>
+                        データの正確性および独自指標について
+                    </h3>
+                    <ul class="notice-list">
+                        <li>集計・解析プログラムは、ボックススコアとの整合性チェック等を行い<strong>理論上誤りが生じない仕様</strong>を目指して設計・検証しておりますが、あくまで個人で運営・保守しているため、元データの修正・集計誤差・表記ゆれ・更新遅延等が含まれる可能性があります。あらかじめご了承のうえご利用ください。</li>
+                        <li>正式な記録・試合結果・選手情報等については、必ず <a href="https://www.wjbl.org/" target="_blank" rel="noopener noreferrer" class="notice-ext-link">Wリーグ（WJBL）公式サイト</a> や各チームの公式発表をご確認ください。</li>
+                        <li>本サイト内の「WIA+」「攻撃権創出」「守備的圧力」「堅実性」「NBA『ヒーブ・ルール』補正」などの一部指標は、本ツール独自の定義・アルゴリズムによって算出した参考値であり、公式記録の定義とは異なる場合があります。</li>
+                    </ul>
+                </section>
+
+                <section class="notice-card">
+                    <span class="french-kicker">Disclaimer</span>
+                    <h3 class="notice-section-title">
+                        <span class="notice-num danger">4</span>
+                        免責事項
+                    </h3>
+                    <p class="notice-text">
+                        本サイトの情報や機能のご利用、あるいはご利用いただけなかったことによって生じたいかなる不都合・トラブル・損害・不利益等についても、<strong>運営者は一切の責任を負いかねます</strong>。あらかじめご了承のうえ、ご自身の責任においてご利用ください。
+                    </p>
+                </section>
+
+                <section class="notice-card">
+                    <span class="french-kicker">Copyright &amp; Rights</span>
+                    <h3 class="notice-section-title">
+                        <span class="notice-num">5</span>
+                        著作権・商標・肖像権等への配慮について
+                    </h3>
+                    <ul class="notice-list">
+                        <li>本サイトに記載されているリーグ名・大会名・チーム名・選手名等の権利は、それぞれの関係団体・チーム・個人に帰属します。</li>
+                        <li>万が一、関係団体・チーム・選手ご本人様等より掲載内容の修正・削除・公開停止のご要望をいただいた場合は、内容を確認のうえ速やかに対応いたします。</li>
+                    </ul>
+                </section>
+
+                <section class="notice-card">
+                    <span class="french-kicker">SNS Sharing</span>
+                    <h3 class="notice-section-title">
+                        <span class="notice-num green">6</span>
+                        SNS での共有・引用について
+                    </h3>
+                    <ul class="notice-list">
+                        <li>観戦の感想やチーム・選手の応援、データ考察などとして、<strong>X（旧Twitter）等の SNS でのスクリーンショット共有・URL 紹介・引用は自由にご利用いただけます</strong>（事前連絡も不要です）。</li>
+                        <li>共有される際は、公式記録ではなく「非公式ツールによる集計値」である旨をご留意いただけると幸いです。</li>
+                        <li>なお、営利目的での無断転載・商用利用はご遠慮ください。</li>
+                    </ul>
+                </section>
+
+                <div class="notice-two-col">
+                    <section class="notice-card">
+                        <span class="french-kicker">Updates &amp; Availability</span>
+                        <h3 class="notice-section-title">
+                            <span class="notice-num">7</span>
+                            内容の変更・更新停止について
+                        </h3>
+                        <p class="notice-text">
+                            個人による趣味・ファン活動の一環として運営しているため、データの更新が遅れる場合や、予告なく表示内容・仕様の変更、一時停止、公開終了を行う場合があります。
+                        </p>
+                    </section>
+
+                    <section class="notice-card">
+                        <span class="french-kicker">Privacy &amp; Analytics</span>
+                        <h3 class="notice-section-title">
+                            <span class="notice-num">8</span>
+                            個人情報・アクセス解析について
+                        </h3>
+                        <p class="notice-text">
+                            本サイトはログイン機能を持たない静的サイトであり、閲覧者の氏名・メールアドレス等の個人を特定できる情報を収集・保存することはありません。
+                        </p>
+                        <p class="notice-text" style="margin-top: 8px;">
+                            なお、サイト改善および利用状況の把握を目的として、Google 社のアクセス解析ツール「Google Analytics（GA4）」を利用しています。トラフィックデータの収集には Cookie を使用しますが、データは匿名で収集されており、個人を特定するものではありません。ブラウザ設定で Cookie を無効にすることで収集を拒否することも可能です（詳細は <a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer" class="notice-ext-link">Google ポリシーと規約</a> をご確認ください）。
+                        </p>
+                    </section>
+                </div>
+
+                <section class="notice-card" style="margin-bottom: 0;">
+                    <span class="french-kicker">Contact</span>
+                    <h3 class="notice-section-title">
+                        <span class="notice-num">9</span>
+                        お問い合わせ・ご指摘窓口
+                    </h3>
+                    <p class="notice-text">
+                        データの誤りのご指摘などのご連絡につきましては、運営者の <strong>X（旧Twitter）のダイレクトメッセージ（DM）</strong> よりお気軽にご連絡ください。
+                    </p>
+                    <div class="notice-contact-actions">
+                        <a href="https://x.com/Sabaku_Metal" target="_blank" rel="noopener noreferrer" class="notice-x-btn">
+                            <span class="notice-x-logo" aria-hidden="true">𝕏</span>
+                            <span>@Sabaku_Metal へ連絡する ↗</span>
+                        </a>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
@@ -2158,7 +2301,7 @@
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
     <script src="js/data.js?v=202612041230"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612041312"></script>
+    <script src="js/main.js?v=202612041338"></script>
 </body>
 
 </html>

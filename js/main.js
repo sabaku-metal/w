@@ -318,6 +318,15 @@ function applyInitialUrlParams() {
                 }
             }, 60);
         }
+        const wantsNotice = params.has('notice')
+            || location.hash.toLowerCase() === '#notice';
+        if (wantsNotice) {
+            setTimeout(() => {
+                if (typeof window.openNoticeModal === 'function') {
+                    window.openNoticeModal();
+                }
+            }, 60);
+        }
     } catch (_) { }
 }
 
@@ -1145,6 +1154,8 @@ function bindGlobalEvents() {
     const adminMsgModal = document.getElementById('admin-msg-modal');
     const openAdminMsgBtn = document.getElementById('open-admin-msg-btn');
     const closeAdminMsgBtn = document.getElementById('close-admin-msg-btn');
+    const noticeModal = document.getElementById('notice-modal');
+    const closeNoticeBtn = document.getElementById('close-notice-btn');
 
     // ページトップへ戻るボタン
     const backToTopBtn = document.getElementById('back-to-top-btn');
@@ -1184,6 +1195,10 @@ function bindGlobalEvents() {
             adminMsgModal.classList.remove('open');
             adminMsgModal.setAttribute('aria-hidden', 'true');
         }
+        if (noticeModal && noticeModal.classList.contains('open')) {
+            noticeModal.classList.remove('open');
+            noticeModal.setAttribute('aria-hidden', 'true');
+        }
         glossaryModal.classList.add('open');
         glossaryModal.setAttribute('aria-hidden', 'false');
         closeMobileNavAccordion();
@@ -1200,6 +1215,10 @@ function bindGlobalEvents() {
             wimpactModal.classList.remove('open');
             wimpactModal.setAttribute('aria-hidden', 'true');
         }
+        if (noticeModal && noticeModal.classList.contains('open')) {
+            noticeModal.classList.remove('open');
+            noticeModal.setAttribute('aria-hidden', 'true');
+        }
         adminMsgModal.classList.add('open');
         adminMsgModal.setAttribute('aria-hidden', 'false');
         closeMobileNavAccordion();
@@ -1215,6 +1234,48 @@ function bindGlobalEvents() {
         syncUrlQuery();
     };
     window.openAdminMsgModal = openAdminMsgModal;
+
+    const openNoticeModal = () => {
+        if (!noticeModal) return;
+        if (glossaryModal && glossaryModal.classList.contains('open')) {
+            glossaryModal.classList.remove('open');
+            glossaryModal.setAttribute('aria-hidden', 'true');
+        }
+        if (wimpactModal && wimpactModal.classList.contains('open')) {
+            wimpactModal.classList.remove('open');
+            wimpactModal.setAttribute('aria-hidden', 'true');
+        }
+        if (adminMsgModal && adminMsgModal.classList.contains('open')) {
+            adminMsgModal.classList.remove('open');
+            adminMsgModal.setAttribute('aria-hidden', 'true');
+        }
+        noticeModal.classList.add('open');
+        noticeModal.setAttribute('aria-hidden', 'false');
+        closeMobileNavAccordion();
+        if (typeof window.trackGaEvent === 'function') {
+            window.trackGaEvent('notice_modal_open');
+        }
+    };
+
+    const closeNoticeModal = () => {
+        if (!noticeModal) return;
+        noticeModal.classList.remove('open');
+        noticeModal.setAttribute('aria-hidden', 'true');
+        syncUrlQuery();
+    };
+    window.openNoticeModal = openNoticeModal;
+
+    if (noticeModal) {
+        document.querySelectorAll('[data-open-notice]').forEach(btn => {
+            btn.addEventListener('click', openNoticeModal);
+        });
+        if (closeNoticeBtn) {
+            closeNoticeBtn.addEventListener('click', closeNoticeModal);
+        }
+        noticeModal.addEventListener('click', (e) => {
+            if (e.target === noticeModal) closeNoticeModal();
+        });
+    }
 
     const brandHomeLink = document.getElementById('header-brand-home-link');
     if (brandHomeLink) {
@@ -1274,6 +1335,9 @@ function bindGlobalEvents() {
             }
             if (e.key === 'Escape' && adminMsgModal && adminMsgModal.classList.contains('open')) {
                 closeAdminMsgModal();
+            }
+            if (e.key === 'Escape' && noticeModal && noticeModal.classList.contains('open')) {
+                closeNoticeModal();
             }
         });
     }
@@ -2262,6 +2326,11 @@ function openWimpactDetailModal() {
     if (adminMsgModal && adminMsgModal.classList.contains('open')) {
         adminMsgModal.classList.remove('open');
         adminMsgModal.setAttribute('aria-hidden', 'true');
+    }
+    const noticeModal = document.getElementById('notice-modal');
+    if (noticeModal && noticeModal.classList.contains('open')) {
+        noticeModal.classList.remove('open');
+        noticeModal.setAttribute('aria-hidden', 'true');
     }
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
