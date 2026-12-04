@@ -6853,22 +6853,22 @@ function initFanZoneSelects() {
         schedTeamSel.innerHTML = `<option value="all">すべてのチーム</option>`;
         if (premTeams.length > 0) {
             const grpP = document.createElement('optgroup');
-            grpP.label = '🏆 Wリーグ プレミア';
+            grpP.label = 'Wリーグ プレミア';
             premTeams.forEach(t => {
                 const opt = document.createElement('option');
                 opt.value = t;
-                opt.textContent = t;
+                opt.textContent = getTeamNickname(t);
                 grpP.appendChild(opt);
             });
             schedTeamSel.appendChild(grpP);
         }
         if (futTeams.length > 0) {
             const grpF = document.createElement('optgroup');
-            grpF.label = '🌱 Wリーグ フューチャー';
+            grpF.label = 'Wリーグ フューチャー';
             futTeams.forEach(t => {
                 const opt = document.createElement('option');
                 opt.value = t;
-                opt.textContent = t;
+                opt.textContent = getTeamNickname(t);
                 grpF.appendChild(opt);
             });
             schedTeamSel.appendChild(grpF);

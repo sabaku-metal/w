@@ -4617,6 +4617,8 @@ tr:hover {
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
+    max-width: 100%;
+    padding: 8px 10px;
 }
 
 .schedule-filters label {
@@ -4626,6 +4628,13 @@ tr:hover {
     display: flex;
     align-items: center;
     gap: 5px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.schedule-filters select {
+    max-width: 100%;
+    min-width: 0;
 }
 
 .tipoff-pill {
