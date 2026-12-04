@@ -9745,9 +9745,11 @@ body.french-casual-theme .notice-x-logo {
 }
 
 /* =========================================================================
-   文字サイズ切替（中 / 大）
+   文字サイズ切替（M / L / XL）
    ========================================================================= */
 body.french-casual-theme .font-size-toggle .pill-font-size span {
+    font-family: var(--fc-font-en-ui);
+    letter-spacing: 0.04em;
     min-width: 28px;
     text-align: center;
     padding-left: 8px;
@@ -9964,4 +9966,217 @@ body.french-casual-theme.font-size-large select,
 body.french-casual-theme.font-size-large .ranking-controls label,
 body.french-casual-theme.font-size-large .schedule-filters label {
     font-size: 14px;
+}
+
+/* 文字サイズ：XL（特大） */
+body.french-casual-theme.font-size-xlarge {
+    font-size: 19px;
+    line-height: 1.7;
+}
+
+body.french-casual-theme.font-size-xlarge .subtitle {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-xlarge .tab-btn {
+    font-size: 16.5px;
+}
+
+body.french-casual-theme.font-size-xlarge .section-title {
+    font-size: 23.5px;
+}
+
+body.french-casual-theme.font-size-xlarge .section-desc {
+    font-size: 16.5px;
+    line-height: 1.75;
+}
+
+body.french-casual-theme.font-size-xlarge .hqs-input {
+    font-size: 17px;
+}
+
+body.french-casual-theme.font-size-xlarge .hqs-name {
+    font-size: 17px;
+}
+
+body.french-casual-theme.font-size-xlarge .hqs-meta {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-xlarge #home-matchups-banner .matchups-banner-title,
+body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-banner-title,
+body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-banner-title {
+    font-size: 20px;
+}
+
+body.french-casual-theme.font-size-xlarge #home-matchups-banner .matchups-banner-sub,
+body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-banner-sub,
+body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-banner-sub {
+    font-size: 14px;
+}
+
+body.french-casual-theme.font-size-xlarge #home-matchups-banner .home-mu-name {
+    font-size: 17px;
+}
+
+body.french-casual-theme.font-size-xlarge #home-matchups-banner .home-mu-rank {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-xlarge #home-matchups-banner .home-mu-meta {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-xlarge #home-matchups-banner .home-mu-cta,
+body.french-casual-theme.font-size-xlarge #home-matchups-banner .home-matchups-all-btn,
+body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-club-jump-btn,
+body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-toggle-btn {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-chip,
+body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-chip {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-chip-team,
+body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-status-badge,
+body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-chip-team,
+body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-chip-record,
+body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-status-badge {
+    font-size: 14px;
+}
+
+body.french-casual-theme.font-size-xlarge .news-item-title {
+    font-size: 18px;
+}
+
+body.french-casual-theme.font-size-xlarge .news-item-meta,
+body.french-casual-theme.font-size-xlarge .news-filter-btn,
+body.french-casual-theme.font-size-xlarge .news-x-pill,
+body.french-casual-theme.font-size-xlarge .news-updated-pill {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-xlarge .leader-cat-title {
+    font-size: 17px;
+}
+
+body.french-casual-theme.font-size-xlarge .leader-top1-name {
+    font-size: 20px;
+}
+
+body.french-casual-theme.font-size-xlarge .leader-top1-val {
+    font-size: 31px;
+}
+
+body.french-casual-theme.font-size-xlarge .leader-row-name,
+body.french-casual-theme.font-size-xlarge .leader-row-val,
+body.french-casual-theme.font-size-xlarge .home-top5-name,
+body.french-casual-theme.font-size-xlarge .home-top5-val {
+    font-size: 17px;
+}
+
+body.french-casual-theme.font-size-xlarge .leader-row-team,
+body.french-casual-theme.font-size-xlarge .leader-top1-team,
+body.french-casual-theme.font-size-xlarge .home-top5-sub,
+body.french-casual-theme.font-size-xlarge .home-top5-team,
+body.french-casual-theme.font-size-xlarge .home-top5-more-btn {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-xlarge .home-stats-cta-title {
+    font-size: 21px;
+}
+
+body.french-casual-theme.font-size-xlarge .home-stats-cta-desc {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-xlarge table th {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-xlarge table td {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-xlarge .profile-name {
+    font-size: 29px;
+}
+
+body.french-casual-theme.font-size-xlarge .profile-team {
+    font-size: 17.5px;
+}
+
+body.french-casual-theme.font-size-xlarge .profile-meta-item,
+body.french-casual-theme.font-size-xlarge .profile-bio-item,
+body.french-casual-theme.font-size-xlarge .profile-bio-grid {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-xlarge .profile-kpi-label {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-xlarge .profile-kpi-val {
+    font-size: 27px;
+}
+
+body.french-casual-theme.font-size-xlarge .pcb-title {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-xlarge .career-ticket-badge {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-xlarge .career-club-tab,
+body.french-casual-theme.font-size-xlarge .career-club-scope-btn,
+body.french-casual-theme.font-size-xlarge .career-club-member-chip {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-xlarge .career-club-tier-title {
+    font-size: 18.5px;
+}
+
+body.french-casual-theme.font-size-xlarge .career-club-footnote {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-xlarge .matchup-overview-box,
+body.french-casual-theme.font-size-xlarge .matchup-player-card,
+body.french-casual-theme.font-size-xlarge .storyline-item,
+body.french-casual-theme.font-size-xlarge .similar-player-card {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-xlarge .pbp-subtitle {
+    font-size: 18px;
+}
+
+body.french-casual-theme.font-size-xlarge .admin-msg-body,
+body.french-casual-theme.font-size-xlarge .notice-text,
+body.french-casual-theme.font-size-xlarge .notice-list li,
+body.french-casual-theme.font-size-xlarge .glossary-item-card p,
+body.french-casual-theme.font-size-xlarge .wimpact-lead-box p {
+    font-size: 18px;
+    line-height: 2;
+}
+
+body.french-casual-theme.font-size-xlarge .notice-section-title,
+body.french-casual-theme.font-size-xlarge .glossary-cat-title {
+    font-size: 19px;
+}
+
+body.french-casual-theme.font-size-xlarge .glossary-table th,
+body.french-casual-theme.font-size-xlarge .glossary-table td {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-xlarge select,
+body.french-casual-theme.font-size-xlarge .ranking-controls label,
+body.french-casual-theme.font-size-xlarge .schedule-filters label {
+    font-size: 15.5px;
 }

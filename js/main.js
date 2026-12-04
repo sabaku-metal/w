@@ -1344,11 +1344,12 @@ function bindGlobalEvents() {
         });
     });
 
-    // 文字サイズ切替 (中 / 大・localStorage保存)
+    // 文字サイズ切替 (M / L / XL・localStorage保存)
     const FONT_SIZE_KEY = 'w_league_font_size';
     const applyFontSize = (size, persist = false) => {
-        const normalized = size === 'large' ? 'large' : 'medium';
+        const normalized = (size === 'large' || size === 'xlarge') ? size : 'medium';
         document.body.classList.toggle('font-size-large', normalized === 'large');
+        document.body.classList.toggle('font-size-xlarge', normalized === 'xlarge');
         document.querySelectorAll('input[name="font_size"]').forEach(r => {
             r.checked = (r.value === normalized);
         });
@@ -1365,7 +1366,7 @@ function bindGlobalEvents() {
     };
     try {
         const savedSize = localStorage.getItem(FONT_SIZE_KEY);
-        if (savedSize === 'large' || savedSize === 'medium') {
+        if (savedSize === 'medium' || savedSize === 'large' || savedSize === 'xlarge') {
             applyFontSize(savedSize, false);
         }
     } catch (_) { }

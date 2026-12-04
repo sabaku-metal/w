@@ -75,7 +75,7 @@
     <!-- Plotly.js (非ブロッキングdefer読込) -->
     <script defer src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612041615">
+    <link rel="stylesheet" href="css/style.css?v=202612041620">
     <!-- Google Analytics 4 (本番環境のみ自動有効化) -->
     <script src="js/analytics.js?v=202612041003"></script>
 </head>
@@ -129,15 +129,19 @@
                             <span>NBAルール</span>
                         </label>
                     </div>
-                    <div class="global-rule-toggle font-size-toggle" role="group" aria-label="文字サイズ切替" title="サイト全体の文字サイズを切り替えます">
+                    <div class="global-rule-toggle font-size-toggle" role="group" aria-label="文字サイズ切替" title="サイト全体の文字サイズを切り替えます（M：標準 / L：大きめ / XL：特大）">
                         <span class="toggle-label">文字サイズ:</span>
-                        <label class="pill-radio pill-font-size">
+                        <label class="pill-radio pill-font-size" title="文字サイズ：標準（M）">
                             <input type="radio" name="font_size" value="medium" checked>
-                            <span>中</span>
+                            <span>M</span>
                         </label>
-                        <label class="pill-radio pill-font-size">
+                        <label class="pill-radio pill-font-size" title="文字サイズ：大きめ（L）">
                             <input type="radio" name="font_size" value="large">
-                            <span>大</span>
+                            <span>L</span>
+                        </label>
+                        <label class="pill-radio pill-font-size" title="文字サイズ：特大（XL）">
+                            <input type="radio" name="font_size" value="xlarge">
+                            <span>XL</span>
                         </label>
                     </div>
                     <div class="csv-upload-box">
@@ -2323,7 +2327,7 @@
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
     <script src="js/data.js?v=202612041230"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612041615"></script>
+    <script src="js/main.js?v=202612041620"></script>
 </body>
 
 </html>
