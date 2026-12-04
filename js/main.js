@@ -3285,27 +3285,27 @@ function renderPlayerProfileCard(player) {
             <div class="stat-pill">
                 <div class="s-label">平均得点 (PPG)</div>
                 <div class="s-val">${player['ポイント'].toFixed(1)}</div>
-                <div class="s-rank">${getLeagueRank(player, 'ポイント')} (通算 ${player['通算']['ポイント']}点)</div>
+                <div class="s-rank">通算 ${player['通算']['ポイント']}点</div>
             </div>
             <div class="stat-pill">
                 <div class="s-label">リバウンド (RPG)</div>
                 <div class="s-val">${player['トータルリバウンド数'].toFixed(1)}</div>
-                <div class="s-rank">${getLeagueRank(player, 'トータルリバウンド数')} (OR ${player['オフェンスリバウンド数'].toFixed(1)} / DR ${player['ディフェンスリバウンド数'].toFixed(1)})</div>
+                <div class="s-rank">OR ${player['オフェンスリバウンド数'].toFixed(1)} / DR ${player['ディフェンスリバウンド数'].toFixed(1)}</div>
             </div>
             <div class="stat-pill">
                 <div class="s-label">アシスト (APG)</div>
                 <div class="s-val">${player['アシスト数'].toFixed(1)}</div>
-                <div class="s-rank">${getLeagueRank(player, 'アシスト数')} (AST/TO ${player['AST_TO'].toFixed(2)})</div>
+                <div class="s-rank">AST/TO ${player['AST_TO'].toFixed(2)}</div>
             </div>
             <div class="stat-pill">
                 <div class="s-label">出場時間 (MPG)</div>
                 <div class="s-val">${player['出場時間_分'].toFixed(1)}<small>分</small></div>
-                <div class="s-rank">${getLeagueRank(player, '出場時間_分')} (40分換算 ${player['PTS_per40'].toFixed(1)}点)</div>
+                <div class="s-rank">40分換算 ${player['PTS_per40'].toFixed(1)}点</div>
             </div>
             <div class="stat-pill">
                 <div class="s-label">有効FG率 (eFG%)</div>
                 <div class="s-val">${efgVal.toFixed(1)}%</div>
-                <div class="s-rank">${getLeagueRank(player, 'eFG%')} (TS% ${tsVal.toFixed(1)}%)</div>
+                <div class="s-rank">TS% ${tsVal.toFixed(1)}%</div>
             </div>
             <div class="stat-pill">
                 <div class="s-label">3P成功率</div>
@@ -3315,12 +3315,12 @@ function renderPlayerProfileCard(player) {
             <div class="stat-pill">
                 <div class="s-label">守備的圧力 / 攻撃権創出</div>
                 <div class="s-val">${player['守備的圧力'].toFixed(1)} / ${player['攻撃権創出'].toFixed(1)}</div>
-                <div class="s-rank">${getLeagueRank(player, '守備的圧力')}</div>
+                <div class="s-rank">STL ${player['スティール数'].toFixed(1)} / BLK ${player['ブロック数'].toFixed(1)}</div>
             </div>
             <div class="stat-pill">
                 <div class="s-label">総合貢献度 (WIA+)</div>
                 <div class="s-val">${wiaText}</div>
-                <div class="s-rank">${wiaRankLabel} (堅実性 ${player['堅実性'].toFixed(2)})</div>
+                <div class="s-rank">堅実性 ${player['堅実性'].toFixed(2)}</div>
             </div>
         </div>
     `;
