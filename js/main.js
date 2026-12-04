@@ -301,7 +301,7 @@ function applyInitialUrlParams() {
             return;
         }
         const reqTab = (params.get('tab') || '').trim().toLowerCase();
-        if (reqTab) {
+        if (reqTab && reqTab !== 'compare' && reqTab !== 'tab-compare') {
             const fullId = reqTab.startsWith('tab-') ? reqTab : `tab-${reqTab}`;
             if (document.getElementById(fullId)) {
                 switchTab(fullId);
@@ -330,7 +330,7 @@ function buildPlayerShareUrl(playerName) {
 
 const SEO_SITE_ORIGIN = 'https://sabaku-metal.github.io/w/';
 const SEO_BASE_TITLE = 'Wリーグ 観戦＆データガイド｜ファンサイト';
-const SEO_BASE_DESC = 'Wリーグ（プレミア・フューチャー）2026-27シーズンの最新ニュース・試合日程＆見どころ・チーム順位・選手プロフィール＆公式戦通算達成クラブ・選手比較・全15チーム Play-by-Play 高度分析をまとめた Wリーグ 応援ファンポータル。';
+const SEO_BASE_DESC = 'Wリーグ（プレミア・フューチャー）2026-27シーズンの最新ニュース・試合日程＆見どころ・チーム順位・選手プロフィール＆公式戦通算達成クラブ・全15チーム Play-by-Play 高度分析をまとめた Wリーグ 応援ファンポータル。';
 
 function updateSeoMetadata() {
     const tab = APP_STATE.activeTab || 'tab-home';
