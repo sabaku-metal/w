@@ -2351,7 +2351,7 @@ function populateSelectMenus() {
     teams.forEach(t => {
         const opt = document.createElement('option');
         opt.value = t;
-        opt.textContent = t;
+        opt.textContent = getTeamNickname(t);
         teamSelect.appendChild(opt);
     });
 
@@ -2414,7 +2414,7 @@ function populateSelectMenus() {
     teams.forEach(t => {
         const opt = document.createElement('option');
         opt.value = t;
-        opt.textContent = t;
+        opt.textContent = getTeamNickname(t);
         detailTeamFilter.appendChild(opt);
     });
 
@@ -2426,7 +2426,7 @@ function populateSelectMenus() {
     teams.forEach(t => {
         const opt = document.createElement('option');
         opt.value = t;
-        opt.textContent = t;
+        opt.textContent = getTeamNickname(t);
         teamLogSelect.appendChild(opt);
     });
 
@@ -2438,7 +2438,7 @@ function populateSelectMenus() {
             teams.forEach(t => {
                 const opt = document.createElement('option');
                 opt.value = t;
-                opt.textContent = t;
+                opt.textContent = getTeamNickname(t);
                 sel.appendChild(opt);
             });
         }
@@ -5605,7 +5605,7 @@ function populatePbpQuickSwitchSelect() {
         PBP_TEAM_CATALOG.filter(t => t.division === g.div).forEach(team => {
             const opt = document.createElement('option');
             opt.value = team.slug;
-            opt.textContent = `${team.nickname}（${team.name}）`;
+            opt.textContent = team.nickname;
             optgroup.appendChild(opt);
         });
         sel.appendChild(optgroup);
@@ -6805,12 +6805,12 @@ function initFanZoneSelects() {
         teams.forEach((t) => {
             const opt1 = document.createElement('option');
             opt1.value = t;
-            opt1.textContent = t;
+            opt1.textContent = getTeamNickname(t);
             teamA.appendChild(opt1);
 
             const opt2 = document.createElement('option');
             opt2.value = t;
-            opt2.textContent = t;
+            opt2.textContent = getTeamNickname(t);
             teamB.appendChild(opt2);
         });
         if (teams.length >= 2) {
