@@ -3380,12 +3380,12 @@ function renderPlayerProfileCard(player) {
             <div class="stat-pill">
                 <div class="s-label">守備的圧力 / 攻撃権創出</div>
                 <div class="s-val">${player['守備的圧力'].toFixed(1)} / ${player['攻撃権創出'].toFixed(1)}</div>
-                <div class="s-rank">STL ${player['スティール数'].toFixed(1)} / BLK ${player['ブロック数'].toFixed(1)}</div>
+                <div class="s-rank">堅実性 ${player['堅実性'].toFixed(2)}</div>
             </div>
             <div class="stat-pill">
-                <div class="s-label">総合貢献度 (WIA+)</div>
-                <div class="s-val">${wiaText}</div>
-                <div class="s-rank">堅実性 ${player['堅実性'].toFixed(2)}</div>
+                <div class="s-label">スティール / ブロック</div>
+                <div class="s-val">${player['スティール数'].toFixed(1)} / ${player['ブロック数'].toFixed(1)}</div>
+                <div class="s-rank">通算 STL ${player['通算']['スティール数']} / BLK ${player['通算']['ブロック数']}</div>
             </div>
         </div>
     `;
@@ -3909,22 +3909,14 @@ function renderPlayerGameLogTable(player) {
             ? `<span class="venue-tag">📍${g['会場名']}${g['開催都市'] ? ` <small style="color:#64748b;">(${g['開催都市']})</small>` : ''}</span>`
             : '<span style="color:#94a3b8;">-</span>';
         const haBadge = g['ホームアウェイ']
-            ? `<span style="font-size:10.5px; font-weight:800; padding:1px 5px; border-radius:4px; margin-right:4px; background:${g['ホームアウェイ'] === 'HOME' ? '#dbeafe; color:#1e40af;' : '#f1f5f9; color:#475569;'}">${g['ホームアウェイ']}</span>`
+            ? `<span style="font-size:10.5px; font-weight:800; padding:1px 5px; border-radius:4px; margin-right:4px; background:${g['ホームアウェイ'] === 'HOME' ? '#FAF5EB; color:#1B2742;' : '#F4F1EA; color:#4B5870;'}">${g['ホームアウェイ']}</span>`
             : '';
-        let wImpactCell = '<td style="color:#94a3b8;">-</td>';
-        if (g['W_IMPACT'] !== null && g['W_IMPACT'] !== undefined && !Number.isNaN(Number(g['W_IMPACT']))) {
-            const wiVal = Number(g['W_IMPACT']);
-            const wiSign = wiVal >= 0 ? '+' : '';
-            const wiColor = wiVal > 0 ? '#9E7E45' : (wiVal < 0 ? '#64748b' : '#475569');
-            const wiWeight = wiVal > 0 ? '700' : '600';
-            wImpactCell = `<td style="font-weight:${wiWeight}; color:${wiColor};" title="単試合 WIA+（BPM 2.0 × PBP）">${wiSign}${wiVal.toFixed(2)}</td>`;
-        }
 
         tr.innerHTML = `
             <td>${g['試合日']}${weekLabel}</td>
             <td style="text-align:left;">${haBadge}${g['対戦相手']}</td>
             <td style="text-align:center;"><span class="wl-badge ${wlClass}">${g['勝敗']} ${g['スコア']}</span></td>
-            <td style="text-align:center;">${g['先発'] ? '★先発' : (g['出場フラグ'] ? 'ベンチ' : 'DNP')}</td>
+            <td style="text-align:center;">${g['先発'] ? '★先発' : (g['出場フラグ'] ? '途中出場' : 'ベンチ入り')}</td>
             <td>${g['出場時間']}</td>
             <td style="font-weight:800;">${g['ポイント']}</td>
             <td>${g['2ポイント']} (${g['2P%'].toFixed(0)}%)</td>
@@ -3941,7 +3933,6 @@ function renderPlayerGameLogTable(player) {
             <td>${g['ブロック数']}</td>
             <td>${g['ターンオーバー数']}</td>
             <td>${g['ファウル数']}</td>
-            ${wImpactCell}
             <td style="font-weight:700;">${g['EFF']}</td>
             <td style="text-align:left;">${venueLabel}</td>
         `;
@@ -6986,13 +6977,13 @@ function renderClutchSection() {
     if (cPlayers.length === 0) {
         pTbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:18px; color:#64748b;">該当するクラッチタイム記録がありません</td></tr>`;
     } else {
-        cPlayers.slice(0, 30).forEach((cp, idx) => {
+        cPlayers.slice(0, 10).forEach((cp, idx) => {
             const pObj = APP_STATE.players.find(p => p['選手名'] === cp['選手名'] && p['チーム名'] === cp['チーム名']) || {
                 '選手名': cp['選手名'],
                 'チーム名': cp['チーム名'],
                 '背番号': cp['背番号']
             };
-            const pmCls = cp['plus_minus'] > 0 ? 'diff-pos' : (cp['plus_minus'] < 0 ? 'diff-neg' : '');
+            const pmCls = cp['plus_minus'] > 0 ? 'diff-pos' : '';
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td style="text-align:center; font-weight:800;">${idx + 1}</td>
@@ -7246,7 +7237,7 @@ function renderSixthManSection() {
     });
 
     tbody.innerHTML = '';
-    benchList.slice(0, 20).forEach((item, idx) => {
+    benchList.slice(0, 10).forEach((item, idx) => {
         const p = item.player;
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -7332,7 +7323,7 @@ function renderPositionAndSizeSection() {
     }
 
     tbody.innerHTML = '';
-    pool.slice(0, 15).forEach((p, idx) => {
+    pool.slice(0, 8).forEach((p, idx) => {
         const age = parseAgeYears(p['生年月日']);
         const wiVal = p['W_IMPACT'];
         const hasWi = wiVal !== null && wiVal !== undefined && !Number.isNaN(Number(wiVal));
