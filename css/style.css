@@ -10176,3 +10176,36 @@ body.french-casual-theme.font-size-xlarge .ranking-controls label,
 body.french-casual-theme.font-size-xlarge .schedule-filters label {
     font-size: 15.5px;
 }
+
+/* =========================================================================
+   言語切替（JP / EN）＆ Google翻訳ウィジェット非表示制御
+   ========================================================================= */
+body.french-casual-theme .lang-toggle .pill-lang span {
+    font-family: var(--fc-font-en-ui);
+    letter-spacing: 0.05em;
+    min-width: 30px;
+    text-align: center;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.gt-hidden-host,
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+iframe.skiptranslate,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.goog-te-spinner-pos {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+body {
+    top: 0 !important;
+}
+
+font.VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}

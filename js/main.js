@@ -1376,6 +1376,58 @@ function bindGlobalEvents() {
         });
     });
 
+    // 言語切替 (JP / EN・EN押下時のみ辞書＆Google翻訳をオンデマンド読込)
+    const LANG_KEY = 'w_league_lang';
+    const I18N_SCRIPT_VER = '202612041655';
+    window.APP_STATE = APP_STATE;
+    const syncLangRadios = (lang) => {
+        document.querySelectorAll('input[name="site_lang"]').forEach(r => {
+            r.checked = (r.value === lang);
+        });
+    };
+    const loadAndEnableEn = () => {
+        if (window.W_LEAGUE_EN_I18N) {
+            window.W_LEAGUE_EN_I18N.enable();
+            return;
+        }
+        let sc = document.getElementById('w-i18n-en-script');
+        if (sc) return;
+        sc = document.createElement('script');
+        sc.id = 'w-i18n-en-script';
+        sc.src = `js/i18n_en.js?v=${I18N_SCRIPT_VER}`;
+        sc.onload = () => {
+            if (window.W_LEAGUE_EN_I18N) window.W_LEAGUE_EN_I18N.enable();
+        };
+        document.head.appendChild(sc);
+    };
+    const applySiteLang = (lang, persist = false) => {
+        const normalized = lang === 'en' ? 'en' : 'ja';
+        syncLangRadios(normalized);
+        if (persist) {
+            try { localStorage.setItem(LANG_KEY, normalized); } catch (_) { }
+            if (typeof window.trackGaEvent === 'function') {
+                window.trackGaEvent('lang_switch', { lang: normalized });
+            }
+        }
+        if (normalized === 'en') {
+            loadAndEnableEn();
+        } else if (window.W_LEAGUE_EN_I18N) {
+            window.W_LEAGUE_EN_I18N.disable();
+        }
+    };
+    document.querySelectorAll('input[name="site_lang"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            applySiteLang(e.target.value, true);
+        });
+    });
+    try {
+        const urlLang = new URLSearchParams(location.search).get('lang');
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (urlLang === 'en' || (!urlLang && savedLang === 'en')) {
+            setTimeout(() => applySiteLang('en', urlLang === 'en'), 120);
+        }
+    } catch (_) { }
+
     // CSV直接アップロード
     const csvInput = document.getElementById('csv-file-input');
     if (csvInput) {
