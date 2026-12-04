@@ -32,8 +32,8 @@ const FC_CHART = {
 
 function fcLayout(layout = {}) {
     const merged = {
-        paper_bgcolor: '#FFFFFF',
-        plot_bgcolor: '#FFFFFF',
+        paper_bgcolor: '#FEFCFA',
+        plot_bgcolor: '#FEFCFA',
         font: {
             family: FC_CHART.fontFamily,
             color: FC_CHART.ink,
@@ -90,7 +90,7 @@ function fcLayout(layout = {}) {
     }
     if (merged.polar) {
         merged.polar = {
-            bgcolor: '#FCFBF8',
+            bgcolor: '#FAF7F4',
             ...merged.polar,
             angularaxis: {
                 gridcolor: FC_CHART.grid,
@@ -332,7 +332,10 @@ function applyInitialUrlParams() {
 
 function buildPlayerShareUrl(playerName) {
     const origin = (location.origin && location.origin !== 'null') ? location.origin : '';
-    const base = `${origin}${location.pathname}`;
+    const cleanPath = (location.protocol === 'http:' || location.protocol === 'https:')
+        ? location.pathname.replace(/\/index\.html$/i, '/')
+        : location.pathname;
+    const base = `${origin}${cleanPath}`;
     const q = new URLSearchParams();
     q.set('player', playerName);
     return `${base}?${q.toString()}`;
@@ -422,7 +425,8 @@ function syncUrlQuery() {
             q.set('div', 'future');
         }
         const qs = q.toString();
-        const nextUrl = qs ? `${location.pathname}?${qs}` : location.pathname;
+        const cleanPath = location.pathname.replace(/\/index\.html$/i, '/');
+        const nextUrl = qs ? `${cleanPath}?${qs}` : cleanPath;
         history.replaceState(null, '', nextUrl);
     } catch (_) { }
 }
