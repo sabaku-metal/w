@@ -30,3 +30,7 @@ index-test.html
 notice-test.html
 css/style-test.css
 js/milestone-test.js
+
+# 一時非表示中の分析データ・未使用旧JSON（ローカルには保持し、サーバー／Gitからは除外）
+js/pbp/
+data/w_premire_player_data.json
