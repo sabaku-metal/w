@@ -814,7 +814,7 @@ function renderHomeBirthdayBanner() {
     banner.hidden = false;
     banner.innerHTML = `
         <div class="bday-banner-head">
-            <span class="bday-banner-title">${hasToday ? '🎉 Happy Birthday! ＆ 誕生日が近い選手' : '🎂 誕生日が近い選手'}</span>
+            <span class="bday-banner-title">${hasToday ? '本日お誕生日 ＆ 今週のバースデー選手' : '今週のバースデー選手'}</span>
             <span class="bday-banner-sub">全15チーム・前2日〜後7日 (${items.length}名)</span>
         </div>
         <div class="bday-chips-row">
@@ -6898,7 +6898,7 @@ function renderFanZoneMatchup() {
             matchupBdayBox.hidden = false;
             matchupBdayBox.innerHTML = `
                 <div class="bday-banner-head">
-                    <span class="bday-banner-title">${hasToday ? '🎉 この対戦カードのバースデー注目選手' : '🎂 この対戦カードで誕生日が近い選手'}</span>
+                    <span class="bday-banner-title">${hasToday ? '本日お誕生日 ＆ この対戦カードのバースデー選手' : 'この対戦カードのバースデー選手'}</span>
                     <span class="bday-banner-sub">前後7日以内 (${bdayItems.length}名)</span>
                 </div>
                 <div class="bday-chips-row">
