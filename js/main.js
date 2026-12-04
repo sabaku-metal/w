@@ -340,7 +340,7 @@ function buildPlayerShareUrl(playerName) {
 
 const SEO_SITE_ORIGIN = 'https://sabaku-metal.github.io/w/';
 const SEO_BASE_TITLE = 'Wリーグ 観戦＆データガイド｜ファンサイト';
-const SEO_BASE_DESC = 'Wリーグ（プレミア・フューチャー）2026-27シーズンの最新ニュース・試合日程＆見どころ・チーム順位・選手プロフィール＆公式戦通算達成クラブをまとめた Wリーグ 応援ファンポータル。';
+const SEO_BASE_DESC = 'Wリーグ（プレミア・フューチャー）2026-27シーズンの最新ニュース・試合日程＆見どころ・チーム順位・選手プロフィール＆公式戦通算 記録達成クラブをまとめた Wリーグ 応援ファンポータル。';
 
 function updateSeoMetadata() {
     const tab = APP_STATE.activeTab || 'tab-home';
@@ -359,7 +359,7 @@ function updateSeoMetadata() {
         const ast = p ? Number(p['アシスト数'] || 0).toFixed(1) : '';
         title = `${pName}${teamName ? `（${getTeamNickname(teamName)}）` : ''} スタッツ＆通算記録｜${SEO_BASE_TITLE}`;
         desc = p
-            ? `${pName}（${teamName}${pos ? `・${pos}` : ''}）の2026-27シーズン成績（平均${pts}得点・${reb}リバウンド・${ast}アシスト）、公式戦通算達成クラブ、試合別ログ、類似タイプ選手を掲載。`
+            ? `${pName}（${teamName}${pos ? `・${pos}` : ''}）の2026-27シーズン成績（平均${pts}得点・${reb}リバウンド・${ast}アシスト）、公式戦通算 記録達成クラブ、試合別ログ、類似タイプ選手を掲載。`
             : `${pName}のWリーグ 2026-27シーズン個人成績・プロフィール・通算記録。`;
         const q = new URLSearchParams();
         q.set('player', pName);
@@ -369,8 +369,8 @@ function updateSeoMetadata() {
         desc = `Wリーグ 2026-27シーズンの試合日程、対戦カード予習、週間ベスト5＆好調選手、出身校別ランキングをまとめた観戦ガイド。`;
         canonical = `${SEO_SITE_ORIGIN}?tab=fanzone`;
     } else if (tab === 'tab-highlights') {
-        title = `Wリーグ ${divJp} チーム順位・個人成績・達成クラブ一覧｜${SEO_BASE_TITLE}`;
-        desc = `Wリーグ ${divJp} のチーム順位表、個人スタッツランキング、公式戦通算達成クラブ一覧、チーム攻守マトリクス＆特性ヒートマップを掲載。`;
+        title = `Wリーグ ${divJp} チーム順位・個人成績｜${SEO_BASE_TITLE}`;
+        desc = `Wリーグ ${divJp} のチーム順位表、6thマン・クラッチ・ホットライン・ポジション別TOPランキング、チーム攻守マトリクス＆特性ヒートマップを掲載。`;
         canonical = `${SEO_SITE_ORIGIN}?tab=highlights${APP_STATE.league === 'future' ? '&div=future' : ''}`;
     } else if (tab === 'tab-compare') {
         title = `Wリーグ ${divJp} 選手比較・6軸レーダー＆散布図分析｜${SEO_BASE_TITLE}`;
@@ -387,6 +387,10 @@ function updateSeoMetadata() {
             desc = `Wリーグ全15チームの試合全40分を1秒単位で復元した Play-by-Play 高度分析（On/Off得失点差・ホットライン・ローテーション・ATO展開）。`;
             canonical = `${SEO_SITE_ORIGIN}?tab=pbp`;
         }
+    } else if (tab === 'tab-club') {
+        title = `Wリーグ 公式戦通算 記録達成クラブ一覧｜${SEO_BASE_TITLE}`;
+        desc = `公式戦通算（プレーオフ含む）で得点・アシスト・リバウンド・出場試合・3P・スティール・ブロックの各マイルストーンを達成したWリーグ現役選手の記録達成クラブ一覧。`;
+        canonical = `${SEO_SITE_ORIGIN}?tab=club`;
     } else if (tab === 'tab-nba') {
         title = `Wリーグ NBAヒーブ・ルール補正分析｜${SEO_BASE_TITLE}`;
         desc = `クォーター終了間際のロングシュート（ヒーブ）試投を除外した場合のWリーグ選手・チーム別3P%・eFG%・TS%の変化を可視化。`;
@@ -892,7 +896,7 @@ function renderHomeMilestoneBanner() {
             ${visibleItems.map(renderMilestoneChipHtml).join('')}
         </div>
         <div class="ms-footer-row">
-            <button type="button" class="ms-club-jump-btn" id="ms-jump-club-btn">達成クラブはこちら →</button>
+            <button type="button" class="ms-club-jump-btn" id="ms-jump-club-btn">記録達成クラブはこちら →</button>
             ${moreBtnHtml}
         </div>
     `;
@@ -904,14 +908,11 @@ function renderHomeMilestoneBanner() {
     const clubJumpBtn = document.getElementById('ms-jump-club-btn');
     if (clubJumpBtn) {
         clubJumpBtn.addEventListener('click', () => {
-            switchTab('tab-highlights');
+            switchTab('tab-club');
             if (typeof window.trackGaEvent === 'function') {
                 window.trackGaEvent('career_club_jump_from_home');
             }
-            setTimeout(() => {
-                const el = document.getElementById('career-club-section');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 90);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
     }
 
@@ -1655,6 +1656,7 @@ function getTabDisplayLabel(tabId) {
         'tab-highlights': '🏆 チーム順位＆個人成績',
         'tab-fanzone': '🌟 試合日程＆見どころ',
         'tab-player': '⛹️‍♀️ 選手プロフィール＆成績',
+        'tab-club': '記録達成クラブ',
         'tab-compare': '📊 分析：選手比較',
         'tab-pbp': '⚡ 分析：起用・戦術',
         'tab-nba': '🎯 NBAルール特化分析'
@@ -3616,7 +3618,7 @@ function getPlayerCareerBadgesHtml(player) {
     const headHtml = hasMilestones
         ? `<div class="profile-career-badges-head">
                 <span class="pcb-kicker">Career Club</span>
-                <span class="pcb-title">公式戦通算 達成クラブ</span>
+                <span class="pcb-title">公式戦通算 記録達成クラブ</span>
                 <span class="pcb-note">プレーオフ含む</span>
            </div>`
         : `<div class="profile-career-badges-head">
@@ -3625,7 +3627,7 @@ function getPlayerCareerBadgesHtml(player) {
            </div>`;
 
     return `
-        <div class="profile-career-badges${hasMilestones ? '' : ' is-status-only'}" aria-label="${hasMilestones ? '公式戦通算 達成クラブ' : 'シーズン登録'}">
+        <div class="profile-career-badges${hasMilestones ? '' : ' is-status-only'}" aria-label="${hasMilestones ? '公式戦通算 記録達成クラブ' : 'シーズン登録'}">
             ${headHtml}
             <div class="profile-career-badges-list">
                 ${earned.map(b => `
