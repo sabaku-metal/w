@@ -4722,8 +4722,8 @@ tr:hover {
     transform: scale(0.95);
 }
 
-/* 中幅PC (1221px〜1320px): 7タブを1行で余裕をもって収める */
-@media (max-width: 1320px) and (min-width: 1221px) {
+/* 中幅PC・タブレット横向き (1024px〜1200px): 6タブを1行で余裕をもって収める */
+@media (max-width: 1200px) and (min-width: 1024px) {
     .tab-nav {
         gap: 4px;
     }
@@ -4734,8 +4734,8 @@ tr:hover {
     }
 }
 
-/* タブレット・iPad mini・スマホ共通 (1220px以下): アコーディオンメニュー基盤 */
-@media (max-width: 1220px) {
+/* タブレット縦・iPad mini・スマホ共通 (1023px以下 / lg=1024px未満): アコーディオンメニュー基盤 */
+@media (max-width: 1023px) {
     .app-header {
         padding-bottom: 12px;
     }
@@ -4903,8 +4903,8 @@ tr:hover {
     }
 }
 
-/* タブレット・iPad mini (641px〜1220px): ディビジョン＋集計ルールの右横にメニューボタンを1行統合、展開時は3列×3行グリッド */
-@media (max-width: 1220px) and (min-width: 641px) {
+/* タブレット縦・iPad mini (641px〜1023px): ディビジョン＋集計ルールの右横にメニューボタンを1行統合、展開時は3列×2行＋2列グリッド */
+@media (max-width: 1023px) and (min-width: 641px) {
     .app-header {
         padding-left: 12px;
         padding-right: 12px;
@@ -5144,6 +5144,7 @@ tr:hover {
     }
 
     .profile-identity .profile-team,
+    .profile-identity .profile-career-badges,
     .profile-identity .player-title-badges,
     .profile-identity .profile-bio-grid {
         grid-column: 1 / -1;
@@ -5483,4 +5484,3960 @@ tr:hover {
         gap: 3px;
         line-height: 1.25;
     }
+}
+
+/* =========================================================================
+   FRENCH CASUAL THEME (PRODUCTION)
+   ========================================================================= */
+/* =========================================================================
+   Wリーグ 観戦＆データガイド — 新デザイン確認用オーバーライドCSS
+   仕様: org_data/DESIGN_SPEC_FRENCH_CASUAL.md
+   テーマ: パターン2（セントジェームス風マリンボーダー） × フォントA（パリジェンヌ・モダン）
+   対象: ヘッダー・HOMEタブ・モーダル全般（css/style.css の後に読込）
+   ========================================================================= */
+
+:root {
+    --fc-bg-body: #F5F7FA;
+    --fc-bg-card: #FFFFFF;
+    --fc-bg-subtle: #F7F9FC;
+    --fc-bg-tint: #EFF3F8;
+    --fc-border: #DCE2EC;
+    --fc-border-strong: #1B2742;
+    --fc-ink: #151F33;
+    --fc-ink-sub: #4B5870;
+    --fc-ink-muted: #728099;
+    --fc-primary: #1B2742;           /* マリンネイビー */
+    --fc-primary-soft: #EEF2F8;
+    --fc-primary-border: #C4CFE0;
+    --fc-accent: #D63649;            /* トリコロール・ルージュ */
+    --fc-accent-soft: #FFF1F2;
+    --fc-accent-border: #FECDD3;
+    --fc-sage: #2E5E4E;              /* セージグリーン（フューチャー・ルーキー） */
+    --fc-sage-soft: #ECF4F1;
+    --fc-sage-border: #B8D4C9;
+    --fc-font-en-disp: 'Fraunces', Georgia, serif;
+    --fc-font-en-script: 'Cormorant Garamond', Georgia, serif;
+    --fc-font-en-ui: 'Josefin Sans', sans-serif;
+    --fc-font-jp: 'Zen Kaku Gothic New', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
+    --fc-shadow-card: 0 2px 10px rgba(27, 39, 66, 0.048);
+    --fc-shadow-hover: 0 8px 22px rgba(27, 39, 66, 0.095);
+    --fc-stripe-horiz: repeating-linear-gradient(
+        -45deg,
+        var(--fc-primary) 0px,
+        var(--fc-primary) 4px,
+        #FFFFFF 4px,
+        #FFFFFF 8px
+    );
+    --fc-stripe-horiz-sage: repeating-linear-gradient(
+        -45deg,
+        var(--fc-sage) 0px,
+        var(--fc-sage) 4px,
+        #FFFFFF 4px,
+        #FFFFFF 8px
+    );
+
+    /* 既存変数の上書き */
+    --bg-body: var(--fc-bg-body);
+    --bg-card: var(--fc-bg-card);
+    --bg-subtle: var(--fc-bg-subtle);
+    --primary: var(--fc-primary);
+    --primary-light: #2B3F6B;
+    --accent: var(--fc-accent);
+    --accent-green: var(--fc-sage);
+    --accent-amber: #9E7E45;
+    --text-main: var(--fc-ink);
+    --text-muted: var(--fc-ink-muted);
+    --border-color: var(--fc-border);
+    --shadow-sm: 0 1px 4px rgba(27, 39, 66, 0.05);
+    --shadow-md: var(--fc-shadow-card);
+}
+
+body.french-casual-theme {
+    font-family: var(--fc-font-jp);
+    background-color: var(--fc-bg-body);
+    color: var(--fc-ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================================================
+   1. ページ最上部ブルトンボーダー帯 ＆ ヘッダー
+   ========================================================================= */
+body.french-casual-theme .french-top-stripe {
+    width: 100%;
+    height: 8px;
+    background: var(--fc-stripe-horiz);
+    border-bottom: 1px solid var(--fc-border);
+}
+
+body.french-casual-theme .french-bottom-stripe {
+    width: 100%;
+    height: 8px;
+    background: var(--fc-stripe-horiz);
+    border-top: 1px solid var(--fc-border);
+}
+
+body.french-casual-theme .app-header {
+    background: #FFFFFF;
+    border-top: none;
+    border-bottom: 1px solid var(--fc-border);
+    box-shadow: 0 3px 14px rgba(27, 39, 66, 0.055);
+    padding-top: 16px;
+}
+
+body.french-casual-theme .brand-area {
+    width: 100%;
+    flex: 1 1 100%;
+}
+
+body.french-casual-theme .brand-badge-row {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+}
+
+body.french-casual-theme .brand-kicker-group {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+body.french-casual-theme .brand-utility-group {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-left: 0;
+}
+
+/* ヘッダー：管理人からのメッセージボタン（案4：フレンチ・エアメールタグ＋未読NEW点滅） */
+body.french-casual-theme .admin-msg-trigger {
+    appearance: none;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px 4px 10px;
+    border-radius: 6px;
+    background: #FFFFFF;
+    border: 1px solid var(--fc-primary-border);
+    border-left: 4px solid var(--fc-primary);
+    box-shadow: inset 2px 0 0 var(--fc-accent), 0 2px 6px rgba(27, 39, 66, 0.07);
+    color: var(--fc-primary);
+    font-family: var(--fc-font-jp);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+body.french-casual-theme .admin-msg-trigger:hover {
+    background: var(--fc-primary-soft);
+    transform: translateY(-1px);
+    box-shadow: inset 2px 0 0 var(--fc-accent), 0 4px 10px rgba(27, 39, 66, 0.12);
+}
+
+body.french-casual-theme .admin-msg-trigger .admin-msg-icon {
+    width: 13.5px;
+    height: 13.5px;
+    flex-shrink: 0;
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .admin-msg-trigger .admin-msg-new {
+    font-family: var(--fc-font-en-ui);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background: var(--fc-accent);
+    color: #FFFFFF;
+    padding: 2px 5px 1px;
+    border-radius: 4px;
+    line-height: 1.1;
+    animation: adminMsgNewBlink 2s ease-in-out infinite;
+}
+
+@keyframes adminMsgNewBlink {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.42;
+        transform: scale(0.95);
+    }
+}
+
+/* 管理人からのメッセージモーダル */
+body.french-casual-theme .admin-msg-modal-content {
+    max-width: 600px;
+}
+
+body.french-casual-theme .admin-msg-body {
+    padding: 22px 26px 24px;
+    color: var(--fc-ink-sub);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+body.french-casual-theme .admin-msg-body p {
+    margin: 0 0 14px;
+}
+
+body.french-casual-theme .admin-msg-body p:last-of-type {
+    margin-bottom: 0;
+}
+
+body.french-casual-theme .admin-msg-sign {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--fc-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+}
+
+body.french-casual-theme .admin-msg-sign-name {
+    font-weight: 700;
+    color: var(--fc-primary);
+    font-size: 13.5px;
+    margin-left: auto;
+}
+
+body.french-casual-theme .admin-msg-notice-link {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fc-ink-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+body.french-casual-theme .admin-msg-notice-link:hover {
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .french-brand-kicker {
+    font-family: var(--fc-font-en-script);
+    font-style: italic;
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--fc-accent);
+    line-height: 1.15;
+}
+
+/* テスト画面専用：装飾王冠SVGアイコンも非表示 */
+body.french-casual-theme .kpi-crown-icon {
+    display: none;
+}
+
+body.french-casual-theme .last-updated-badge {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    color: var(--fc-ink-sub);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+body.french-casual-theme .header-disclaimer-note {
+    white-space: nowrap;
+    background: #FFFFFF;
+    border-color: var(--fc-border);
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme .header-disclaimer-note:hover {
+    background: var(--fc-primary-soft);
+    border-color: var(--fc-primary);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .brand-area h1 {
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--fc-ink);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+}
+
+body.french-casual-theme .brand-title-tail {
+    font-size: 0.6em;
+    font-weight: 600;
+    color: var(--fc-ink-sub);
+    align-self: flex-end;
+    padding-bottom: 2px;
+    line-height: 1.3;
+}
+
+@media (max-width: 640px) {
+    body.french-casual-theme .brand-area {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 8px;
+        row-gap: 4px;
+        width: 100%;
+    }
+
+    body.french-casual-theme .brand-badge-row {
+        display: contents;
+    }
+
+    body.french-casual-theme .brand-kicker-group {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: end;
+        min-width: 0;
+        margin-top: 0;
+    }
+
+    body.french-casual-theme .french-brand-kicker {
+        font-size: clamp(14px, 4.1vw, 16px);
+    }
+
+    body.french-casual-theme .brand-utility-group {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+        justify-self: end;
+        width: auto;
+        margin-left: 0;
+        justify-content: flex-end;
+        gap: 4px 8px;
+    }
+
+    body.french-casual-theme .brand-area h1 {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        font-size: clamp(16px, 4.5vw, 20px);
+        gap: 2px 6px;
+    }
+
+    body.french-casual-theme .brand-area .subtitle {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+
+    body.french-casual-theme .admin-msg-trigger {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        justify-self: start;
+        margin-left: 0;
+        margin-top: 4px;
+        font-size: 11.5px;
+        padding: 5px 11px 5px 10px;
+    }
+
+    body.french-casual-theme .admin-msg-body {
+        padding: 18px 18px 20px;
+        font-size: 13.5px;
+    }
+
+    body.french-casual-theme .last-updated-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        text-align: right;
+        line-height: 1.25;
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
+    body.french-casual-theme .last-updated-label {
+        font-size: 9.5px;
+        color: var(--fc-ink-muted);
+    }
+
+    body.french-casual-theme .header-disclaimer-note {
+        font-size: 10.5px;
+        padding: 2px 9px;
+    }
+
+    body.french-casual-theme .brand-title-tail {
+        display: inline;
+        flex: 0 0 auto;
+        align-self: flex-end;
+        padding-bottom: 1px;
+        margin-top: 0;
+    }
+}
+
+body.french-casual-theme .brand-area h1::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 22px;
+    background: linear-gradient(
+        90deg,
+        var(--fc-primary) 0px,
+        var(--fc-primary) 3px,
+        transparent 3px,
+        transparent 5px,
+        var(--fc-accent) 5px,
+        var(--fc-accent) 7px
+    );
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .brand-home-link {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 0.16s ease;
+}
+
+body.french-casual-theme .brand-home-link:hover {
+    opacity: 0.78;
+}
+
+body.french-casual-theme .beta-badge {
+    background: var(--fc-accent-soft);
+    border-color: var(--fc-accent-border);
+    color: var(--fc-accent);
+    margin-left: 2px;
+    font-weight: 700;
+}
+
+body.french-casual-theme .brand-area .subtitle {
+    color: var(--fc-ink-sub);
+    letter-spacing: 0.015em;
+}
+
+/* ヘッダーコントロール（ディビジョン・集計ルール・ボタン） */
+body.french-casual-theme .global-rule-toggle {
+    background: #FFFFFF;
+    border-color: var(--fc-border);
+    box-shadow: 0 1px 3px rgba(27, 39, 66, 0.04);
+}
+
+body.french-casual-theme .league-division-toggle {
+    border-color: var(--fc-primary-border);
+}
+
+body.french-casual-theme .toggle-label {
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme .pill-radio span {
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme .pill-radio span:hover {
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .pill-radio input:checked + span {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(27, 39, 66, 0.24);
+}
+
+body.french-casual-theme .pill-league input[value="premier"]:checked + span {
+    background: var(--fc-primary);
+    box-shadow: 0 2px 7px rgba(27, 39, 66, 0.28);
+}
+
+body.french-casual-theme .pill-league input[value="future"]:checked + span {
+    background: var(--fc-sage);
+    box-shadow: 0 2px 7px rgba(46, 94, 78, 0.28);
+}
+
+body.french-casual-theme .btn-glossary-trigger,
+body.french-casual-theme .btn-nba-trigger {
+    background: #FFFFFF;
+    color: var(--fc-ink);
+    border: 1px solid var(--fc-primary-border);
+    box-shadow: 0 1px 3px rgba(27, 39, 66, 0.05);
+}
+
+body.french-casual-theme .btn-glossary-trigger:hover,
+body.french-casual-theme .btn-nba-trigger:hover {
+    background: var(--fc-primary-soft);
+    border-color: var(--fc-primary);
+    color: var(--fc-primary);
+    box-shadow: 0 3px 8px rgba(27, 39, 66, 0.12);
+}
+
+body.french-casual-theme .btn-nba-trigger.active {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border-color: var(--fc-primary);
+    box-shadow: 0 3px 10px rgba(27, 39, 66, 0.22);
+}
+
+/* タブメニュー（PC） */
+body.french-casual-theme .tab-btn {
+    background: var(--fc-bg-subtle);
+    color: var(--fc-ink-sub);
+    border-color: var(--fc-border);
+    font-family: var(--fc-font-jp);
+    letter-spacing: 0.02em;
+}
+
+body.french-casual-theme .tab-btn:hover {
+    background: #FFFFFF;
+    color: var(--fc-primary);
+    border-color: var(--fc-primary-border);
+}
+
+body.french-casual-theme .tab-btn.active {
+    background: var(--fc-bg-body);
+    color: var(--fc-primary);
+    border-color: var(--fc-primary);
+    border-top: 3px solid var(--fc-primary);
+    box-shadow: 0 -2px 8px rgba(27, 39, 66, 0.06);
+}
+
+/* タブレット縦・スマホのアコーディオンボタン (1023px以下) */
+@media (max-width: 1023px) {
+    body.french-casual-theme .app-header {
+        padding-top: 14px;
+    }
+
+    body.french-casual-theme .nav-accordion-toggle {
+        border-color: var(--fc-primary-border);
+        color: var(--fc-ink);
+        box-shadow: 0 2px 6px rgba(27, 39, 66, 0.07);
+    }
+
+    body.french-casual-theme .nav-accordion-toggle:hover,
+    body.french-casual-theme .nav-accordion-toggle[aria-expanded="true"] {
+        background: var(--fc-primary-soft);
+        border-color: var(--fc-primary);
+    }
+
+    body.french-casual-theme .nav-accordion-hamburger,
+    body.french-casual-theme .nav-accordion-toggle[aria-expanded="true"] .nav-accordion-arrow {
+        color: var(--fc-primary);
+    }
+
+    body.french-casual-theme .nav-accordion-current {
+        background: var(--fc-primary-soft);
+        border-color: var(--fc-primary-border);
+        color: var(--fc-primary);
+    }
+
+    body.french-casual-theme .tab-nav {
+        border-color: var(--fc-primary-border);
+        box-shadow: 0 8px 22px rgba(27, 39, 66, 0.1);
+    }
+
+    body.french-casual-theme .tab-btn.active {
+        background: var(--fc-primary);
+        border-color: var(--fc-primary);
+        border-top-width: 1px;
+        color: #FFFFFF;
+        box-shadow: 0 2px 8px rgba(27, 39, 66, 0.25);
+    }
+
+    body.french-casual-theme .nav-extra-btn.nav-extra-nba,
+    body.french-casual-theme .nav-extra-btn.nav-extra-glossary {
+        background: #FFFFFF;
+        border-color: var(--fc-primary-border);
+        color: var(--fc-ink);
+    }
+
+    body.french-casual-theme .nav-extra-btn.nav-extra-nba.active {
+        background: var(--fc-primary);
+        color: #FFFFFF;
+        border-color: var(--fc-primary);
+    }
+}
+
+/* =========================================================================
+   2. HOMEタブ共通（キッカー・見出し横ボーダーバー・カード質感）
+   ========================================================================= */
+body.french-casual-theme #tab-home .card-section {
+    background: var(--fc-bg-card);
+    border: 1px solid var(--fc-border);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .french-title-stack {
+    display: flex;
+    flex-direction: column;
+}
+
+body.french-casual-theme .french-kicker {
+    display: block;
+    font-family: var(--fc-font-en-script);
+    font-style: italic;
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--fc-accent);
+    text-transform: none;
+    line-height: 1.2;
+    margin-bottom: 2px;
+}
+
+body.french-casual-theme .french-best5-head {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
+}
+
+body.french-casual-theme .french-en-num {
+    font-family: var(--fc-font-en-disp);
+    font-size: 1.14em;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme #tab-home .section-header {
+    border-bottom: 1px solid var(--fc-border);
+    padding-bottom: 11px;
+    margin-bottom: 16px;
+}
+
+body.french-casual-theme #tab-home .section-title {
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--fc-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* セクション見出し左のダブル縦ライン（案4：紺3px＋隙間2px＋ルージュ2px） */
+body.french-casual-theme #tab-home .section-title:not(.best5-title-bar)::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 19px;
+    background: linear-gradient(
+        90deg,
+        var(--fc-primary) 0px,
+        var(--fc-primary) 3px,
+        transparent 3px,
+        transparent 5px,
+        var(--fc-accent) 5px,
+        var(--fc-accent) 7px
+    );
+    flex-shrink: 0;
+}
+
+/* HOMEの主要オリジナルセクション上端に統一の6px斜めマリンボーダー帯（誕生日・最新ニュース・クラッチ・ホットライン除く） */
+body.french-casual-theme #tab-home .home-original-section,
+body.french-casual-theme #tab-home > .card-section:nth-of-type(3) {
+    position: relative;
+    overflow: hidden;
+    padding-top: 22px;
+}
+
+body.french-casual-theme #tab-home .home-original-section::before,
+body.french-casual-theme #tab-home > .card-section:nth-of-type(3)::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--fc-stripe-horiz);
+    border-bottom: 1px solid var(--fc-border);
+}
+
+/* リボン（ここだけのオリジナル／オリジナル指標）をシックなマリン＆ルージュへ */
+body.french-casual-theme #tab-home .leader-original-wrap {
+    filter: drop-shadow(0 2px 3px rgba(27, 39, 66, 0.24));
+}
+
+body.french-casual-theme #tab-home .leader-original-badge {
+    background: var(--fc-primary);
+}
+
+body.french-casual-theme #tab-home .leader-original-badge .orig-main {
+    color: #F4F6F9;
+}
+
+body.french-casual-theme #tab-home .leader-original-wrap.is-metric-badge .leader-original-badge {
+    background: #9E7E45;
+}
+
+body.french-casual-theme #tab-home .leader-original-wrap.is-metric-badge .leader-original-badge .orig-main {
+    color: #FFFFFF;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-metric-original .leader-original-wrap.is-metric-badge .leader-original-badge {
+    background: var(--fc-accent);
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-emerald-original .leader-original-wrap.is-metric-badge .leader-original-badge {
+    background: var(--fc-sage);
+}
+
+/* =========================================================================
+   3. 誕生日バナー ＆ 記録達成カウントダウン（1行2列） & 最新ニュース
+   ========================================================================= */
+body.french-casual-theme .home-top-highlights-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+    margin-bottom: 16px;
+}
+
+body.french-casual-theme .home-top-highlights-row.is-single-col,
+body.french-casual-theme .home-top-highlights-row:has(> [hidden]) {
+    grid-template-columns: 1fr;
+}
+
+@media (max-width: 860px) {
+    body.french-casual-theme .home-top-highlights-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+
+body.french-casual-theme #home-birthday-banner,
+body.french-casual-theme #home-milestone-banner {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-left: 1px solid var(--fc-border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 0;
+    box-shadow: var(--fc-shadow-card);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+body.french-casual-theme #home-milestone-banner[hidden] {
+    display: none !important;
+}
+
+body.french-casual-theme #home-birthday-banner .bday-banner-head,
+body.french-casual-theme #home-milestone-banner .ms-banner-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--fc-border);
+}
+
+body.french-casual-theme #home-birthday-banner .bday-banner-head::before,
+body.french-casual-theme #home-milestone-banner .ms-banner-head::before {
+    flex: 0 0 100%;
+    font-family: var(--fc-font-en-script);
+    font-style: italic;
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--fc-accent);
+    line-height: 1.2;
+}
+
+body.french-casual-theme #home-birthday-banner .bday-banner-head::before {
+    content: "Happy Birthday";
+}
+
+body.french-casual-theme #home-milestone-banner .ms-banner-head::before {
+    content: "Milestone Watch";
+}
+
+body.french-casual-theme #home-birthday-banner .bday-banner-title,
+body.french-casual-theme #home-milestone-banner .ms-banner-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--fc-font-jp);
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--fc-ink);
+}
+
+body.french-casual-theme #home-birthday-banner .bday-banner-title::before,
+body.french-casual-theme #home-milestone-banner .ms-banner-title::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 19px;
+    background: linear-gradient(
+        90deg,
+        var(--fc-primary) 0px,
+        var(--fc-primary) 3px,
+        transparent 3px,
+        transparent 5px,
+        var(--fc-accent) 5px,
+        var(--fc-accent) 7px
+    );
+    flex-shrink: 0;
+}
+
+body.french-casual-theme #home-birthday-banner .bday-banner-sub,
+body.french-casual-theme #home-milestone-banner .ms-banner-sub {
+    background: var(--fc-primary-soft);
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 999px;
+}
+
+body.french-casual-theme #home-milestone-banner .ms-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+body.french-casual-theme #home-milestone-banner .ms-chip {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 6px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-ink);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(27, 39, 66, 0.05);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    max-width: 100%;
+}
+
+body.french-casual-theme #home-milestone-banner .ms-chip:hover {
+    transform: translateY(-1px);
+    background: var(--fc-bg-subtle);
+    border-color: var(--fc-primary);
+    box-shadow: 0 4px 10px rgba(27, 39, 66, 0.11);
+}
+
+body.french-casual-theme #home-milestone-banner .ms-chip-name {
+    color: var(--fc-ink);
+    font-weight: 700;
+}
+
+body.french-casual-theme #home-milestone-banner .ms-chip-team {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--fc-ink-muted);
+}
+
+body.french-casual-theme #home-milestone-banner .ms-chip-record {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme #home-milestone-banner .ms-status-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+body.french-casual-theme #home-milestone-banner .ms-status-badge.is-imminent {
+    background: var(--fc-accent);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme #home-milestone-banner .ms-status-badge.is-upcoming {
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+    border: 1px solid var(--fc-primary-border);
+}
+
+body.french-casual-theme #home-milestone-banner .ms-footer-row {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--fc-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+body.french-casual-theme #home-milestone-banner .ms-club-jump-btn {
+    background: #FAF5EB;
+    border: 1px solid #9E7E45;
+    color: #7D6231;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+}
+
+body.french-casual-theme #home-milestone-banner .ms-club-jump-btn:hover {
+    background: #9E7E45;
+    border-color: #9E7E45;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+body.french-casual-theme #home-milestone-banner .ms-toggle-btn {
+    margin-left: auto;
+    background: #FFFFFF;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+body.french-casual-theme #home-milestone-banner .ms-toggle-btn:hover {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+@media (max-width: 640px) {
+    body.french-casual-theme #home-birthday-banner,
+    body.french-casual-theme #home-milestone-banner {
+        padding: 14px 14px;
+    }
+
+    body.french-casual-theme #home-milestone-banner .ms-chip {
+        font-size: 11.5px;
+        padding: 4px 8px 4px 5px;
+    }
+}
+
+body.french-casual-theme #home-birthday-banner .bday-chip {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-ink);
+    box-shadow: 0 1px 3px rgba(27, 39, 66, 0.05);
+}
+
+body.french-casual-theme #home-birthday-banner .bday-chip:hover {
+    background: var(--fc-bg-subtle);
+    border-color: var(--fc-primary);
+    box-shadow: 0 4px 10px rgba(27, 39, 66, 0.11);
+}
+
+body.french-casual-theme #home-birthday-banner .bday-chip.is-today {
+    background: linear-gradient(135deg, #FFFFFF 0%, var(--fc-accent-soft) 100%);
+    border: 1.5px solid var(--fc-accent);
+    box-shadow: 0 2px 8px rgba(214, 54, 73, 0.14);
+}
+
+body.french-casual-theme #home-birthday-banner .bday-chip-name {
+    color: var(--fc-ink);
+    font-weight: 700;
+}
+
+body.french-casual-theme #home-birthday-banner .bday-chip-team {
+    color: var(--fc-ink-muted);
+}
+
+body.french-casual-theme #home-birthday-banner .bday-status-badge.is-today {
+    background: var(--fc-accent);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme #home-birthday-banner .bday-status-badge.is-upcoming {
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+    border: 1px solid var(--fc-primary-border);
+}
+
+body.french-casual-theme #home-birthday-banner .bday-status-badge.is-recent {
+    background: var(--fc-bg-subtle);
+    color: var(--fc-ink-muted);
+    border: 1px solid var(--fc-border);
+}
+
+body.french-casual-theme #tab-home #home-news-section.card-section {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-left: 1px solid var(--fc-border);
+    padding: 16px 20px;
+}
+
+body.french-casual-theme #home-news-section .home-news-title-row {
+    gap: 3px 10px;
+}
+
+body.french-casual-theme #home-news-section .home-news-title-row > .french-kicker {
+    flex: 0 0 100%;
+    margin-bottom: 0;
+}
+
+body.french-casual-theme .news-updated-pill {
+    background: var(--fc-primary-soft);
+    border-color: var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .news-filter-btn {
+    border-color: var(--fc-border);
+    color: var(--fc-ink-sub);
+    background: #FFFFFF;
+}
+
+body.french-casual-theme .news-filter-btn:hover {
+    border-color: var(--fc-primary);
+    color: var(--fc-primary);
+    background: var(--fc-primary-soft);
+}
+
+body.french-casual-theme .news-filter-btn.active {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .home-news-item {
+    border-bottom-color: var(--fc-border);
+}
+
+body.french-casual-theme .home-news-item:hover {
+    background: var(--fc-bg-subtle);
+}
+
+body.french-casual-theme .news-date {
+    font-family: var(--fc-font-en-disp);
+    font-weight: 600;
+    color: var(--fc-ink-muted);
+    font-size: 13.5px;
+}
+
+body.french-casual-theme .news-cat-pill.cat-wleague {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border-color: var(--fc-primary);
+}
+
+body.french-casual-theme .news-cat-pill.cat-fiba {
+    background: var(--fc-accent);
+    color: #FFFFFF;
+    border-color: var(--fc-accent);
+}
+
+body.french-casual-theme .news-cat-pill.cat-women {
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+    border-color: var(--fc-primary-border);
+}
+
+body.french-casual-theme .news-new-badge {
+    background: var(--fc-accent);
+}
+
+body.french-casual-theme .news-x-pill {
+    border-color: var(--fc-primary-border);
+    color: var(--fc-primary);
+    background: #FFFFFF;
+}
+
+body.french-casual-theme .news-x-pill:hover {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border-color: var(--fc-primary);
+}
+
+body.french-casual-theme .matchup-more-btn {
+    background: #FFFFFF;
+    color: var(--fc-primary);
+    border: 1px solid var(--fc-primary-border);
+}
+
+body.french-casual-theme .matchup-more-btn:hover {
+    background: var(--fc-primary-soft);
+    border-color: var(--fc-primary);
+}
+
+/* =========================================================================
+   4. 各主要部門リーダー TOP 5（12カード）
+   ========================================================================= */
+body.french-casual-theme .inline-glossary-link.is-wimpact-link {
+    background: #FFFFFF;
+    color: var(--fc-primary);
+    border: 1.5px solid var(--fc-primary);
+    box-shadow: 0 1px 4px rgba(27, 39, 66, 0.08);
+}
+
+body.french-casual-theme .inline-glossary-link.is-wimpact-link:hover {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border-color: var(--fc-primary);
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    box-shadow: var(--fc-shadow-card);
+    position: relative;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card:hover {
+    box-shadow: var(--fc-shadow-hover);
+    border-color: var(--fc-primary-border);
+}
+
+/* 特別4カード（WIA+ 3種＋6thマン）: 案5 フレンチ・ステッチ（3px実線＋内側に細い破線ミシン目） */
+body.french-casual-theme #tab-home .leaders-top5-card.is-original,
+body.french-casual-theme #tab-home .leaders-top5-card.is-metric-original,
+body.french-casual-theme #tab-home .leaders-top5-card.is-emerald-original {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-primary-border);
+    border-top: 3px solid var(--fc-card-stitch, var(--fc-primary));
+    padding-top: 18px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-original.is-featured-top5 {
+    --fc-card-stitch: #9E7E45;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-metric-original {
+    --fc-card-stitch: var(--fc-accent);
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-emerald-original {
+    --fc-card-stitch: var(--fc-sage);
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-original:not(.is-featured-top5) {
+    --fc-card-stitch: var(--fc-primary);
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-original::before,
+body.french-casual-theme #tab-home .leaders-top5-card.is-metric-original::before,
+body.french-casual-theme #tab-home .leaders-top5-card.is-emerald-original::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 10px;
+    right: 10px;
+    height: 0;
+    border-radius: 0;
+    background: none;
+    border-bottom: none;
+    border-top: 1px dashed var(--fc-card-stitch, var(--fc-primary));
+    opacity: 0.45;
+}
+
+/* WIA+ TOP5（シャンパンゴールド） */
+body.french-casual-theme #tab-home .leaders-top5-card.is-original.is-featured-top5 .leader-original-badge,
+body.french-casual-theme #tab-home .leaders-top5-card.is-original.is-featured-top5 .leader-mvp-badge {
+    background: #9E7E45;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-original.is-featured-top5 .leaders-hero-val,
+body.french-casual-theme #tab-home .leaders-top5-card.is-original.is-featured-top5 .home-top5-primary {
+    color: #9E7E45 !important;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-original.is-featured-top5 .home-top5-more-btn {
+    background: #FAF5EB;
+    color: #8A6B33;
+    border-color: #E2CFA8;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-original.is-featured-top5 .home-top5-more-btn:hover {
+    background: #9E7E45;
+    color: #FFFFFF;
+    border-color: #9E7E45;
+}
+
+/* WIA+ U-25 TOP5（トリコロール・ルージュ） */
+body.french-casual-theme #tab-home .leaders-top5-card.is-metric-original .leader-mvp-badge {
+    background: var(--fc-accent);
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-metric-original .leaders-hero-val,
+body.french-casual-theme #tab-home .leaders-top5-card.is-metric-original .home-top5-primary {
+    color: var(--fc-accent) !important;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-metric-original .home-top5-more-btn {
+    background: var(--fc-accent-soft);
+    color: var(--fc-accent);
+    border-color: var(--fc-accent-border);
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-metric-original .home-top5-more-btn:hover {
+    background: var(--fc-accent);
+    color: #FFFFFF;
+    border-color: var(--fc-accent);
+}
+
+/* 6thマン TOP5（マリンネイビー） */
+body.french-casual-theme #tab-home .leaders-top5-card.is-original:not(.is-featured-top5) .leader-original-badge,
+body.french-casual-theme #tab-home .leaders-top5-card.is-original:not(.is-featured-top5) .leader-mvp-badge {
+    background: var(--fc-primary);
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-original:not(.is-featured-top5) .leaders-hero-val,
+body.french-casual-theme #tab-home .leaders-top5-card.is-original:not(.is-featured-top5) .home-top5-primary {
+    color: var(--fc-primary) !important;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-original:not(.is-featured-top5) .home-top5-more-btn {
+    background: var(--fc-bg-subtle);
+    color: var(--fc-primary);
+    border-color: var(--fc-primary-border);
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-original:not(.is-featured-top5) .home-top5-more-btn:hover {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border-color: var(--fc-primary);
+}
+
+body.french-casual-theme #tab-home .home-top5-title {
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--fc-ink);
+}
+
+body.french-casual-theme #tab-home .leader-mvp-badge {
+    background: var(--fc-accent);
+    box-shadow: none;
+}
+
+body.french-casual-theme #tab-home .leader-mvp-badge.is-wimpact {
+    background: var(--fc-primary);
+}
+
+body.french-casual-theme #tab-home .leader-mvp-badge.is-rookie {
+    background: var(--fc-sage);
+}
+
+/* 1位スポットライト枠 */
+body.french-casual-theme #tab-home .leaders-hero-row {
+    background: var(--fc-bg-subtle);
+    border: 1px solid var(--fc-border);
+    border-radius: 9px;
+}
+
+body.french-casual-theme #tab-home .leaders-hero-row:hover {
+    background: var(--fc-bg-tint);
+    border-color: var(--fc-primary-border);
+}
+
+body.french-casual-theme #tab-home .leaders-hero-num {
+    font-family: var(--fc-font-en-disp);
+    font-weight: 700;
+    color: var(--fc-ink-sub) !important;
+}
+
+body.french-casual-theme #tab-home .leaders-hero-name {
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    color: var(--fc-ink);
+}
+
+/* 1位の大きいスコアに Fraunces（モダンフレンチセリフ）を適用 */
+body.french-casual-theme #tab-home .leaders-hero-val {
+    font-family: var(--fc-font-en-disp);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--fc-primary) !important;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-original .leaders-hero-val {
+    color: var(--fc-accent) !important;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-emerald-original .leaders-hero-val {
+    color: var(--fc-sage) !important;
+}
+
+body.french-casual-theme #tab-home .leaders-hero-val small {
+    font-family: var(--fc-font-en-ui);
+    letter-spacing: 0.1em;
+    color: var(--fc-ink-muted);
+}
+
+/* 2位〜5位の順位バッジと数値 */
+body.french-casual-theme #tab-home .top5-rank-badge {
+    font-family: var(--fc-font-en-disp);
+    font-weight: 700;
+}
+
+body.french-casual-theme #tab-home .top5-rank-badge.rank-1 {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme #tab-home .top5-rank-badge.rank-2 {
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+    border: 1px solid var(--fc-primary-border);
+}
+
+body.french-casual-theme #tab-home .top5-rank-badge.rank-3 {
+    background: var(--fc-accent-soft);
+    color: var(--fc-accent);
+    border: 1px solid var(--fc-accent-border);
+}
+
+body.french-casual-theme #tab-home .top5-rank-badge.rank-other {
+    background: var(--fc-bg-subtle);
+    color: var(--fc-ink-muted);
+    border: 1px solid var(--fc-border);
+}
+
+body.french-casual-theme #tab-home .top5-mini-num {
+    font-family: var(--fc-font-en-disp);
+    font-weight: 600;
+    color: var(--fc-ink-muted);
+}
+
+body.french-casual-theme #tab-home .home-top5-primary {
+    font-family: var(--fc-font-en-disp);
+    font-weight: 700;
+    font-size: 14.5px;
+    color: var(--fc-primary) !important;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-original .home-top5-primary {
+    color: var(--fc-accent) !important;
+}
+
+body.french-casual-theme #tab-home .leaders-top5-card.is-emerald-original .home-top5-primary {
+    color: var(--fc-sage) !important;
+}
+
+body.french-casual-theme #tab-home .home-top5-row {
+    border-bottom-color: var(--fc-border);
+}
+
+body.french-casual-theme #tab-home .home-top5-row:hover {
+    background: var(--fc-bg-subtle);
+}
+
+/* カード下部リンクボタン */
+body.french-casual-theme #tab-home .home-top5-more-btn {
+    background: var(--fc-bg-subtle);
+    color: var(--fc-primary);
+    border: 1px solid var(--fc-primary-border);
+}
+
+body.french-casual-theme #tab-home .home-top5-more-btn:hover {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border-color: var(--fc-primary);
+}
+
+body.french-casual-theme #tab-home .home-top5-more-btn.is-warm-more {
+    background: var(--fc-accent-soft);
+    color: var(--fc-accent);
+    border-color: var(--fc-accent-border);
+}
+
+body.french-casual-theme #tab-home .home-top5-more-btn.is-warm-more:hover {
+    background: var(--fc-accent);
+    color: #FFFFFF;
+    border-color: var(--fc-accent);
+}
+
+body.french-casual-theme #tab-home .home-top5-more-btn.is-emerald-more {
+    background: var(--fc-sage-soft);
+    color: var(--fc-sage);
+    border-color: var(--fc-sage-border);
+}
+
+body.french-casual-theme #tab-home .home-top5-more-btn.is-emerald-more:hover {
+    background: var(--fc-sage);
+    color: #FFFFFF;
+    border-color: var(--fc-sage);
+}
+
+/* =========================================================================
+   5. 対象Game の活躍選手 BEST 5
+   ========================================================================= */
+body.french-casual-theme .best5-date-picker {
+    border-color: var(--fc-primary-border);
+    background: #FFFFFF;
+}
+
+body.french-casual-theme .best5-date-picker-label {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border-right-color: var(--fc-primary);
+}
+
+body.french-casual-theme .best5-date-select {
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme #fanzone-best5-grid .best5-card {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme #fanzone-best5-grid .best5-card:hover {
+    border-color: var(--fc-primary-border);
+    box-shadow: var(--fc-shadow-hover);
+}
+
+body.french-casual-theme #fanzone-best5-grid .best5-card.is-mvp-rank {
+    background: linear-gradient(180deg, var(--fc-primary-soft) 0%, #FFFFFF 42%);
+    border: 1.5px solid var(--fc-primary);
+    box-shadow: 0 5px 16px rgba(27, 39, 66, 0.1);
+}
+
+body.french-casual-theme #fanzone-best5-grid .best5-rank-ribbon {
+    font-family: var(--fc-font-en-ui);
+    letter-spacing: 0.1em;
+    background: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme #fanzone-best5-grid .best5-name {
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    color: var(--fc-ink);
+}
+
+body.french-casual-theme #fanzone-best5-grid .best5-statline {
+    border-top-color: var(--fc-border);
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme #fanzone-best5-grid .best5-statline span:first-of-type {
+    color: var(--fc-accent) !important;
+    font-family: var(--fc-font-en-disp);
+}
+
+body.french-casual-theme #fanzone-best5-grid .best5-statline span:last-of-type {
+    color: var(--fc-primary) !important;
+    font-family: var(--fc-font-en-disp);
+    font-size: 13.5px;
+}
+
+/* =========================================================================
+   6. 直近2試合のブレイク選手 TOP 6（左枠3pxマリンネイビー実線）
+   ========================================================================= */
+body.french-casual-theme #fanzone-hot-grid .hot-card {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-left: 3px solid var(--fc-primary);
+    padding-left: 14px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme #fanzone-hot-grid .hot-card::before {
+    display: none;
+}
+
+body.french-casual-theme #fanzone-hot-grid .hot-card:hover {
+    border-color: var(--fc-primary-border);
+    border-left-color: var(--fc-primary);
+    box-shadow: var(--fc-shadow-hover);
+}
+
+body.french-casual-theme #fanzone-hot-grid .hot-card b {
+    font-family: var(--fc-font-en-disp);
+    color: var(--fc-primary) !important;
+    font-size: 13.5px;
+}
+
+/* =========================================================================
+   7. クラッチタイム / ホットライン TOP 5 & 下部CTAバナー（上部3pxマリンネイビー実線で統一）
+   ========================================================================= */
+body.french-casual-theme #tab-home .home-top5-grid .home-top5-card.card-section {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    box-shadow: var(--fc-shadow-card);
+    position: relative;
+}
+
+body.french-casual-theme #tab-home .home-top5-grid .home-top5-card.card-section::before {
+    display: none;
+}
+
+body.french-casual-theme .home-stats-cta-banner {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-left: 1px solid var(--fc-border);
+    padding: 20px 26px;
+    color: var(--fc-ink);
+    box-shadow: var(--fc-shadow-card);
+    position: relative;
+    overflow: hidden;
+}
+
+body.french-casual-theme .home-stats-cta-banner::before {
+    display: none;
+}
+
+body.french-casual-theme .home-stats-cta-banner:hover {
+    background: var(--fc-bg-subtle);
+    border-color: var(--fc-primary-border);
+    box-shadow: var(--fc-shadow-hover);
+}
+
+body.french-casual-theme .home-stats-cta-kicker {
+    font-family: var(--fc-font-jp);
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+    border: 1px solid var(--fc-primary-border);
+}
+
+body.french-casual-theme .home-stats-cta-title {
+    color: var(--fc-ink);
+    font-weight: 700;
+}
+
+body.french-casual-theme .home-stats-cta-desc {
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme .home-stats-cta-action {
+    background: #FFFFFF;
+    color: var(--fc-primary);
+    border: 1.5px solid var(--fc-primary);
+    box-shadow: none;
+}
+
+body.french-casual-theme .home-stats-cta-banner:hover .home-stats-cta-action {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+/* =========================================================================
+   8. モーダル（WIA+詳細・用語集もテイスト統一）
+   ========================================================================= */
+body.french-casual-theme .modal-header {
+    background: #FFFFFF;
+    border-top: none;
+    border-bottom: 1px solid var(--fc-border);
+    position: relative;
+    padding-top: 20px;
+}
+
+body.french-casual-theme .modal-header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--fc-stripe-horiz);
+    border-bottom: 1px solid var(--fc-border);
+}
+
+body.french-casual-theme .modal-header-glossary-btn {
+    border-color: var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .modal-header-glossary-btn:hover {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .wimpact-lead-box {
+    background: var(--fc-primary-soft);
+    border-color: var(--fc-primary-border);
+    border-left-color: var(--fc-primary);
+}
+
+body.french-casual-theme .wimpact-pill-badge,
+body.french-casual-theme .g-tag.wimpact {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .back-to-top-btn {
+    background: var(--fc-primary);
+    box-shadow: 0 4px 14px rgba(27, 39, 66, 0.32);
+}
+
+body.french-casual-theme .back-to-top-btn:hover {
+    background: var(--fc-accent);
+}
+
+/* =========================================================================
+   9. フッター（ご利用ガイドを中央揃えで統合）
+   ========================================================================= */
+body.french-casual-theme .app-footer {
+    background: #FFFFFF;
+    border-top: 1px solid var(--fc-border);
+    padding: 18px 20px;
+    color: var(--fc-ink-muted);
+    font-size: 12px;
+}
+
+body.french-casual-theme .app-footer-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 14px;
+}
+
+body.french-casual-theme .app-footer-brand {
+    font-weight: 600;
+    color: var(--fc-ink-sub);
+    letter-spacing: 0.02em;
+}
+
+body.french-casual-theme .footer-guide-link {
+    font-size: 11.5px;
+    padding: 3px 12px;
+}
+
+/* =========================================================================
+   10. 試合日程タブ：地元・誕生日・記録達成カウントダウン 3列並び対応
+   ========================================================================= */
+body.french-casual-theme #matchup-highlights-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+body.french-casual-theme #matchup-highlights-row > .matchup-hometown-box,
+body.french-casual-theme #matchup-highlights-row > .matchup-birthday-box,
+body.french-casual-theme #matchup-highlights-row > .matchup-milestone-box {
+    flex: 1 1 280px;
+    min-width: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-left: 1px solid var(--fc-border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: var(--fc-shadow-card);
+    display: flex;
+    flex-direction: column;
+}
+
+body.french-casual-theme #matchup-milestone-box[hidden] {
+    display: none !important;
+}
+
+body.french-casual-theme #matchup-highlights-row .bday-banner-head,
+body.french-casual-theme #matchup-milestone-box .ms-banner-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--fc-border);
+}
+
+body.french-casual-theme #matchup-hometown-box .bday-banner-head::before,
+body.french-casual-theme #matchup-birthday-box .bday-banner-head::before,
+body.french-casual-theme #matchup-milestone-box .ms-banner-head::before {
+    flex: 0 0 100%;
+    font-family: var(--fc-font-en-script);
+    font-style: italic;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--fc-accent);
+    line-height: 1.2;
+}
+
+body.french-casual-theme #matchup-hometown-box .bday-banner-head::before {
+    content: "Hometown Players";
+}
+
+body.french-casual-theme #matchup-birthday-box .bday-banner-head::before {
+    content: "Happy Birthday";
+}
+
+body.french-casual-theme #matchup-milestone-box .ms-banner-head::before {
+    content: "Milestone Watch";
+}
+
+body.french-casual-theme #matchup-hometown-box .hometown-banner-title,
+body.french-casual-theme #matchup-birthday-box .bday-banner-title,
+body.french-casual-theme #matchup-milestone-box .ms-banner-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--fc-font-jp);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--fc-ink);
+}
+
+body.french-casual-theme #matchup-hometown-box .hometown-banner-title::before,
+body.french-casual-theme #matchup-birthday-box .bday-banner-title::before,
+body.french-casual-theme #matchup-milestone-box .ms-banner-title::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 17px;
+    background: linear-gradient(
+        90deg,
+        var(--fc-primary) 0px,
+        var(--fc-primary) 3px,
+        transparent 3px,
+        transparent 5px,
+        var(--fc-accent) 5px,
+        var(--fc-accent) 7px
+    );
+    flex-shrink: 0;
+}
+
+body.french-casual-theme #matchup-hometown-box .hometown-banner-sub,
+body.french-casual-theme #matchup-birthday-box .bday-banner-sub,
+body.french-casual-theme #matchup-milestone-box .ms-banner-sub {
+    background: var(--fc-primary-soft);
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 999px;
+}
+
+body.french-casual-theme #matchup-milestone-box .ms-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+body.french-casual-theme #matchup-milestone-box .ms-chip,
+body.french-casual-theme #matchup-hometown-box .hometown-chip,
+body.french-casual-theme #matchup-birthday-box .bday-chip {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 6px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-ink);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(27, 39, 66, 0.05);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    max-width: 100%;
+}
+
+body.french-casual-theme #matchup-milestone-box .ms-chip:hover,
+body.french-casual-theme #matchup-hometown-box .hometown-chip:hover,
+body.french-casual-theme #matchup-birthday-box .bday-chip:hover {
+    transform: translateY(-1px);
+    background: var(--fc-bg-subtle);
+    border-color: var(--fc-primary);
+    box-shadow: 0 4px 10px rgba(27, 39, 66, 0.11);
+}
+
+body.french-casual-theme #matchup-milestone-box .ms-chip-name {
+    color: var(--fc-ink);
+    font-weight: 700;
+}
+
+body.french-casual-theme #matchup-milestone-box .ms-chip-team {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--fc-ink-muted);
+}
+
+body.french-casual-theme #matchup-milestone-box .ms-chip-record {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme #matchup-milestone-box .ms-status-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+body.french-casual-theme #matchup-milestone-box .ms-status-badge.is-imminent {
+    background: var(--fc-accent);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme #matchup-milestone-box .ms-status-badge.is-upcoming {
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+    border: 1px solid var(--fc-primary-border);
+}
+
+body.french-casual-theme #matchup-hometown-box .hometown-pref-badge {
+    background: var(--fc-sage-soft);
+    color: var(--fc-sage);
+    border-color: var(--fc-sage-border);
+}
+
+@media (max-width: 768px) {
+    body.french-casual-theme #matchup-highlights-row {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    body.french-casual-theme #matchup-highlights-row > .matchup-hometown-box,
+    body.french-casual-theme #matchup-highlights-row > .matchup-birthday-box,
+    body.french-casual-theme #matchup-highlights-row > .matchup-milestone-box {
+        flex: none;
+        width: 100%;
+        padding: 12px 14px;
+    }
+}
+
+/* =========================================================================
+   11. 全タブ共通ベース（パンくず・大枠ガイドライン・見出し・テーブル・フォーム）
+   ========================================================================= */
+body.french-casual-theme .site-breadcrumb {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-radius: 10px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .breadcrumb-link {
+    color: var(--fc-primary);
+    font-weight: 700;
+}
+
+body.french-casual-theme .breadcrumb-link:hover {
+    color: var(--fc-accent);
+}
+
+body.french-casual-theme .breadcrumb-current {
+    color: var(--fc-ink-sub);
+}
+
+/* HOME以外の全タブ大枠（デザインガイドライン準拠）
+   - 直接コンテンツ大枠：上部 3px マリンネイビー実線
+   - 子カード・サブカード内包大枠（.fc-nested-section）：上部 6px 斜めマリンボーダー */
+body.french-casual-theme .tab-panel:not(#tab-home) .card-section {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+    position: relative;
+}
+
+body.french-casual-theme .tab-panel:not(#tab-home) .card-section.fc-nested-section {
+    border-top: 1px solid var(--fc-border);
+    overflow: hidden;
+    padding-top: 22px;
+}
+
+body.french-casual-theme .tab-panel:not(#tab-home) .card-section.fc-nested-section::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--fc-stripe-horiz);
+    border-bottom: 1px solid var(--fc-border);
+}
+
+/* HOME以外のセクション見出し（案4ダブル縦ライン統一） */
+body.french-casual-theme .tab-panel:not(#tab-home) .section-header {
+    border-bottom: 1px solid var(--fc-border);
+    padding-bottom: 11px;
+    margin-bottom: 16px;
+}
+
+body.french-casual-theme .tab-panel:not(#tab-home) .section-title {
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    color: var(--fc-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.french-casual-theme .tab-panel:not(#tab-home) .section-title::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 19px;
+    background: linear-gradient(
+        90deg,
+        var(--fc-primary) 0px,
+        var(--fc-primary) 3px,
+        transparent 3px,
+        transparent 5px,
+        var(--fc-accent) 5px,
+        var(--fc-accent) 7px
+    );
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .section-desc {
+    color: var(--fc-ink-sub);
+}
+
+/* 独立チャートカード・サブカード */
+body.french-casual-theme .chart-card {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .chart-card-toolbar label {
+    color: var(--fc-ink-sub);
+    font-weight: 700;
+}
+
+body.french-casual-theme .pbp-subcard {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 10px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .pbp-subcard h3 {
+    color: var(--fc-ink);
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    border-bottom-color: var(--fc-border);
+}
+
+/* データテーブル共通（マリンネイビーヘッダー＋淡いゼブラ行） */
+body.french-casual-theme .stats-table-container {
+    border: 1px solid var(--fc-border);
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+body.french-casual-theme .stats-table-container table thead th {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border-bottom: 2px solid var(--fc-primary);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+body.french-casual-theme .stats-table-container table thead th:hover {
+    background: #27385B;
+}
+
+body.french-casual-theme .stats-table-container table tbody tr:nth-child(even) {
+    background: var(--fc-bg-subtle);
+}
+
+body.french-casual-theme .stats-table-container table tbody tr:hover {
+    background: var(--fc-primary-soft);
+}
+
+body.french-casual-theme .stats-table-container table tbody td {
+    border-bottom-color: var(--fc-border);
+    color: var(--fc-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 共通セレクト・検索入力・プリセットボタン */
+body.french-casual-theme select,
+body.french-casual-theme .input-search {
+    background-color: #FFFFFF;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-ink);
+    font-family: var(--fc-font-jp);
+}
+
+body.french-casual-theme select:focus,
+body.french-casual-theme .input-search:focus {
+    outline: none;
+    border-color: var(--fc-primary);
+    box-shadow: 0 0 0 2px var(--fc-primary-soft);
+}
+
+body.french-casual-theme .btn-preset,
+body.french-casual-theme .btn-deselect,
+body.french-casual-theme .matchup-more-btn,
+body.french-casual-theme .pbp-back-btn {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+    font-weight: 700;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+body.french-casual-theme .btn-preset:hover,
+body.french-casual-theme .btn-deselect:hover,
+body.french-casual-theme .matchup-more-btn:hover,
+body.french-casual-theme .pbp-back-btn:hover {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .badge-count {
+    background: var(--fc-primary-soft);
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+/* =========================================================================
+   12. 分析：選手比較（#tab-compare）＆ 選手プロフィール（#tab-player）
+   ========================================================================= */
+body.french-casual-theme .control-panel {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .group-label {
+    color: var(--fc-primary);
+    font-weight: 700;
+}
+
+body.french-casual-theme .player-selector-bar {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-left: 1px solid var(--fc-border);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .player-selector-badge {
+    background: var(--fc-primary-soft);
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .player-selector-hint {
+    color: var(--fc-ink-sub);
+}
+
+/* 選手プロフィール大枠（選手名・背番号）：特別仕様として上部6pxフレンチボーダー */
+body.french-casual-theme #player-profile-card.profile-card {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 1px solid var(--fc-border);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+    position: relative;
+    overflow: hidden;
+    padding-top: 26px;
+}
+
+body.french-casual-theme #player-profile-card.profile-card::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--fc-stripe-horiz);
+    border-bottom: 1px solid var(--fc-border);
+}
+
+/* 分析グラフ 折りたたみ開閉バー */
+body.french-casual-theme .charts-collapsible-wrap {
+    margin-top: 16px;
+    margin-bottom: 20px;
+}
+
+body.french-casual-theme .charts-toggle-bar {
+    display: flex;
+    justify-content: center;
+    padding: 12px 16px;
+    background: #FFFFFF;
+    border: 1px dashed var(--fc-primary-border);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .btn-toggle-charts {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 24px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--fc-primary);
+    border: 1.5px solid var(--fc-primary);
+    font-family: var(--fc-font-jp);
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.15s ease;
+}
+
+body.french-casual-theme .btn-toggle-charts::after {
+    content: "▼";
+    font-size: 10px;
+    opacity: 0.8;
+}
+
+body.french-casual-theme .btn-toggle-charts[aria-expanded="true"] {
+    background: var(--fc-primary-soft);
+}
+
+body.french-casual-theme .btn-toggle-charts[aria-expanded="true"]::after {
+    content: "▲";
+}
+
+body.french-casual-theme .btn-toggle-charts:hover {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border-color: var(--fc-primary);
+    transform: translateY(-1px);
+}
+
+body.french-casual-theme .charts-collapsible-body {
+    margin-top: 16px;
+}
+
+body.french-casual-theme .charts-collapsible-body[hidden] {
+    display: none !important;
+}
+
+body.french-casual-theme .profile-stat-box,
+body.french-casual-theme .conn-card {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 10px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .profile-stat-box .s-val {
+    font-family: var(--fc-font-en-disp);
+    color: var(--fc-primary);
+}
+
+/* 選手プロフィール：ポジションバッジ＆英字表記（フレンチカジュアル仕様） */
+body.french-casual-theme .profile-pos-badge {
+    display: inline-flex;
+    align-items: center;
+    background: #FAF8F4;
+    color: var(--fc-primary);
+    border: 1px solid var(--fc-primary-border);
+    border-left: 3px solid var(--fc-accent);
+    font-family: var(--fc-font-en-ui);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    padding: 3px 9px 2px 8px;
+    border-radius: 5px;
+    box-shadow: 0 1px 2px rgba(27, 39, 66, 0.06);
+    transform: translateY(-2px);
+}
+
+body.french-casual-theme .profile-name-en {
+    font-family: var(--fc-font-en-ui);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--fc-ink-muted);
+    letter-spacing: 0.1em;
+}
+
+/* 選手プロフィール：公式戦通算 達成クラブ（案1：フレンチ・チケット／タグ型＋枠囲み） */
+body.french-casual-theme .profile-career-badges {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0 8px;
+    padding: 8px 12px 10px;
+    background: rgba(244, 241, 234, 0.55);
+    border: 1px solid var(--fc-primary-border);
+    border-top: 2px solid var(--fc-primary);
+    border-radius: 7px;
+}
+
+body.french-casual-theme .profile-career-badges.is-status-only {
+    border-top-color: var(--fc-sage);
+}
+
+body.french-casual-theme .profile-career-badges-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed rgba(27, 39, 66, 0.16);
+    line-height: 1.2;
+}
+
+body.french-casual-theme .profile-career-badges-head .pcb-kicker {
+    font-family: var(--fc-font-en-kicker);
+    font-style: italic;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--fc-accent);
+    letter-spacing: 0.02em;
+}
+
+body.french-casual-theme .profile-career-badges.is-status-only .pcb-kicker {
+    color: var(--fc-sage);
+}
+
+body.french-casual-theme .profile-career-badges-head .pcb-title {
+    font-family: var(--fc-font-jp);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--fc-primary);
+    letter-spacing: 0.04em;
+}
+
+body.french-casual-theme .profile-career-badges-head .pcb-note {
+    font-family: var(--fc-font-jp);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--fc-ink-muted);
+    margin-left: auto;
+    padding-left: 6px;
+}
+
+body.french-casual-theme .profile-career-badges-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+@media (max-width: 768px) {
+    body.french-casual-theme .profile-career-badges {
+        width: 100%;
+        margin: 2px 0 2px;
+        padding: 8px 10px 9px;
+    }
+}
+
+body.french-casual-theme .career-ticket-badge {
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--fc-primary-border);
+    background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(27, 39, 66, 0.06);
+    line-height: 1.2;
+}
+
+body.french-casual-theme .career-ticket-badge .ct-cat {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    font-family: var(--fc-font-en-ui);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .career-ticket-badge .ct-val {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    padding: 3px 8px;
+    font-family: var(--fc-font-en-disp);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--fc-primary);
+    white-space: nowrap;
+}
+
+body.french-casual-theme .career-ticket-badge .ct-val small {
+    font-family: var(--fc-font-jp);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--fc-ink-muted);
+}
+
+/* レジェンド級（シャンパンゴールド） */
+body.french-casual-theme .career-ticket-badge.t-legend {
+    border-color: #9E7E45;
+    background: linear-gradient(135deg, #FFFFFF 0%, #FAF5EB 100%);
+}
+
+body.french-casual-theme .career-ticket-badge.t-legend .ct-cat {
+    background: #9E7E45;
+}
+
+body.french-casual-theme .career-ticket-badge.t-legend .ct-val {
+    color: #7D6231;
+}
+
+/* エリート級（ルージュ） */
+body.french-casual-theme .career-ticket-badge.t-elite {
+    border-color: var(--fc-accent);
+    background: linear-gradient(135deg, #FFFFFF 0%, #FFF7F8 100%);
+}
+
+body.french-casual-theme .career-ticket-badge.t-elite .ct-cat {
+    background: var(--fc-accent);
+}
+
+body.french-casual-theme .career-ticket-badge.t-elite .ct-val {
+    color: var(--fc-accent);
+}
+
+/* 主力級（マリンネイビー） */
+body.french-casual-theme .career-ticket-badge.t-major {
+    border-color: var(--fc-primary);
+}
+
+/* 到達級（淡ネイビー） */
+body.french-casual-theme .career-ticket-badge.t-std {
+    border-color: var(--fc-primary-border);
+}
+
+body.french-casual-theme .career-ticket-badge.t-std .ct-cat {
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+    border-right: 1px solid var(--fc-primary-border);
+}
+
+body.french-casual-theme .career-ticket-badge.t-std .ct-val {
+    color: var(--fc-ink-sub);
+}
+
+/* 新人選手（セージグリーン） */
+body.french-casual-theme .career-ticket-badge.t-sage {
+    border-color: var(--fc-sage);
+    background: var(--fc-sage-soft);
+}
+
+body.french-casual-theme .career-ticket-badge.t-sage .ct-cat {
+    background: var(--fc-sage);
+}
+
+body.french-casual-theme .career-ticket-badge.t-sage .ct-val {
+    font-family: var(--fc-font-jp);
+    font-size: 11px;
+    color: var(--fc-sage);
+}
+
+/* 選手プロフィール：公式戦通算 記録達成カウントダウン（横プログレスグラフ4種） */
+body.french-casual-theme #player-career-milestones.player-career-milestones {
+    padding: 18px 22px 20px;
+    margin-bottom: 18px;
+}
+
+body.french-casual-theme #player-career-milestones .career-ms-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+}
+
+body.french-casual-theme .career-ms-note-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--fc-primary);
+    background: var(--fc-primary-soft);
+    border: 1px solid var(--fc-primary-border);
+    padding: 2px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+body.french-casual-theme .career-ms-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 28px;
+}
+
+@media (max-width: 700px) {
+    body.french-casual-theme .career-ms-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    body.french-casual-theme #player-career-milestones.player-career-milestones {
+        padding: 14px 14px 16px;
+    }
+}
+
+body.french-casual-theme .career-ms-item {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 2px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+body.french-casual-theme .career-ms-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+}
+
+body.french-casual-theme .career-ms-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--fc-ink);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+}
+
+body.french-casual-theme .career-ms-label small {
+    font-family: var(--fc-font-en-ui);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--fc-ink-muted);
+}
+
+body.french-casual-theme .career-ms-rem-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--fc-primary);
+    border: 1px solid var(--fc-primary-border);
+    white-space: nowrap;
+}
+
+body.french-casual-theme .career-ms-rem-badge b {
+    font-family: var(--fc-font-en-disp);
+    font-size: 13px;
+    margin: 0 1px;
+}
+
+body.french-casual-theme .career-ms-rem-badge.is-imminent {
+    background: var(--fc-accent);
+    color: #FFFFFF;
+    border-color: var(--fc-accent);
+}
+
+body.french-casual-theme .career-ms-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: #E4EAF3;
+    overflow: hidden;
+}
+
+body.french-casual-theme .career-ms-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--fc-primary);
+    transition: width 0.4s ease;
+}
+
+body.french-casual-theme .career-ms-fill.is-pts {
+    background: #9E7E45;
+}
+
+body.french-casual-theme .career-ms-fill.is-reb {
+    background: var(--fc-primary);
+}
+
+body.french-casual-theme .career-ms-fill.is-ast {
+    background: var(--fc-sage);
+}
+
+body.french-casual-theme .career-ms-fill.is-gp {
+    background: #4A6FA5;
+}
+
+body.french-casual-theme .career-ms-fill.is-imminent {
+    background: var(--fc-accent);
+}
+
+body.french-casual-theme .career-ms-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--fc-ink-muted);
+}
+
+body.french-casual-theme .career-ms-cur {
+    color: var(--fc-ink-sub);
+    font-weight: 600;
+}
+
+body.french-casual-theme .career-ms-cur b {
+    font-family: var(--fc-font-en-disp);
+    font-size: 14px;
+    color: var(--fc-primary);
+    margin: 0 2px;
+}
+
+body.french-casual-theme .career-ms-item.is-imminent .career-ms-cur b {
+    color: var(--fc-accent);
+}
+
+/* =========================================================================
+   13. NBAルール特化分析（#tab-nba）
+   ========================================================================= */
+body.french-casual-theme .nba-explainer-banner {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .nba-banner-text h2 {
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    color: var(--fc-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.french-casual-theme .nba-banner-text h2::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 19px;
+    background: linear-gradient(
+        90deg,
+        var(--fc-primary) 0px,
+        var(--fc-primary) 3px,
+        transparent 3px,
+        transparent 5px,
+        var(--fc-accent) 5px,
+        var(--fc-accent) 7px
+    );
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .nba-banner-text p {
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme .nba-caveat-note {
+    background: var(--fc-bg-subtle);
+    border: 1px solid var(--fc-border);
+    border-left: 3px solid var(--fc-primary);
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme .nba-mini-box {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-accent);
+    border-radius: 10px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .nba-mini-box .nm-val {
+    font-family: var(--fc-font-en-disp);
+    color: var(--fc-primary);
+}
+
+/* =========================================================================
+   14. 分析：起用・戦術（#tab-pbp）
+   ========================================================================= */
+body.french-casual-theme .pbp-launcher-hero,
+body.french-casual-theme .pbp-hero-banner {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-left: 1px solid var(--fc-border);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .pbp-launcher-hero h2,
+body.french-casual-theme .pbp-hero-text h2 {
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    color: var(--fc-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.french-casual-theme .pbp-launcher-hero h2::before,
+body.french-casual-theme .pbp-hero-text h2::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 19px;
+    background: linear-gradient(
+        90deg,
+        var(--fc-primary) 0px,
+        var(--fc-primary) 3px,
+        transparent 3px,
+        transparent 5px,
+        var(--fc-accent) 5px,
+        var(--fc-accent) 7px
+    );
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .pbp-launcher-hero p,
+body.french-casual-theme .pbp-hero-text p {
+    color: var(--fc-ink-sub);
+}
+
+/* PBPチーム選択グループ（大枠の中にチーム小枠群 → 6px斜めマリンボーダー） */
+body.french-casual-theme .pbp-launcher-group {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+    position: relative;
+    overflow: hidden;
+    padding-top: 22px;
+}
+
+body.french-casual-theme .pbp-launcher-group::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--fc-stripe-horiz);
+    border-bottom: 1px solid var(--fc-border);
+}
+
+body.french-casual-theme .pbp-launcher-div-pill.premier {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .pbp-launcher-div-pill.future {
+    background: var(--fc-sage);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .pbp-team-card {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 10px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .pbp-team-card:hover {
+    border-color: var(--fc-primary);
+    box-shadow: var(--fc-shadow-hover);
+}
+
+body.french-casual-theme .pbp-controls-card {
+    background: var(--fc-bg-subtle);
+    border: 1px solid var(--fc-border);
+    border-radius: 10px;
+}
+
+body.french-casual-theme .pbp-controls-card label {
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme .kpi-card,
+body.french-casual-theme .q-winrate-card {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 10px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .kpi-card.accent-red {
+    border-top-color: var(--fc-accent);
+}
+
+body.french-casual-theme .kpi-card.accent-green {
+    border-top-color: var(--fc-sage);
+}
+
+body.french-casual-theme .kpi-card.accent-amber {
+    border-top-color: #9E7E45;
+}
+
+body.french-casual-theme .q-winrate-card.highlight-ht {
+    background: var(--fc-bg-subtle);
+    border-color: var(--fc-primary-border);
+    border-top: 3px solid var(--fc-accent);
+}
+
+body.french-casual-theme .kpi-card .kpi-value,
+body.french-casual-theme .q-winrate-card .q-wr-pct {
+    font-family: var(--fc-font-en-disp);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .stint-timeline-box {
+    background: var(--fc-bg-subtle);
+    border: 1px solid var(--fc-border);
+    border-radius: 10px;
+}
+
+/* =========================================================================
+   15. 試合日程＆見どころ（#tab-fanzone）
+   ========================================================================= */
+body.french-casual-theme .matchup-selectors,
+body.french-casual-theme .schedule-filters {
+    background: var(--fc-bg-subtle);
+    border: 1px solid var(--fc-border);
+    border-radius: 10px;
+}
+
+body.french-casual-theme .matchup-overview-box {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 10px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .matchup-pair-row {
+    border-bottom-color: var(--fc-border);
+}
+
+/* =========================================================================
+   16. モーダル（用語集・WIA+詳細 完全統一）
+   ========================================================================= */
+body.french-casual-theme .modal-content {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-primary-border);
+    border-radius: 14px;
+    box-shadow: 0 22px 54px rgba(27, 39, 66, 0.24);
+    overflow: hidden;
+}
+
+body.french-casual-theme .modal-header {
+    background: #FFFFFF;
+    padding: 20px 24px 14px;
+}
+
+body.french-casual-theme .modal-title-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+body.french-casual-theme .modal-header h2 {
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    color: var(--fc-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.french-casual-theme .modal-header h2::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 19px;
+    background: linear-gradient(
+        90deg,
+        var(--fc-primary) 0px,
+        var(--fc-primary) 3px,
+        transparent 3px,
+        transparent 5px,
+        var(--fc-accent) 5px,
+        var(--fc-accent) 7px
+    );
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .modal-close-btn {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+    border-radius: 50%;
+}
+
+body.french-casual-theme .modal-close-btn:hover {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .glossary-cat-title {
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    color: var(--fc-primary);
+    border-bottom: 1px solid var(--fc-border);
+    padding-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+body.french-casual-theme .glossary-cat-title::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 15px;
+    background: linear-gradient(
+        90deg,
+        var(--fc-primary) 0px,
+        var(--fc-primary) 2.5px,
+        transparent 2.5px,
+        transparent 4px,
+        var(--fc-accent) 4px,
+        var(--fc-accent) 6px
+    );
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .glossary-table-wrap {
+    border: 1px solid var(--fc-border);
+    border-radius: 10px;
+}
+
+body.french-casual-theme .glossary-table thead th {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border-bottom: 2px solid var(--fc-primary);
+}
+
+body.french-casual-theme .glossary-table tbody tr:nth-child(even) {
+    background: var(--fc-bg-subtle);
+}
+
+body.french-casual-theme .glossary-table tbody td {
+    border-bottom-color: var(--fc-border);
+    color: var(--fc-ink);
+}
+
+body.french-casual-theme .glossary-item-card {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 10px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .glossary-item-card p {
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme .g-formula {
+    background: var(--fc-bg-subtle);
+    border: 1px solid var(--fc-border);
+    border-left: 3px solid var(--fc-primary);
+    color: var(--fc-ink);
+}
+
+body.french-casual-theme .g-tag {
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+    border: 1px solid var(--fc-primary-border);
+    font-family: var(--fc-font-en-ui);
+    font-weight: 700;
+}
+
+body.french-casual-theme .g-tag.accent {
+    background: var(--fc-accent-soft);
+    color: var(--fc-accent);
+    border-color: var(--fc-accent-border);
+}
+
+body.french-casual-theme .g-tag.green {
+    background: var(--fc-sage-soft);
+    color: var(--fc-sage);
+    border-color: var(--fc-sage-border);
+}
+
+body.french-casual-theme .g-tag.warn {
+    background: #FAF5EB;
+    color: #8A6B33;
+    border-color: #E2CFA8;
+}
+
+body.french-casual-theme .wimpact-lead-box {
+    background: var(--fc-bg-subtle);
+    border: 1px solid var(--fc-primary-border);
+    border-left: 3px solid var(--fc-primary);
+    border-radius: 10px;
+}
+
+body.french-casual-theme .wimpact-lead-sub {
+    color: var(--fc-primary);
+    font-weight: 700;
+}
+
+body.french-casual-theme .wimpact-ratio-bar {
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid var(--fc-border);
+}
+
+body.french-casual-theme .wr-seg.wr-bpm {
+    background: var(--fc-primary);
+}
+
+body.french-casual-theme .wr-seg.wr-pc {
+    background: var(--fc-sage);
+}
+
+body.french-casual-theme .wr-seg.wr-onoff {
+    background: #4A6FA5;
+}
+
+body.french-casual-theme .wr-seg.wr-clutch {
+    background: var(--fc-accent);
+}
+
+body.french-casual-theme .wimpact-card-detail-btn {
+    background: #FFFFFF;
+    color: var(--fc-primary);
+    border: 1.5px solid var(--fc-primary);
+}
+
+body.french-casual-theme .wimpact-card-detail-btn:hover {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+/* =========================================================================
+   17. ご利用ガイドページ（notice-test.html）
+   ========================================================================= */
+body.french-casual-theme.notice-page .notice-header-inner {
+    align-items: center;
+}
+
+body.french-casual-theme .notice-header-back-btn,
+body.french-casual-theme .notice-bottom-back-btn {
+    background: #FFFFFF;
+    color: var(--fc-primary);
+    border: 1.5px solid var(--fc-primary);
+    box-shadow: none;
+    font-weight: 700;
+}
+
+body.french-casual-theme .notice-header-back-btn:hover,
+body.french-casual-theme .notice-bottom-back-btn:hover {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border-color: var(--fc-primary);
+}
+
+body.french-casual-theme .notice-lead-card {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-left: 1px solid var(--fc-border);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+    color: var(--fc-ink);
+}
+
+body.french-casual-theme .notice-card {
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 12px;
+    box-shadow: var(--fc-shadow-card);
+}
+
+body.french-casual-theme .notice-section-title {
+    font-family: var(--fc-font-jp);
+    font-weight: 700;
+    color: var(--fc-ink);
+    border-bottom-color: var(--fc-border);
+}
+
+body.french-casual-theme .notice-num {
+    font-family: var(--fc-font-en-disp);
+    background: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .notice-num.danger {
+    background: var(--fc-accent);
+}
+
+body.french-casual-theme .notice-num.green {
+    background: var(--fc-sage);
+}
+
+body.french-casual-theme .notice-text,
+body.french-casual-theme .notice-list li {
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme .notice-ext-link {
+    color: var(--fc-primary);
+    font-weight: 700;
+    text-decoration-color: var(--fc-primary-border);
+}
+
+body.french-casual-theme .notice-ext-link:hover {
+    color: var(--fc-accent);
+    text-decoration-color: var(--fc-accent);
+}
+
+/* =====================================================================
+   チーム順位タブ：公式戦通算 達成クラブ一覧（Career Club Roster）
+   ===================================================================== */
+body.french-casual-theme #career-club-section .career-club-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+
+body.french-casual-theme .career-club-scope-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--fc-surface-soft);
+    border: 1px solid var(--fc-border);
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .career-club-scope-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--fc-ink-sub);
+    font-family: var(--fc-font-jp);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+    white-space: nowrap;
+}
+
+body.french-casual-theme .career-club-scope-btn:hover {
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .career-club-scope-btn.active {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .career-club-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    margin-bottom: 16px;
+}
+
+body.french-casual-theme .career-club-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+body.french-casual-theme .career-club-tab {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--fc-border);
+    background: #FFFFFF;
+    color: var(--fc-ink-sub);
+    font-family: var(--fc-font-jp);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+body.french-casual-theme .career-club-tab:hover {
+    border-color: var(--fc-primary);
+    color: var(--fc-primary);
+    background: var(--fc-primary-soft);
+}
+
+body.french-casual-theme .career-club-tab .cct-code {
+    font-family: var(--fc-font-en-ui);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .career-club-tab .cct-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--fc-surface-soft);
+    color: var(--fc-ink-muted);
+    font-family: var(--fc-font-en-disp);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.french-casual-theme .career-club-tab.active {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(27, 39, 66, 0.16);
+}
+
+body.french-casual-theme .career-club-tab.active .cct-code {
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .career-club-tab.active .cct-count {
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .career-club-tab.is-legend-tab {
+    border-color: rgba(158, 126, 69, 0.42);
+    background: #FBF7EF;
+}
+
+body.french-casual-theme .career-club-tab.is-legend-tab .cct-code {
+    color: #8A6D3B;
+}
+
+body.french-casual-theme .career-club-tab.is-legend-tab.active {
+    background: #9E7E45;
+    border-color: #9E7E45;
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .career-club-tab.is-legend-tab.active .cct-code {
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .career-club-legend {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    font-family: var(--fc-font-jp);
+    font-size: 11px;
+    color: var(--fc-ink-muted);
+}
+
+body.french-casual-theme .cc-leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+body.french-casual-theme .cc-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+}
+
+body.french-casual-theme .cc-dot.t-legend {
+    background: #9E7E45;
+}
+
+body.french-casual-theme .cc-dot.t-elite {
+    background: var(--fc-accent);
+}
+
+body.french-casual-theme .cc-dot.t-major {
+    background: var(--fc-primary);
+}
+
+body.french-casual-theme .cc-dot.t-std {
+    background: var(--fc-primary-soft);
+    border: 1px solid var(--fc-primary-border);
+}
+
+body.french-casual-theme .career-club-tier-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+body.french-casual-theme .career-club-tier-card {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px 16px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: #FDFBF7;
+    border: 1px solid var(--fc-border);
+    border-left: 4px solid var(--fc-primary);
+}
+
+body.french-casual-theme .career-club-tier-card.t-legend {
+    background: linear-gradient(135deg, #FFFFFF 0%, #FBF7EF 100%);
+    border-left-color: #9E7E45;
+}
+
+body.french-casual-theme .career-club-tier-card.t-elite {
+    background: linear-gradient(135deg, #FFFFFF 0%, #FFF7F8 100%);
+    border-left-color: var(--fc-accent);
+}
+
+body.french-casual-theme .career-club-tier-card.t-major {
+    background: #FFFFFF;
+    border-left-color: var(--fc-primary);
+}
+
+body.french-casual-theme .career-club-tier-card.t-std {
+    background: #FAF8F4;
+    border-left-color: #9BA5B8;
+}
+
+body.french-casual-theme .career-club-tier-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+body.french-casual-theme .cc-tier-rank {
+    font-family: var(--fc-font-jp);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--fc-ink-muted);
+    letter-spacing: 0.04em;
+}
+
+body.french-casual-theme .career-club-tier-card.t-legend .cc-tier-rank {
+    color: #8A6D3B;
+}
+
+body.french-casual-theme .career-club-tier-card.t-elite .cc-tier-rank {
+    color: var(--fc-accent);
+}
+
+body.french-casual-theme .cc-tier-count {
+    margin-left: auto;
+    font-family: var(--fc-font-en-disp);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--fc-primary);
+    background: rgba(27, 39, 66, 0.06);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+body.french-casual-theme .career-club-members {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+body.french-casual-theme .career-club-member-chip {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px 5px 7px;
+    border-radius: 7px;
+    border: 1px solid var(--fc-border);
+    background: #FFFFFF;
+    color: var(--fc-ink);
+    font-family: var(--fc-font-jp);
+    font-size: 12.5px;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+body.french-casual-theme .career-club-member-chip:hover {
+    border-color: var(--fc-primary);
+    box-shadow: 0 2px 8px rgba(27, 39, 66, 0.1);
+    transform: translateY(-1px);
+}
+
+body.french-casual-theme .career-club-member-chip .team-logo-mini {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .career-club-member-chip .cc-m-name {
+    font-weight: 700;
+    color: var(--fc-ink);
+}
+
+body.french-casual-theme .career-club-member-chip:hover .cc-m-name {
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .career-club-member-chip .cc-m-team {
+    font-size: 10.5px;
+    color: var(--fc-ink-muted);
+}
+
+body.french-casual-theme .career-club-member-chip .cc-div-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    font-family: var(--fc-font-en-ui);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .career-club-member-chip .cc-div-tag.is-p {
+    background: var(--fc-primary);
+}
+
+body.french-casual-theme .career-club-member-chip .cc-div-tag.is-f {
+    background: var(--fc-sage);
+}
+
+body.french-casual-theme .career-club-member-chip .cc-m-val {
+    margin-left: 2px;
+    padding-left: 6px;
+    border-left: 1px solid var(--fc-border);
+    font-family: var(--fc-font-en-disp);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--fc-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+body.french-casual-theme .career-club-member-chip .cc-m-val small {
+    font-family: var(--fc-font-jp);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--fc-ink-muted);
+    margin-left: 2px;
+}
+
+body.french-casual-theme .career-club-tier-card.t-legend .career-club-member-chip .cc-m-val {
+    color: #7D6231;
+}
+
+body.french-casual-theme .career-club-tier-card.t-elite .career-club-member-chip .cc-m-val {
+    color: var(--fc-accent);
+}
+
+body.french-casual-theme .career-club-empty {
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--fc-ink-muted);
+    background: var(--fc-surface-soft);
+    border-radius: 8px;
+}
+
+body.french-casual-theme .career-club-footnote {
+    margin: 10px 2px 0;
+    font-size: 11px;
+    color: var(--fc-ink-muted);
+}
+
+@media (max-width: 768px) {
+    body.french-casual-theme .career-club-tier-card {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 11px 12px;
+    }
+
+    body.french-casual-theme .career-club-scope-toggle {
+        width: 100%;
+    }
+
+    body.french-casual-theme .career-club-scope-btn {
+        flex: 1;
+        text-align: center;
+    }
+
+    body.french-casual-theme .career-club-tab {
+        padding: 5px 9px;
+        font-size: 11.5px;
+    }
+
+    body.french-casual-theme .career-club-member-chip {
+        font-size: 12px;
+        padding: 5px 8px 5px 6px;
+    }
+}
+
+/* テーブル横スクロールヒント（フレンチカジュアル仕様） */
+body.french-casual-theme .table-scroll-hint-pill {
+    background: #FAF8F4;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+    font-family: var(--fc-font-jp);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 3px 11px;
+    box-shadow: 0 1px 2px rgba(27, 39, 66, 0.06);
+}
+
+body.french-casual-theme .table-scroll-hint-arrow {
+    color: var(--fc-accent);
+    font-weight: 800;
+}
+
+body.french-casual-theme .table-scroll-inner::after {
+    background: linear-gradient(to left, rgba(27, 39, 66, 0.13), rgba(27, 39, 66, 0));
+}
+
+/* 高度分析タブ：リスペクト注記＆中立バッジ */
+body.french-casual-theme .pbp-respect-note {
+    margin: 8px 0 0;
+    padding: 7px 11px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border-left: 3px solid rgba(250, 248, 244, 0.65);
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: rgba(250, 248, 244, 0.92);
+}
+
+body.french-casual-theme .wl-badge.wl-neutral {
+    background: #F4F1EA;
+    color: var(--fc-ink-sub);
+    border: 1px solid #D5CFC3;
+}
+
+/* =====================================================================
+   選手プロフィール：共有URLコピーボタン
+   ===================================================================== */
+body.french-casual-theme .btn-copy-player-url {
+    appearance: none;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #FAF8F4;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+    font-family: var(--fc-font-jp);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+body.french-casual-theme .btn-copy-player-url:hover {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+body.french-casual-theme .btn-copy-player-url.is-copied {
+    background: var(--fc-sage);
+    border-color: var(--fc-sage);
+    color: #FFFFFF;
+}
+
+/* =====================================================================
+   HOME クイック選手検索バー
+   ===================================================================== */
+body.french-casual-theme .home-quick-search {
+    position: relative;
+    margin-bottom: 16px;
+    z-index: 30;
+}
+
+body.french-casual-theme .hqs-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    background: #FFFFFF;
+    border: 1px solid var(--fc-border);
+    border-left: 4px solid var(--fc-primary);
+    border-radius: 10px;
+    box-shadow: var(--fc-shadow-card);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+body.french-casual-theme .hqs-box:focus-within {
+    border-color: var(--fc-primary);
+    box-shadow: 0 4px 14px rgba(27, 39, 66, 0.1);
+}
+
+body.french-casual-theme .hqs-kicker {
+    font-family: var(--fc-font-en-kicker);
+    font-style: italic;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--fc-accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding-right: 10px;
+    border-right: 1px solid var(--fc-border);
+    line-height: 1.1;
+}
+
+body.french-casual-theme .hqs-input-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.french-casual-theme .hqs-icon {
+    color: var(--fc-ink-muted);
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .hqs-input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: var(--fc-font-jp);
+    font-size: 13.5px;
+    color: var(--fc-ink);
+    padding: 4px 0;
+}
+
+body.french-casual-theme .hqs-input::placeholder {
+    color: var(--fc-ink-muted);
+    font-size: 12.5px;
+}
+
+body.french-casual-theme .hqs-clear {
+    appearance: none;
+    border: none;
+    background: var(--fc-surface-soft);
+    color: var(--fc-ink-muted);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.french-casual-theme .hqs-clear[hidden] {
+    display: none;
+}
+
+body.french-casual-theme .hqs-clear:hover {
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .hqs-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #FFFFFF;
+    border: 1px solid var(--fc-primary-border);
+    border-top: 3px solid var(--fc-primary);
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(27, 39, 66, 0.14);
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 6px;
+}
+
+body.french-casual-theme .hqs-dropdown[hidden] {
+    display: none;
+}
+
+body.french-casual-theme .hqs-item {
+    width: 100%;
+    appearance: none;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--fc-font-jp);
+    transition: background 0.12s ease;
+}
+
+body.french-casual-theme .hqs-item:hover,
+body.french-casual-theme .hqs-item:focus-visible {
+    background: #FAF5EB;
+    outline: none;
+}
+
+body.french-casual-theme .hqs-item-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+body.french-casual-theme .hqs-item-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--fc-ink);
+}
+
+body.french-casual-theme .hqs-item-court {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--fc-ink-muted);
+}
+
+body.french-casual-theme .hqs-item-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme .hqs-div-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: var(--fc-font-en-ui);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .hqs-div-pill.is-p {
+    background: var(--fc-primary);
+}
+
+body.french-casual-theme .hqs-div-pill.is-f {
+    background: var(--fc-sage);
+}
+
+body.french-casual-theme .hqs-item-stat {
+    font-family: var(--fc-font-en-disp);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--fc-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .hqs-item-stat small {
+    font-family: var(--fc-font-en-ui);
+    font-size: 9.5px;
+    color: var(--fc-ink-muted);
+    margin-left: 2px;
+}
+
+body.french-casual-theme .hqs-empty {
+    padding: 14px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--fc-ink-muted);
+}
+
+@media (max-width: 640px) {
+    body.french-casual-theme .hqs-box {
+        padding: 7px 10px;
+        gap: 8px;
+    }
+
+    body.french-casual-theme .hqs-kicker {
+        display: none;
+    }
+
+    body.french-casual-theme .hqs-input {
+        font-size: 14px;
+    }
+
+    body.french-casual-theme .btn-copy-player-url {
+        margin-left: 0;
+        font-size: 10.5px;
+        padding: 3px 9px;
+    }
+}
+
+/* =====================================================================
+   旧ビビッドブルー／パープル残存要素のフレンチカジュアル完全統一
+   ===================================================================== */
+
+/* 見どころ・試合日程タブ：「対戦予習」ボタン・ティップオフピル・日程チップ */
+body.french-casual-theme .btn-matchup-jump {
+    background: var(--fc-primary);
+    color: #FFFFFF;
+    border: 1px solid var(--fc-primary);
+    box-shadow: 0 2px 5px rgba(27, 39, 66, 0.14);
+}
+
+body.french-casual-theme .btn-matchup-jump:hover {
+    background: var(--fc-accent);
+    border-color: var(--fc-accent);
+    box-shadow: 0 4px 10px rgba(214, 54, 73, 0.24);
+}
+
+body.french-casual-theme .tipoff-pill {
+    background: #FAF8F4;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .matchup-sched-chip {
+    border-color: var(--fc-border);
+}
+
+body.french-casual-theme .matchup-sched-chip:hover {
+    border-color: var(--fc-primary);
+    background: #FAF8F4;
+}
+
+/* HOME・ニュース・リーダーズ */
+body.french-casual-theme .home-news-link:hover .home-news-headline {
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .news-player-pill {
+    background: #FAF8F4;
+    border-color: var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .news-player-pill:hover {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .leaders-top5-toggle-btn {
+    background: #FAF8F4;
+    border-color: var(--fc-primary-border);
+    color: var(--fc-primary);
+    box-shadow: 0 1px 3px rgba(27, 39, 66, 0.08);
+}
+
+body.french-casual-theme .leaders-top5-toggle-btn:hover,
+body.french-casual-theme .leaders-top5-toggle-btn.is-open {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme .leaders-top5-close-btn:hover {
+    background: var(--fc-primary-soft);
+    border-color: var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .kpi-statline-sub {
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .best5-card.leader-accent-blue,
+body.french-casual-theme .best5-card.leader-accent-indigo,
+body.french-casual-theme .best5-card.leader-accent-sky {
+    border-top-color: var(--fc-primary);
+}
+
+body.french-casual-theme .best5-card.leader-accent-violet {
+    border-top-color: #7A4461;
+}
+
+body.french-casual-theme .best5-card.leader-accent-wimpact,
+body.french-casual-theme .best5-card.leader-card.is-blue-original-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FAF5EB 100%);
+    border-color: rgba(158, 126, 69, 0.35);
+    border-top-color: #9E7E45;
+}
+
+/* 選手プロフィール・比較タブ・称号・類似選手 */
+body.french-casual-theme .title-badge {
+    background: #FAF8F4;
+    border-color: var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .profile-bio-label {
+    background: var(--fc-primary-soft);
+    border-color: var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .selector-group label {
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .selector-group select {
+    border-color: var(--fc-primary-border);
+    background-color: #FFFFFF;
+}
+
+body.french-casual-theme .selector-group select:hover {
+    border-color: var(--fc-primary);
+}
+
+body.french-casual-theme .selector-group select:focus {
+    border-color: var(--fc-primary);
+    box-shadow: 0 0 0 3px rgba(27, 39, 66, 0.12);
+}
+
+body.french-casual-theme .player-list label.checked-item {
+    background: #FAF5EB;
+    border-color: #9E7E45;
+}
+
+body.french-casual-theme .similar-item:hover {
+    background: #FAF8F4;
+    border-color: var(--fc-primary-border);
+}
+
+body.french-casual-theme .sim-score-pill {
+    color: var(--fc-primary);
+    background: var(--fc-primary-soft);
+}
+
+body.french-casual-theme .alumni-chip:hover {
+    background: #FAF8F4;
+    border-color: var(--fc-primary);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .jersey-badge-mini,
+body.french-casual-theme .jersey-circle {
+    background: var(--fc-primary);
+    box-shadow: 0 2px 6px rgba(27, 39, 66, 0.16);
+}
+
+/* テーブル強調列・高度分析（PBP）・モーダル */
+body.french-casual-theme .highlight-col {
+    background-color: rgba(158, 126, 69, 0.08);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .stint-trigger-badge {
+    background: #FAF8F4;
+    border-color: var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .pbp-team-btn {
+    border-color: var(--fc-border);
+}
+
+body.french-casual-theme .pbp-team-btn:hover {
+    border-color: var(--fc-primary);
+}
+
+body.french-casual-theme .pbp-team-btn:hover .pbp-team-btn-arrow {
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .pbp-spinner {
+    border-top-color: var(--fc-primary);
+}
+
+body.french-casual-theme .pbp-loading-text,
+body.french-casual-theme .pbp-ctrl-row label {
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .wimpact-glossary-card {
+    background: linear-gradient(135deg, #FFFFFF 0%, #FAF5EB 100%);
+    border-color: rgba(158, 126, 69, 0.45);
+}
+
+body.french-casual-theme .wimpact-modal-header {
+    background: #FFFFFF;
+}
+
+body.french-casual-theme .source-badge {
+    background: #FAF8F4;
+    border-color: var(--fc-primary-border);
+    color: var(--fc-primary);
+}
+
+body.french-casual-theme .btn-upload {
+    color: var(--fc-primary);
+    border-color: var(--fc-primary-border);
+}
+
+body.french-casual-theme .btn-upload:hover {
+    background: var(--fc-primary-soft);
 }

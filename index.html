@@ -4,23 +4,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wリーグ 観戦＆データガイド (非公式・β版)</title>
-    <!-- Plotly.js -->
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <title>Wリーグ 観戦＆データガイド｜ファンサイト</title>
+    <meta name="description" content="Wリーグ（プレミア・フューチャー）の最新ニュース・試合日程＆見どころ・チーム順位・選手プロフィール＆公式戦通算達成クラブ・選手比較・全15チーム Play-by-Play 高度分析をまとめた Wリーグ 応援ファンポータル。">
+    <meta name="theme-color" content="#1B2742">
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=202612041046">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png?v=202612041046">
+    <!-- OGP / SNSシェアカード -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Wリーグ 観戦＆データガイド｜ファンサイト">
+    <meta property="og:title" content="Wリーグ 観戦＆データガイド｜ファンサイト">
+    <meta property="og:description" content="最新ニュース・試合日程・選手プロフィール＆公式戦通算達成クラブ・独自指標WIA+・全15チーム Play-by-Play 高度分析までをまとめた Wリーグ 応援ファンポータル。">
+    <meta property="og:image" content="img/ogp_card.png?v=202612041109">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Wリーグ 観戦＆データガイド｜ファンサイト">
+    <meta name="twitter:description" content="最新ニュース・試合日程・選手プロフィール＆達成クラブ・全15チーム高度分析をまとめた Wリーグ 応援ファンポータル。">
+    <meta name="twitter:image" content="img/ogp_card.png?v=202612041109">
+    <!-- French Casual Fonts (Fraunces / Cormorant Garamond Italic / Josefin Sans / Zen Kaku Gothic New) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Josefin+Sans:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Plotly.js (非ブロッキングdefer読込) -->
+    <script defer src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612032218">
+    <link rel="stylesheet" href="css/style.css?v=202612041103">
+    <!-- Google Analytics 4 (本番環境のみ自動有効化) -->
+    <script src="js/analytics.js?v=202612041003"></script>
 </head>
 
-<body>
+<body class="french-casual-theme">
+    <!-- ページ最上部 マリンボーダー帯 -->
+    <div class="french-top-stripe" aria-hidden="true"></div>
     <header class="app-header">
         <div class="header-inner">
             <div class="brand-area">
                 <div class="brand-badge-row">
-                    <div id="header-last-updated" class="last-updated-badge">最終更新：第5週 11/29(日) 終了時点</div>
-                    <a href="notice.html" class="header-disclaimer-note" title="ご利用ガイド・注意事項・免責事項を開く">ご利用ガイド</a>
+                    <span class="brand-kicker-group">
+                        <span class="french-brand-kicker">W-League Fan Guide</span>
+                    </span>
+                    <button type="button" id="open-admin-msg-btn" class="admin-msg-trigger" aria-haspopup="dialog" aria-controls="admin-msg-modal">
+                        <svg class="admin-msg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                            <path d="m3 7 9 6 9-6"></path>
+                        </svg>
+                        <span>管理人からのメッセージ</span>
+                        <span class="admin-msg-new">NEW</span>
+                    </button>
+                    <div class="brand-utility-group">
+                        <div id="header-last-updated" class="last-updated-badge"><span class="last-updated-label">最終更新：</span><span class="last-updated-val">11/29(日) 終了時点</span></div>
+                    </div>
                 </div>
-                <h1><span class="brand-title-main">Wリーグ 観戦＆データガイド</span> <span class="brand-title-tail">(非公式) <span class="beta-badge">β版・開発中</span></span></h1>
-                <p class="subtitle">最新ニュース・試合日程＆見どころから、選手比較・全15チーム Play-by-Play 高度分析までをまとめた Wリーグ非公式ポータル</p>
+                <h1><a href="index.html" id="header-brand-home-link" class="brand-home-link" title="HOMEに戻る"><span class="brand-title-main">Wリーグ 観戦＆データガイド</span> <span class="brand-title-tail">ファンサイト</span></a></h1>
+                <p class="subtitle">最新ニュース・試合日程＆見どころから、選手比較・全15チーム Play-by-Play 高度分析までをまとめた Wリーグ 応援ファンポータル</p>
             </div>
             <div class="header-actions">
                 <div class="global-rule-toggle league-division-toggle" title="分析対象のディビジョン（Wリーグ プレミア / フューチャー）を切り替えます">
@@ -111,14 +148,36 @@
              TAB 0: HOME ダッシュボード
              ========================================================= -->
         <section id="tab-home" class="tab-panel active">
-            <!-- 誕生日が近い選手 (HOME最上部・ニュースの上) -->
-            <div id="home-birthday-banner" class="home-birthday-banner" hidden></div>
+            <!-- HOME クイック選手検索バー（プレミア＆フューチャー全208選手対応） -->
+            <form id="home-quick-search" class="home-quick-search" role="search" autocomplete="off">
+                <div class="hqs-box">
+                    <span class="hqs-kicker">Quick Search</span>
+                    <div class="hqs-input-wrap">
+                        <svg class="hqs-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-3.5-3.5"></path>
+                        </svg>
+                        <input type="text" id="home-quick-search-input" class="hqs-input"
+                            placeholder="推し選手をすぐ検索（選手名・コートネーム・チーム・出身校… 例: 町田 / 富士通 / 桜花）"
+                            aria-label="選手をクイック検索" aria-autocomplete="list" aria-controls="home-quick-search-results">
+                        <button type="button" id="home-quick-search-clear" class="hqs-clear" aria-label="検索語をクリア" hidden>&times;</button>
+                    </div>
+                </div>
+                <div id="home-quick-search-results" class="hqs-dropdown" role="listbox" hidden></div>
+            </form>
+
+            <!-- 誕生日が近い選手 ＆ 記録達成カウントダウン (1行2列・HOME最上部) -->
+            <div id="home-top-highlights-row" class="home-top-highlights-row">
+                <div id="home-birthday-banner" class="home-birthday-banner" hidden></div>
+                <div id="home-milestone-banner" class="home-milestone-banner" hidden></div>
+            </div>
 
             <!-- 最新ニュース & Xリアルタイム話題 (HOME最上部) -->
             <div id="home-news-section" class="card-section home-news-section">
                 <div class="home-news-header">
                     <div class="home-news-title-row">
-                        <h2 class="section-title">📰 Wリーグ・女子バスケ 最新ニュース</h2>
+                        <span class="french-kicker">Latest Journal</span>
+                        <h2 class="section-title">Wリーグ・女子バスケ 最新ニュース</h2>
                         <span id="home-news-updated" class="news-updated-pill">読込中...</span>
                     </div>
                     <div id="home-news-filters" class="news-filter-pills" role="tablist" aria-label="ニュースカテゴリ">
@@ -149,7 +208,8 @@
             <div class="card-section">
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">🏆 各主要部門リーダー</h2>
+                        <span class="french-kicker">Season Leaders</span>
+                        <h2 class="section-title">各主要部門リーダー <span class="french-en-num">TOP 5</span></h2>
                     </div>
                     <div class="leaders-head-links">
                         <button type="button" class="inline-glossary-link is-wimpact-link" data-open-wimpact="true">
@@ -166,19 +226,21 @@
                             class="orig-sub">ここだけの</span><span class="orig-main">オリジナル</span><span
                             class="orig-main">Ranking</span></span></span>
                 <div class="section-header">
-                    <h2 id="fanzone-best5-title" class="section-title best5-title-bar">
-                        <span class="best5-title-lead">
-                            <span class="best5-title-crown" aria-hidden="true">👑</span>
-                            <label class="best5-date-picker" for="fanzone-date-select">
-                                <span class="best5-date-picker-label">📅 対象Game</span>
-                                <span class="best5-date-select-wrap">
-                                    <select id="fanzone-date-select" class="best5-date-select"
-                                        aria-label="対象Game"></select>
-                                </span>
-                            </label>
-                        </span>
-                        <span class="best5-title-suffix">の活躍選手 BEST 5</span>
-                    </h2>
+                    <div class="french-best5-head">
+                        <span class="french-kicker">Game Spotlight</span>
+                        <h2 id="fanzone-best5-title" class="section-title best5-title-bar">
+                            <span class="best5-title-lead">
+                                <label class="best5-date-picker" for="fanzone-date-select">
+                                    <span class="best5-date-picker-label">対象Game</span>
+                                    <span class="best5-date-select-wrap">
+                                        <select id="fanzone-date-select" class="best5-date-select"
+                                            aria-label="対象Game"></select>
+                                    </span>
+                                </label>
+                            </span>
+                            <span class="best5-title-suffix">の活躍選手 <span class="french-en-num">BEST 5</span></span>
+                        </h2>
+                    </div>
                 </div>
 
                 <div id="fanzone-best5-grid" class="best5-grid"></div>
@@ -191,7 +253,8 @@
                             class="orig-main">Ranking</span></span></span>
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">🚀 直近2試合のブレイク選手 TOP6</h2>
+                        <span class="french-kicker">Rising Players</span>
+                        <h2 class="section-title">直近2試合のブレイク選手 <span class="french-en-num">TOP 6</span></h2>
                     </div>
                 </div>
                 <div id="fanzone-hot-grid" class="hot-players-grid"></div>
@@ -204,7 +267,8 @@
                                 class="orig-sub">ここだけの</span><span class="orig-main">オリジナル</span><span
                                 class="orig-main">Ranking</span></span></span>
                     <div class="home-top5-header">
-                        <h2 class="home-top5-title">⏱️ クラッチタイム ランキング TOP5</h2>
+                        <span class="french-kicker">Clutch Time</span>
+                        <h2 class="home-top5-title">クラッチタイム ランキング <span class="french-en-num">TOP 5</span></h2>
                         <span class="home-top5-sub">4Q/OT残り5分・5点差以内</span>
                     </div>
                     <div id="home-clutch-top5" class="home-top5-list"></div>
@@ -221,7 +285,8 @@
                                 class="orig-sub">ここだけの</span><span class="orig-main">オリジナル</span><span
                                 class="orig-main">Ranking</span></span></span>
                     <div class="home-top5-header">
-                        <h2 class="home-top5-title">🤝 ホットライン ランキング TOP5</h2>
+                        <span class="french-kicker">Golden Hotline</span>
+                        <h2 class="home-top5-title">ホットライン ランキング <span class="french-en-num">TOP 5</span></h2>
                         <span class="home-top5-sub">パサー ➔ スコアラー創出得点</span>
                     </div>
                     <div id="home-hotline-top5" class="home-top5-list"></div>
@@ -237,8 +302,9 @@
             <!-- 2番目のタブ（チーム順位＆個人成績）への誘導バナー -->
             <button type="button" class="home-stats-cta-banner" data-jump-tab="tab-highlights">
                 <div class="home-stats-cta-body">
+                    <span class="french-kicker">Standings &amp; Stats</span>
                     <span class="home-stats-cta-kicker">チーム順位＆個人成績</span>
-                    <span class="home-stats-cta-title">🏆 さらに詳しいチーム順位表や全選手の成績はこちら →</span>
+                    <span class="home-stats-cta-title">さらに詳しいチーム順位表や全選手の成績はこちら →</span>
                     <span class="home-stats-cta-desc">全チームの勝敗・得失点差・個人ランキング・ポジション別成績・チーム傾向グラフをまとめてチェック</span>
                 </div>
                 <span class="home-stats-cta-action" aria-hidden="true">一覧を見る →</span>
@@ -253,6 +319,7 @@
             <div id="stats-team-overall-section" class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Team Standings &amp; Stats</span>
                         <h2 id="tab3-league-title" class="section-title">Wリーグ プレミア 全8チーム 総合スタッツ一覧</h2>
                         <p class="section-desc">1試合平均のチームスタッツと勝敗・得失点差・独自指標の比較です（列クリックでソート可能）。</p>
                     </div>
@@ -296,6 +363,7 @@
             <div id="stats-player-ranking-section" class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">League Leaders &amp; Full Stats</span>
                         <h2 class="section-title">リーグ全体 選手ランキング &amp; フルスタッツ一覧</h2>
                         <p class="section-desc">列ヘッダーをクリックすると並び替えできます。選手名クリックで個人詳細へ移動します。</p>
                     </div>
@@ -371,6 +439,7 @@
             <div id="stats-sixth-man-section" class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Sixth Man Impact</span>
                         <h2 class="section-title">⚡ 6thマン（ベンチ出場）活躍ランキング</h2>
                     </div>
                 </div>
@@ -395,9 +464,10 @@
             </div>
 
             <!-- ① クラッチタイム（4Q/OT残り5分・5点差以内）の女王ランキング -->
-            <div id="stats-clutch-section" class="card-section">
+            <div id="stats-clutch-section" class="card-section fc-nested-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Clutch Time Analytics</span>
                         <h2 class="section-title">⏱️ クラッチタイム（第4Q/OT残り5分以内・5点差以内）の勝負強さランキング</h2>
                     </div>
                     <div class="ranking-controls">
@@ -456,9 +526,10 @@
             </div>
 
             <!-- ② リーグ全体「ゴールデン・ホットライン（パサー → スコアラー）」ランキング -->
-            <div id="stats-hotline-section" class="card-section">
+            <div id="stats-hotline-section" class="card-section fc-nested-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Golden Hotline</span>
                         <h2 class="section-title">🤝 ゴールデン・ホットライン（パサー → スコアラー アシスト連携）ランキング</h2>
                     </div>
                     <div class="ranking-controls">
@@ -495,6 +566,7 @@
             <div id="stats-pos-section" class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Position Breakdown</span>
                         <h2 class="section-title">📏 ポジション別スタッツ比較 ＆ 小柄リバウンダー</h2>
                     </div>
                     <div class="ranking-controls">
@@ -535,6 +607,7 @@
             <div class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Roster &amp; Physical Depth</span>
                         <h2 class="section-title">📏 チーム別 フィジカル（平均身長・ポジション構成）＆ ベンチ得点層 一覧</h2>
                         <p class="section-desc">各チームのロスター平均身長・主力（出場時間上位）加重平均身長・平均年齢と、スタメン／ベンチの得点比率です。</p>
                     </div>
@@ -559,48 +632,88 @@
                 </div>
             </div>
 
-            <!-- チーム攻守マトリクス & チーム特性ヒートマップ -->
-            <div class="charts-grid two-col">
-                <div class="chart-card">
-                    <div id="team-off-def-chart" class="chart-box"></div>
+            <!-- 公式戦通算 達成クラブ一覧（Career Club Roster） -->
+            <div id="career-club-section" class="card-section fc-nested-section">
+                <div class="section-header career-club-section-header">
+                    <div>
+                        <span class="french-kicker">Career Club Roster</span>
+                        <h2 class="section-title">公式戦通算 達成クラブ一覧</h2>
+                        <p class="section-desc">公式戦通算（プレーオフ含む）で各マイルストーンを達成した現役選手の一覧です。選手名をクリックするとプロフィールへ移動します。</p>
+                    </div>
+                    <div class="career-club-scope-toggle" role="group" aria-label="表示対象ディビジョン">
+                        <button type="button" class="career-club-scope-btn active" data-club-scope="current">選択中ディビジョン</button>
+                        <button type="button" class="career-club-scope-btn" data-club-scope="all">全ディビジョン合算</button>
+                    </div>
                 </div>
-                <div class="chart-card">
-                    <div id="team-heatmap-chart" class="chart-box"></div>
+                <div class="career-club-toolbar">
+                    <div id="career-club-tabs" class="career-club-tabs" role="tablist" aria-label="達成クラブ部門"></div>
+                    <div class="career-club-legend" aria-label="クラブランク凡例">
+                        <span class="cc-leg-item"><i class="cc-dot t-legend"></i>レジェンド</span>
+                        <span class="cc-leg-item"><i class="cc-dot t-elite"></i>エリート</span>
+                        <span class="cc-leg-item"><i class="cc-dot t-major"></i>主力</span>
+                        <span class="cc-leg-item"><i class="cc-dot t-std"></i>到達</span>
+                    </div>
                 </div>
+                <div id="career-club-grid" class="career-club-tier-list"></div>
+                <p class="career-club-footnote">※各選手は部門ごとに達成済みの最高クラブに掲載しています（重複表示なし）。</p>
             </div>
 
-            <!-- チーム内得点・貢献シェア & チーム別試合推移 -->
-            <div class="charts-grid two-col">
-                <div class="chart-card">
-                    <div class="chart-card-toolbar">
-                        <label>シェア指標:
-                            <select id="team-share-metric">
-                                <option value="ポイント" selected>総得点シェア (PTS)</option>
-                                <option value="トータルリバウンド数">総リバウンドシェア (TR)</option>
-                                <option value="アシスト数">総アシストシェア (AST)</option>
-                                <option value="出場時間_分">出場時間シェア (MIN)</option>
-                            </select>
-                        </label>
-                    </div>
-                    <div id="team-player-share-chart" class="chart-box"></div>
+            <!-- チーム分析グラフ 6種（デフォルト非表示・ボタンで展開） -->
+            <div class="charts-collapsible-wrap">
+                <div class="charts-toggle-bar">
+                    <button type="button" class="btn-toggle-charts"
+                        data-charts-target="highlights-charts-collapsible"
+                        data-label-open="分析グラフを表示する（6）"
+                        data-label-close="分析グラフを閉じる"
+                        aria-expanded="false">
+                        分析グラフを表示する（6）
+                    </button>
                 </div>
-                <div class="chart-card">
-                    <div class="chart-card-toolbar">
-                        <label>対象チーム:
-                            <select id="team-game-log-select"></select>
-                        </label>
+                <div id="highlights-charts-collapsible" class="charts-collapsible-body" hidden>
+                    <!-- チーム攻守マトリクス & チーム特性ヒートマップ -->
+                    <div class="charts-grid two-col">
+                        <div class="chart-card">
+                            <div id="team-off-def-chart" class="chart-box"></div>
+                        </div>
+                        <div class="chart-card">
+                            <div id="team-heatmap-chart" class="chart-box"></div>
+                        </div>
                     </div>
-                    <div id="team-game-trend-chart" class="chart-box"></div>
-                </div>
-            </div>
 
-            <!-- ④ チーム別「スタメン vs ベンチ得点比率（選手層の厚さ）」 ＆ ⑤ チーム別「平均身長 × 平均年齢」フィジカル・世代マトリクス -->
-            <div id="stats-physical-section" class="charts-grid two-col">
-                <div class="chart-card">
-                    <div id="team-starter-bench-chart" class="chart-box"></div>
-                </div>
-                <div class="chart-card">
-                    <div id="team-physical-age-chart" class="chart-box"></div>
+                    <!-- チーム内得点・貢献シェア & チーム別試合推移 -->
+                    <div class="charts-grid two-col">
+                        <div class="chart-card">
+                            <div class="chart-card-toolbar">
+                                <label>シェア指標:
+                                    <select id="team-share-metric">
+                                        <option value="ポイント" selected>総得点シェア (PTS)</option>
+                                        <option value="トータルリバウンド数">総リバウンドシェア (TR)</option>
+                                        <option value="アシスト数">総アシストシェア (AST)</option>
+                                        <option value="出場時間_分">出場時間シェア (MIN)</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div id="team-player-share-chart" class="chart-box"></div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-card-toolbar">
+                                <label>対象チーム:
+                                    <select id="team-game-log-select"></select>
+                                </label>
+                            </div>
+                            <div id="team-game-trend-chart" class="chart-box"></div>
+                        </div>
+                    </div>
+
+                    <!-- ④ チーム別「スタメン vs ベンチ得点比率（選手層の厚さ）」 ＆ ⑤ チーム別「平均身長 × 平均年齢」フィジカル・世代マトリクス -->
+                    <div id="stats-physical-section" class="charts-grid two-col">
+                        <div class="chart-card">
+                            <div id="team-starter-bench-chart" class="chart-box"></div>
+                        </div>
+                        <div class="chart-card">
+                            <div id="team-physical-age-chart" class="chart-box"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -695,6 +808,7 @@
             <div class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Selected Players Comparison</span>
                         <h2 class="section-title">選択選手のスタッツ比較テーブル</h2>
                         <p class="section-desc">選手名をクリックすると「選手個人 詳細分析」タブへ移動して試合別推移を確認できます。</p>
                     </div>
@@ -722,7 +836,7 @@
                                 <th title="攻撃権創出 (OR + STL)">攻撃権創出</th>
                                 <th title="守備的圧力 (DR + 2×(STL+BLK))">守備的圧力</th>
                                 <th title="堅実性 ((PTS+TR+AST)/TO)">堅実性</th>
-                                <th title="貢献度指数 (Efficiency)">EFF</th>
+                                <th title="W-League Impact Analytics（BPM 2.0 × PBP 融合スコア）">WIA+</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -744,6 +858,7 @@
             <div class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Positioning Explorer</span>
                         <h2 class="section-title">リーグ全体 2軸散布図エクスプローラー (ポジショニングマップ)</h2>
                         <p class="section-desc">X軸・Y軸・バブルサイズを自在に組み合わせて、選手のプレースタイルや効率性を可視化します（チェック中の選手は強調表示）。</p>
                     </div>
@@ -760,7 +875,7 @@
                                 <option value="アシスト数">アシスト (AST)</option>
                                 <option value="トータルリバウンド数">リバウンド (TR)</option>
                                 <option value="3P%">3P成功率 (3P%)</option>
-                                <option value="EFF">貢献度 (EFF)</option>
+                                <option value="W_IMPACT">WIA+ (総合貢献度)</option>
                             </select>
                         </label>
                         <label>Y軸:
@@ -768,7 +883,7 @@
                                 <option value="ポイント" selected>得点 (PTS)</option>
                                 <option value="eFG%">シュート効率 (eFG%)</option>
                                 <option value="TS%">真のシュート効率 (TS%)</option>
-                                <option value="EFF">貢献度 (EFF)</option>
+                                <option value="W_IMPACT">WIA+ (総合貢献度)</option>
                                 <option value="攻撃権創出">攻撃権創出 (OR+STL)</option>
                                 <option value="守備的圧力">守備的圧力 (Def Stops)</option>
                                 <option value="堅実性">堅実性 (Reliability)</option>
@@ -779,7 +894,7 @@
                         </label>
                         <label>サイズ:
                             <select id="scatter-size-select">
-                                <option value="EFF" selected>貢献度 (EFF)</option>
+                                <option value="W_IMPACT" selected>WIA+ (総合貢献度)</option>
                                 <option value="ポイント">得点 (PTS)</option>
                                 <option value="出場時間_分">出場時間 (MIN)</option>
                                 <option value="トータルリバウンド数">リバウンド (TR)</option>
@@ -795,6 +910,7 @@
             <div class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Full League Stats</span>
                         <h2 class="section-title">リーグ全体 選手ランキング &amp; フルスタッツ一覧</h2>
                         <p class="section-desc">列ヘッダーをクリックすると並び替えできます。左端のチェックボックスで比較対象に追加できます。</p>
                     </div>
@@ -882,42 +998,17 @@
             <!-- 選手プロフィール＆KPIカード -->
             <div id="player-profile-card" class="profile-card"></div>
 
+            <!-- 公式戦通算 記録達成カウントダウン（横棒プログレスグラフ：得点・リバウンド・アシスト・出場試合） -->
+            <div id="player-career-milestones" class="card-section player-career-milestones" hidden></div>
+
             <!-- 類似タイプ選手TOP3 & 同窓（高校・大学）・同期つながりカード -->
             <div id="player-connections-card" class="connections-grid"></div>
 
-            <!-- 個人レーダー(対リーグ平均/チーム平均) & シュート内訳 -->
-            <div class="charts-grid two-col">
-                <div class="chart-card">
-                    <div id="player-detail-radar" class="chart-box"></div>
-                </div>
-                <div class="chart-card">
-                    <div id="player-shot-breakdown" class="chart-box"></div>
-                </div>
-            </div>
-
-            <!-- 試合別スタッツ推移グラフ & 対戦相手別スタッツ -->
-            <div class="charts-grid two-col">
-                <div class="chart-card">
-                    <div class="chart-card-toolbar">
-                        <label>推移グラフ指標:
-                            <select id="player-trend-metric">
-                                <option value="main" selected>得点・リバウンド・アシスト</option>
-                                <option value="shooting">シュート効率 (eFG% / TS% / 3P%)</option>
-                                <option value="advanced">独自指標 (EFF / 守備的圧力 / 攻撃権創出)</option>
-                            </select>
-                        </label>
-                    </div>
-                    <div id="player-game-trend-chart" class="chart-box"></div>
-                </div>
-                <div class="chart-card">
-                    <div id="player-opponent-chart" class="chart-box"></div>
-                </div>
-            </div>
-
-            <!-- 試合別ゲームログテーブル -->
+            <!-- 試合別ゲームログテーブル（グラフの上に配置） -->
             <div class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Game-by-Game Log</span>
                         <h2 class="section-title">試合別ゲームログ (全ベンチ入り試合)</h2>
                         <p class="section-desc">★印はスターター（先発出場）、⚡印はNBAルールでクォーター終了間際のヒーブ試投が除外された試合です。</p>
                     </div>
@@ -955,6 +1046,49 @@
                     </table>
                 </div>
             </div>
+
+            <!-- 選手分析グラフ 4種（デフォルト非表示・ボタンで展開） -->
+            <div class="charts-collapsible-wrap">
+                <div class="charts-toggle-bar">
+                    <button type="button" class="btn-toggle-charts"
+                        data-charts-target="player-charts-collapsible"
+                        data-label-open="分析グラフを表示する（4）"
+                        data-label-close="分析グラフを閉じる"
+                        aria-expanded="false">
+                        分析グラフを表示する（4）
+                    </button>
+                </div>
+                <div id="player-charts-collapsible" class="charts-collapsible-body" hidden>
+                    <!-- 個人レーダー(対リーグ平均/チーム平均) & シュート内訳 -->
+                    <div class="charts-grid two-col">
+                        <div class="chart-card">
+                            <div id="player-detail-radar" class="chart-box"></div>
+                        </div>
+                        <div class="chart-card">
+                            <div id="player-shot-breakdown" class="chart-box"></div>
+                        </div>
+                    </div>
+
+                    <!-- 試合別スタッツ推移グラフ & 対戦相手別スタッツ -->
+                    <div class="charts-grid two-col">
+                        <div class="chart-card">
+                            <div class="chart-card-toolbar">
+                                <label>推移グラフ指標:
+                                    <select id="player-trend-metric">
+                                        <option value="main" selected>得点・リバウンド・アシスト</option>
+                                        <option value="shooting">シュート効率 (eFG% / TS% / 3P%)</option>
+                                        <option value="advanced">独自指標 (WIA+ / 守備的圧力 / 攻撃権創出)</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div id="player-game-trend-chart" class="chart-box"></div>
+                        </div>
+                        <div class="chart-card">
+                            <div id="player-opponent-chart" class="chart-box"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <!-- =========================================================
@@ -963,6 +1097,7 @@
         <section id="tab-nba" class="tab-panel">
             <div class="nba-explainer-banner">
                 <div class="nba-banner-text">
+                    <span class="french-kicker">Heave Rule Analytics</span>
                     <h2>🎯 NBA「ヒーブ・ルール（Heave Rule）」によるシュート効率変化の特化分析</h2>
                     <p>
                         クォーター終了間際に自陣やディープエリアから放つタフなブザービーター狙いのロングシュート（ヒーブ）は、公式記録では通常の3P試投ミスとして計上されるため、果敢にシュートを狙う選手ほど3P%やeFG%が低下してしまいます。<br>
@@ -978,29 +1113,11 @@
                 <div id="nba-summary-stats" class="nba-mini-kpis"></div>
             </div>
 
-            <!-- ヒーブ影響選手 Before/After 比較グラフ & チーム別ヒーブ発生数 -->
-            <div class="charts-grid two-col">
-                <div class="chart-card">
-                    <div class="chart-card-toolbar">
-                        <label>比較指標:
-                            <select id="nba-impact-metric">
-                                <option value="3P%" selected>3P成功率 (公式 vs NBAルール)</option>
-                                <option value="eFG%">eFG% 有効FG率 (公式 vs NBAルール)</option>
-                                <option value="TS%">TS% 真のシュート効率 (公式 vs NBAルール)</option>
-                            </select>
-                        </label>
-                    </div>
-                    <div id="nba-player-impact-chart" class="chart-box"></div>
-                </div>
-                <div class="chart-card">
-                    <div id="nba-team-impact-chart" class="chart-box"></div>
-                </div>
-            </div>
-
             <!-- 選手別 シーズン通算ヒーブ補正ランキング表 -->
             <div class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Efficiency Before &amp; After</span>
                         <h2 class="section-title">ヒーブ試投あり選手 シーズン通算効率比較（Before / After）</h2>
                         <p class="section-desc">NBAルール適用によってシーズン通算の3P%・eFG%・TS%がどれだけ改善するかの選手別一覧です。</p>
                     </div>
@@ -1033,6 +1150,7 @@
             <div class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Heave Event Log</span>
                         <h2 class="section-title">ヒーブ（NBAルール除外）発生ゲーム全記録</h2>
                         <p class="section-desc">『3ポイント』と『3ポイント(NBAルール)』に差異がある全試合レコードの詳細です。</p>
                     </div>
@@ -1057,6 +1175,25 @@
                         </thead>
                         <tbody></tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- ヒーブ影響選手 Before/After 比較グラフ & チーム別ヒーブ発生数 -->
+            <div class="charts-grid two-col">
+                <div class="chart-card">
+                    <div class="chart-card-toolbar">
+                        <label>比較指標:
+                            <select id="nba-impact-metric">
+                                <option value="3P%" selected>3P成功率 (公式 vs NBAルール)</option>
+                                <option value="eFG%">eFG% 有効FG率 (公式 vs NBAルール)</option>
+                                <option value="TS%">TS% 真のシュート効率 (公式 vs NBAルール)</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div id="nba-player-impact-chart" class="chart-box"></div>
+                </div>
+                <div class="chart-card">
+                    <div id="nba-team-impact-chart" class="chart-box"></div>
                 </div>
             </div>
         </section>
@@ -1088,10 +1225,14 @@
 
                 <div id="pbp-hero-banner" class="pbp-hero-banner">
                     <div class="pbp-hero-text">
+                        <span class="french-kicker">Play-by-Play Engine</span>
                         <h2 id="pbp-hero-title">⚡ 6軸高度解析エンジン</h2>
                         <p>
-                            選手交代（<code>#A → #B</code>）・ファウル詳細・アシスト連動から、<strong>試合全40分（2,400秒）のオンコート5人を1秒単位で完全復元</strong>。<br>
-                            通常のボックススコアでは絶対に拾えない6つの解析軸（On/Off得失点差・ラインナップ相性・得点関与率・スティント役割シフト・被ファウル獲得・TO直後失点・タイムアウト明けATO）を毎試合自動算出します。
+                            選手交代（<code>#A → #B</code>）・ファウル詳細・アシスト連動から、<strong>試合全40分（2,400秒）のオンコート5人を1秒単位で復元</strong>。<br>
+                            通常のボックススコアからは見えにくい6つの視点（オンコート推移・ラインナップ傾向・得点関与・出場区間・被ファウル・タイムアウト明け展開）を試合ごとに振り返れます。
+                        </p>
+                        <p class="pbp-respect-note">
+                            ※数値は試合展開・相手起用・チーム戦術により大きく変動します。選手の優劣を断定するものではなく、チームの戦術や試合の流れを楽しむための参考視点としてご覧ください。
                         </p>
                     </div>
                     <div class="pbp-controls-card">
@@ -1114,9 +1255,10 @@
                 <div id="pbp-game-summary-bar" class="kpi-grid"></div>
 
                 <!-- クォーター別スコア推移 & リード/ビハインド時の勝率傾向 (全試合自動集計) -->
-                <div class="card-section">
+                <div class="card-section fc-nested-section">
                     <div class="section-header">
                         <div>
+                            <span class="french-kicker">Quarter Flow &amp; Win Rate</span>
                             <h2 class="section-title">📈 クォーター別・前半/後半のスコア推移 ＆ リード／ビハインド時の勝率分析</h2>
                             <p class="section-desc">
                                 各クォーター終了時点（1Q終了・前半折り返し・3Q終了）および各Q単体で「リード」「ビハインド」だった際の勝敗・勝率と、全試合のクォーター別得失点推移です（試合行クリックでその試合の6軸詳細に切替）。
@@ -1177,11 +1319,12 @@
                 </div>
 
                 <!-- 軸1: On/Offコート得失点差 & ラインナップ相性 -->
-                <div class="card-section">
+                <div class="card-section fc-nested-section">
                     <div class="section-header">
                         <div>
-                            <h2 class="section-title">1. On/Offコート得失点差（+/-）と「ラインナップ相性」解析</h2>
-                            <p class="section-desc">NBA/FIBA基準に合わせ、同一時刻の「ファウル→交代→フリースロー」はファウル発生時のオンコート選手へ得点を帰属させた厳密値です。
+                            <span class="french-kicker">On/Off &amp; Lineup Combinations</span>
+                            <h2 class="section-title">1. On/Offコート得失点差（+/-）とラインナップ組み合わせ傾向</h2>
+                            <p class="section-desc">NBA/FIBA基準に合わせ、同一時刻の「ファウル→交代→フリースロー」はファウル発生時のオンコート選手へ得点を帰属させた値です。※得失点差は相手ラインナップや試合展開の影響も大きく受けるチーム全体の参考値です。
                             </p>
                         </div>
                     </div>
@@ -1228,7 +1371,7 @@
                         </div>
 
                         <div class="pbp-subcard">
-                            <h3 id="pbp-partner-title" class="pbp-subtitle">注目選手Aと他チームメイトの2-man相性</h3>
+                            <h3 id="pbp-partner-title" class="pbp-subtitle">注目選手Aとチームメイトの2-man同時出場スコア</h3>
                             <div class="stats-table-container max-h-240">
                                 <table id="pbp-2man-table">
                                     <thead>
@@ -1286,9 +1429,10 @@
                 </div>
 
                 <!-- 軸2: アシストネットワーク & 得点関与率 -->
-                <div class="card-section">
+                <div class="card-section fc-nested-section">
                     <div class="section-header">
                         <div>
+                            <span class="french-kicker">Assist Network &amp; Points Created</span>
                             <h2 class="section-title">2. アシストネットワーク＆「得点関与率（Points Created）」</h2>
                             <p class="section-desc">
                                 「誰のどのシュート（2P/3P）を何点分アシストで生み出したか」と「自身のFGがパス経由（Assisted）か単独クリエイト（Unassisted）か」を分離します。</p>
@@ -1318,11 +1462,12 @@
                 </div>
 
                 <!-- 軸3: クォーター別・スティント別の役割シフト -->
-                <div class="card-section">
+                <div class="card-section fc-nested-section">
                     <div class="section-header">
                         <div>
-                            <h2 class="section-title">3. クォーター別・スティント（出場区間）別の「役割シフト」と交代トリガー</h2>
-                            <p class="section-desc">前半・後半での役割変化や、ベンチが交代を判断した引き金（タイムアウト同時・ファウル・失点ランなど）を時系列で可視化します。</p>
+                            <span class="french-kicker">Stint &amp; Rotation Flow</span>
+                            <h2 class="section-title">3. クォーター別・スティント（出場区間）別の役割推移とローテーション</h2>
+                            <p class="section-desc">前半・後半でのプレー傾向の変化や、各出場区間（スティント）のタイムライン・交代タイミングを時系列で振り返ります。</p>
                         </div>
                     </div>
                     <div class="charts-grid two-col">
@@ -1378,13 +1523,14 @@
                     </div>
                 </div>
 
-                <!-- 軸4 & 軸5: 被ファウル獲得 & ターンオーバーの痛さ -->
+                <!-- 軸4 & 軸5: 被ファウル獲得 & ターンオーバー種別と直後ポゼッションの攻防 -->
                 <div class="charts-grid two-col">
                     <div class="card-section" style="margin-bottom:0;">
                         <div class="section-header">
                             <div>
+                                <span class="french-kicker">Fouls Drawn</span>
                                 <h2 class="section-title">4. 被ファウル獲得（ファウルドローン）の抽出</h2>
-                                <p class="section-desc">誰が・相手の誰からファウルを引き出し、フリースロー得点を稼いだかの集計です。</p>
+                                <p class="section-desc">積極的なアタックや守備での奮闘からファウルを引き出し、フリースローの得点機会につなげた記録です。</p>
                             </div>
                         </div>
                         <div class="stats-table-container">
@@ -1397,7 +1543,7 @@
                                         <th>非シュート</th>
                                         <th>相手OFファウル誘発</th>
                                         <th>FT獲得得点</th>
-                                        <th>ファウルを奪った相手選手</th>
+                                        <th>ファウル該当の相手選手</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -1409,8 +1555,9 @@
                     <div class="card-section" style="margin-bottom:0;">
                         <div class="section-header">
                             <div>
-                                <h2 class="section-title">5. ターンオーバーの「痛さ（Live-ball TO &amp; 直後失点）」</h2>
-                                <p class="section-desc">被スティール（Live-ball TO）と、TO直後のポゼッションで何点失ったかを定量化します。</p>
+                                <span class="french-kicker">Transition &amp; Turnovers</span>
+                                <h2 class="section-title">5. ターンオーバー種別と直後ポゼッションの攻防</h2>
+                                <p class="section-desc">ターンオーバーの種別（スティール起因／ライン外等）と、直後のチーム守備（ストップ／相手得点）の推移を記録します。※ボール保持の長い選手ほど件数は増えやすい傾向があります。</p>
                             </div>
                         </div>
                         <div class="stats-table-container">
@@ -1421,8 +1568,8 @@
                                         <th>総TO数</th>
                                         <th>Live-ball (被STL)</th>
                                         <th>Dead-ball</th>
-                                        <th>TO直後失点</th>
-                                        <th>1TOあたり失点</th>
+                                        <th>直後の相手得点</th>
+                                        <th>1TOあたり平均</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -1436,9 +1583,10 @@
                 <div class="card-section" style="margin-top: 20px;">
                     <div class="section-header">
                         <div>
-                            <h2 class="section-title">6. タイムアウト直後（ATO）の設計 &amp; 終了間際3P（ヒーブ候補）</h2>
+                            <span class="french-kicker">After Timeout &amp; Buzzer Beaters</span>
+                            <h2 class="section-title">6. タイムアウト直後（ATO）の展開 &amp; 終了間際3P（ヒーブ候補）</h2>
                             <p class="section-desc">
-                                タイムアウト明け直後のセットプレーで誰に託し、何点獲得したかの全記録です。ヒーブ候補は元データに位置・距離情報がないため、第1〜第3Q残り3秒以内の3P試投を簡易抽出しています。
+                                タイムアウト明け最初のポゼッションでどの選手がフィニッシュや起点となったかの展開記録です。ヒーブ候補は元データに位置・距離情報がないため、第1〜第3Q残り3秒以内の3P試投を簡易抽出しています。
                             </p>
                         </div>
                     </div>
@@ -1467,9 +1615,10 @@
              ========================================================= -->
         <section id="tab-fanzone" class="tab-panel">
             <!-- 1. 対戦カード・マッチアップ予習 (Team A vs Team B) -->
-            <div class="card-section" id="fanzone-matchup-section">
+            <div class="card-section fc-nested-section" id="fanzone-matchup-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Matchup Preview</span>
                         <h2 class="section-title">⚔️ 観戦のお供に！「対戦カード・マッチアップ予習（Team A vs Team B）」</h2>
                         <p class="section-desc">
                             2チームを選択すると、今後の対戦日程（開始時間・会場名・開催都市）・直接対決スコア・主力選手マッチアップ・古巣や同窓の「因縁ストーリー」を自動抽出します。</p>
@@ -1484,10 +1633,11 @@
                 <!-- 直接対決結果 & 今後の試合日程・会場 & チーム比較 -->
                 <div id="matchup-overview-box" class="matchup-overview-box"></div>
 
-                <!-- 凱旋・地元選手 & 誕生日が近い選手（PC幅では1行2列、スマホでは縦並び） -->
+                <!-- 凱旋・地元選手 & 誕生日が近い選手 & 記録達成カウントダウン -->
                 <div id="matchup-highlights-row" class="matchup-highlights-row" hidden>
                     <div id="matchup-hometown-box" class="matchup-hometown-box" hidden></div>
                     <div id="matchup-birthday-box" class="matchup-birthday-box" hidden></div>
+                    <div id="matchup-milestone-box" class="matchup-milestone-box" hidden></div>
                 </div>
 
                 <div class="charts-grid two-col" style="margin-top: 16px;">
@@ -1508,6 +1658,7 @@
             <div class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Official Schedule</span>
                         <h2 class="section-title">🗓️ 2026-27 Wリーグ 公式試合日程・開始時間・会場スケジュール一覧</h2>
                     </div>
                     <div class="schedule-filters">
@@ -1560,6 +1711,7 @@
             <div class="card-section">
                 <div class="section-header">
                     <div>
+                        <span class="french-kicker">Alma Mater Ranking</span>
                         <h2 class="section-title">🎓 出身高校・出身大学別「学閥パワーランキング＆現役選手一覧」</h2>
                         <p class="section-desc">Wリーグプレミアで躍動する選手たちの出身高校・出身大学ごとの人数・総得点・平均スタッツと所属選手一覧です（選手クリックで個人詳細へ移動）。
                         </p>
@@ -1595,8 +1747,13 @@
     </main>
 
     <footer class="app-footer">
-        <p>Wリーグ 観戦＆データガイド (非公式・β版)</p>
+        <div class="app-footer-inner">
+            <span class="app-footer-brand">Wリーグ 観戦＆データガイド｜ファンサイト</span>
+            <a href="notice.html" class="header-disclaimer-note footer-guide-link" title="ご利用ガイド・注意事項・免責事項を開く">ご利用ガイド</a>
+        </div>
     </footer>
+    <!-- ページ最下部 マリンボーダー帯 -->
+    <div class="french-bottom-stripe" aria-hidden="true"></div>
 
     <!-- =========================================================
          用語集ポップアップモーダル
@@ -1604,7 +1761,7 @@
     <div id="glossary-modal" class="modal-overlay" aria-hidden="true">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="glossary-modal-title">
             <div class="modal-header">
-                <h2 id="glossary-modal-title">📖 スタッツ略称・分析指標 用語集</h2>
+                <div class="modal-title-stack"><span class="french-kicker">Stats Glossary</span><h2 id="glossary-modal-title">📖 スタッツ略称・分析指標 用語集</h2></div>
                 <button type="button" id="close-glossary-btn" class="modal-close-btn" aria-label="閉じる">&times;</button>
             </div>
             <div class="modal-body">
@@ -1677,7 +1834,7 @@
                             <tr>
                                 <td><span class="g-tag">TO</span></td>
                                 <td>Turnovers（ターンオーバー）</td>
-                                <td><code>ターンオーバー数</code>（ミス等で攻撃権を失った回数）</td>
+                                <td><code>ターンオーバー数</code>（パスカットやバイオレーション等で攻撃権が相手に移った回数）</td>
                             </tr>
                             <tr>
                                 <td><span class="g-tag">PF</span></td>
@@ -1766,7 +1923,7 @@
                             <span class="g-tag green">堅実性</span>
                             <strong>Reliability</strong>
                         </div>
-                        <p>1回のターンオーバー（ミス）あたり、得点・リバウンド・アシストでどれだけプラスの貢献を生み出しているかを表します。</p>
+                        <p>1回のターンオーバーあたり、得点・リバウンド・アシストでどれだけプラスの貢献を生み出しているかを表します。</p>
                         <div class="g-formula"><code>(PTS + TR + AST) ÷ max(TO, 1)</code></div>
                     </div>
                 </div>
@@ -1781,7 +1938,7 @@
         <div class="modal-content wimpact-modal-content" role="dialog" aria-modal="true"
             aria-labelledby="wimpact-modal-title">
             <div class="modal-header wimpact-modal-header">
-                <h2 id="wimpact-modal-title">✨ サイト独自指標「WIA+（ウィア・プラス）」詳細解説</h2>
+                <div class="modal-title-stack"><span class="french-kicker">Original Metric</span><h2 id="wimpact-modal-title">✨ サイト独自指標「WIA+（ウィア・プラス）」詳細解説</h2></div>
                 <div class="modal-header-actions">
                     <button type="button" class="modal-header-glossary-btn" data-open-glossary="true">
                         📖 その他EFFなどの用語集はこちら
@@ -1843,7 +2000,7 @@
                             <strong>PBP On/Off 得失点差（Net重視のコート影響力）</strong>
                         </div>
                         <p>1秒単位の Play-by-Play から算出した<strong>「ベンチ時との差（Net: 80%）」</strong>を主軸に<strong>「出場中得失点差（On:
-                                20%）」</strong>を統合。下位チームであっても「その選手がいるとチームがどれだけ良くなるか」を公平に反映します。</p>
+                                20%）」</strong>を統合。チームの勝敗状況にかかわらず「出場時間帯のチームへのプラス効果」を公平に反映します。</p>
                     </div>
 
                     <div class="glossary-item-card">
@@ -1907,6 +2064,32 @@
         </div>
     </div>
 
+    <!-- =========================================================
+         管理人からのメッセージモーダル
+         ========================================================= -->
+    <div id="admin-msg-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content admin-msg-modal-content" role="dialog" aria-modal="true"
+            aria-labelledby="admin-msg-modal-title">
+            <div class="modal-header">
+                <div class="modal-title-stack">
+                    <span class="french-kicker">Message from Admin</span>
+                    <h2 id="admin-msg-modal-title">管理人からのメッセージ</h2>
+                </div>
+                <button type="button" id="close-admin-msg-btn" class="modal-close-btn" aria-label="閉じる">&times;</button>
+            </div>
+            <div class="modal-body admin-msg-body">
+                <p>「Wリーグ 観戦＆データガイド｜ファンサイト」をご覧いただき、ありがとうございます。</p>
+                <p>本サイトでは試合の記録や独自の視点によるデータ分析を掲載していますが、選手やチーム関係者の皆様を批判・否定する意図は一切なく、数値の背景にある日々の努力やチーム戦術へのリスペクトを大前提として運営しております。</p>
+                <p>あくまで一ファンの勝手な主観ではありますが、現在のWリーグは、選手や関係者の皆様が積み重ねている実力や努力にまだ十分に見合った環境・注目度ではないと感じることがあります。「微力ながら、観戦の面白さや選手の魅力を伝えることで何か力になれないか」——そんな想いから、本サイトを立ち上げました。</p>
+                <p>試合の振り返りや新しい推し選手との出会いなど、Wリーグを楽しむきっかけの一つになれば幸いです。Wリーグ、そして日本女子バスケットボールが、これからもより良く、多くの人に愛される舞台になっていくことを心から願っています。</p>
+                <div class="admin-msg-sign">
+                    <a href="notice.html" class="admin-msg-notice-link">ご利用にあたって・注意事項を見る</a>
+                    <span class="admin-msg-sign-name">管理人より</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ページトップへ戻るフローティングボタン (レスポンシブ用) -->
     <button type="button" id="back-to-top-btn" class="back-to-top-btn" aria-label="ページトップへ戻る" title="ページトップへ戻る">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6"
@@ -1916,9 +2099,9 @@
     </button>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
-    <script src="js/data.js?v=202612031708"></script>
+    <script src="js/data.js?v=202612040859"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612032245"></script>
+    <script src="js/main.js?v=202612041103"></script>
 </body>
 
 </html>
