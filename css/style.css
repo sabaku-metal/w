@@ -3048,14 +3048,70 @@ tr:hover {
 }
 
 .profile-identity {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 4px;
     align-items: center;
-    gap: 18px;
+    width: 100%;
 }
 
-.profile-info-col {
-    flex: 1;
+.profile-info-col,
+.profile-head-info {
+    display: contents;
+}
+
+.profile-identity .profile-avatar-wrap {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: center;
+}
+
+.profile-identity .profile-name-row {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
     min-width: 0;
+}
+
+.profile-identity .profile-team {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    min-width: 0;
+    margin-top: 2px;
+}
+
+.profile-identity .player-title-badges,
+.profile-identity .profile-details-row {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    margin-top: 8px;
+}
+
+.profile-details-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 14px;
+    align-items: stretch;
+}
+
+.profile-details-row.is-single-col {
+    grid-template-columns: 1fr;
+}
+
+.profile-details-row > .profile-bio-grid {
+    margin-top: 0;
+    height: 100%;
+    align-content: flex-start;
+}
+
+@media (max-width: 860px) {
+    .profile-details-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
 }
 
 .profile-avatar-wrap {
@@ -5112,41 +5168,12 @@ tr:hover {
     }
 
     .profile-identity {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
         column-gap: 12px;
-        row-gap: 10px;
-        align-items: center;
-        width: 100%;
-    }
-
-    .profile-info-col,
-    .profile-head-info {
-        display: contents;
-    }
-
-    .profile-identity .profile-avatar-wrap {
-        grid-column: 1;
-        grid-row: 1;
-        align-self: center;
+        row-gap: 4px;
     }
 
     .profile-identity .profile-name-row {
-        grid-column: 2;
-        grid-row: 1;
-        align-self: center;
-        min-width: 0;
         gap: 6px 8px;
-    }
-
-    .profile-identity .profile-team,
-    .profile-identity .profile-career-badges,
-    .profile-identity .player-title-badges,
-    .profile-identity .profile-bio-grid {
-        grid-column: 1 / -1;
-        width: 100%;
-        min-width: 0;
-        margin-top: 0;
     }
 
     .pbp-launcher-grid {
@@ -6221,7 +6248,7 @@ body.french-casual-theme #tab-home .leaders-top5-card.is-emerald-original .leade
 }
 
 /* =========================================================================
-   3. 誕生日バナー（1行1列・全幅）＆ おすすめの対戦カード／記録達成カウントダウン（1行2列）
+   3. 誕生日＆おすすめの対戦カード（左列2行1列）＆ 記録達成カウントダウン（右列）
    ========================================================================= */
 body.french-casual-theme .home-top-highlights-row {
     display: grid;
@@ -6232,9 +6259,21 @@ body.french-casual-theme .home-top-highlights-row {
 }
 
 body.french-casual-theme .home-top-highlights-row[hidden],
+body.french-casual-theme .home-top-left-stack[hidden],
 body.french-casual-theme #home-birthday-banner[hidden],
 body.french-casual-theme #home-matchups-banner[hidden] {
     display: none !important;
+}
+
+body.french-casual-theme .home-top-left-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+body.french-casual-theme .home-top-left-stack > #home-matchups-banner {
+    flex: 1 1 auto;
 }
 
 body.french-casual-theme .home-top-highlights-row.is-single-col,
@@ -6245,6 +6284,10 @@ body.french-casual-theme .home-top-highlights-row:has(> [hidden]) {
 @media (max-width: 860px) {
     body.french-casual-theme .home-top-highlights-row {
         grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    body.french-casual-theme .home-top-left-stack {
         gap: 12px;
     }
 }
@@ -6264,10 +6307,6 @@ body.french-casual-theme #home-milestone-banner {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-}
-
-body.french-casual-theme #home-birthday-banner {
-    margin-bottom: 16px;
 }
 
 body.french-casual-theme #home-milestone-banner[hidden] {
@@ -6506,12 +6545,6 @@ body.french-casual-theme #home-matchups-banner .home-matchups-all-btn:hover {
     border-color: var(--fc-primary);
     color: #FFFFFF;
     transform: translateY(-1px);
-}
-
-@media (max-width: 860px) {
-    body.french-casual-theme #home-birthday-banner {
-        margin-bottom: 12px;
-    }
 }
 
 @media (max-width: 640px) {
@@ -8176,6 +8209,12 @@ body.french-casual-theme .profile-career-badges {
 
 body.french-casual-theme .profile-career-badges.is-status-only {
     border-top-color: var(--fc-sage);
+}
+
+body.french-casual-theme .profile-details-row > .profile-career-badges {
+    width: 100%;
+    margin: 0;
+    height: 100%;
 }
 
 body.french-casual-theme .profile-career-badges-head {
