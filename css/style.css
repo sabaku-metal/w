@@ -4970,12 +4970,8 @@ tr:hover {
     }
 }
 
-/* iPad mini 縦幅等 (641px〜880px): HOME表示時は「メニュー 🏠 HOME」を表示し、他タブ時は「メニュー」を省いてタブ名を広く表示 */
+/* iPad mini 縦幅等 (641px〜880px): コンパクトな「メニュー」ボタン表示 */
 @media (max-width: 880px) and (min-width: 641px) {
-    .nav-accordion-toggle:not([data-active-tab="tab-home"]) .nav-accordion-label {
-        display: none;
-    }
-
     .nav-accordion-toggle {
         padding: 5px 10px;
         gap: 6px;

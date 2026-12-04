@@ -1851,10 +1851,6 @@ function switchTab(tabId) {
             activeLabel = nbaHeaderBtn.textContent.trim();
         }
     }
-    const accCurrent = document.getElementById('nav-accordion-current');
-    if (accCurrent && activeLabel) {
-        accCurrent.textContent = activeLabel;
-    }
     const accToggle = document.getElementById('nav-accordion-toggle');
     if (accToggle) {
         accToggle.dataset.activeTab = tabId;
