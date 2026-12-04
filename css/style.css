@@ -7686,6 +7686,39 @@ body.french-casual-theme .profile-name-en {
     letter-spacing: 0.1em;
 }
 
+body.french-casual-theme .profile-w-years {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #FAF5EB;
+    border: 1px solid rgba(158, 126, 69, 0.42);
+    color: var(--fc-primary);
+    font-family: var(--fc-font-jp);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+body.french-casual-theme .profile-w-years .wy-num {
+    font-family: var(--fc-font-en-disp);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #7D6231;
+}
+
+body.french-casual-theme .profile-w-years.is-first-yr {
+    background: var(--fc-sage-soft);
+    border-color: var(--fc-sage-border);
+    color: var(--fc-sage);
+}
+
+body.french-casual-theme .profile-w-years.is-first-yr .wy-num {
+    color: var(--fc-sage);
+}
+
 /* 選手プロフィール：公式戦通算 達成クラブ（案1：フレンチ・チケット／タグ型＋枠囲み） */
 body.french-casual-theme .profile-career-badges {
     display: flex;

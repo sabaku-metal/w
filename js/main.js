@@ -3211,6 +3211,17 @@ function renderPlayerProfileCard(player) {
 
     const posBadgeHtml = pos !== '-' ? `<span class="profile-pos-badge">${pos}</span>` : '';
     const enNameHtml = enName ? `<span class="profile-name-en">${enName}</span>` : '';
+    const wYearsNum = Number(player['Wリーグ年数'] || 0);
+    const wRawSeasons = Number(player['Wリーグ登録シーズン数'] || wYearsNum);
+    const wFirstSeason = player['Wリーグ初登録'] || '';
+    const wYearsTitle = wYearsNum > 0
+        ? (wRawSeasons > wYearsNum
+            ? `Wリーグ ${wYearsNum}年目（アーリーエントリー含む${wRawSeasons}シーズン目／初登録：${wFirstSeason}）`
+            : `Wリーグ ${wYearsNum}年目（初登録：${wFirstSeason}シーズン）`)
+        : '';
+    const wYearsHtml = wYearsNum > 0
+        ? `<span class="profile-w-years${wYearsNum === 1 ? ' is-first-yr' : ''}" title="${escapeHtmlStr(wYearsTitle)}">Wリーグ <span class="wy-num">${wYearsNum}</span>年目</span>`
+        : '';
 
     container.innerHTML = `
         <div class="profile-top">
@@ -3222,6 +3233,7 @@ function renderPlayerProfileCard(player) {
                             <h2 class="profile-name">${player['選手名']}</h2>
                             ${posBadgeHtml}
                             ${enNameHtml}
+                            ${wYearsHtml}
                             <button type="button" class="btn-copy-player-url" data-copy-player="${escapeHtmlStr(player['選手名'])}" title="この選手のプロフィールURLをコピー">
                                 <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                                 <span>URLをコピー</span>
@@ -5910,8 +5922,39 @@ function getPlayerStyleBadges(player) {
         `</div>`;
 }
 
+function normalizePosCode(raw) {
+    return String(raw || '')
+        .replace(/[Ａ-Ｚａ-ｚ／]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .trim()
+        .toUpperCase();
+}
+
+function getPosNumericRank(raw) {
+    const tokens = normalizePosCode(raw).split('/').filter(Boolean);
+    const map = { PG: 1, G: 1.5, SG: 2, SF: 3, F: 3.5, PF: 4, C: 5 };
+    const vals = tokens.map(t => map[t]).filter(v => v !== undefined);
+    if (vals.length === 0) return null;
+    return vals.reduce((a, b) => a + b, 0) / vals.length;
+}
+
+function isPositionCompatibleForSimilarity(posA, posB) {
+    const tokensA = normalizePosCode(posA).split('/').filter(Boolean);
+    const tokensB = normalizePosCode(posB).split('/').filter(Boolean);
+    const isGuard = (ts) => ts.length > 0 && ts.every(t => t === 'PG' || t === 'SG' || t === 'G');
+    const isCenter = (ts) => ts.length > 0 && ts.every(t => t === 'C');
+    // PG/SG と C の選手同士は類似候補から完全除外
+    if ((isGuard(tokensA) && isCenter(tokensB)) || (isCenter(tokensA) && isGuard(tokensB))) {
+        return false;
+    }
+    return true;
+}
+
 function getSimilarPlayers(targetPlayer, topN = 3) {
-    const pool = APP_STATE.players.filter(p => p['出場時間_分'] >= 5 && p['選手名'] !== targetPlayer['選手名']);
+    const pool = APP_STATE.players.filter(p =>
+        p['出場時間_分'] >= 5
+        && p['選手名'] !== targetPlayer['選手名']
+        && isPositionCompatibleForSimilarity(targetPlayer['ポジション'], p['ポジション'])
+    );
     if (pool.length === 0) return [];
 
     const efgKey = getRuleKey('eFG%');
@@ -5934,6 +5977,7 @@ function getSimilarPlayers(targetPlayer, topN = 3) {
     ];
 
     const vTarget = toVec(targetPlayer);
+    const targetPosRank = getPosNumericRank(targetPlayer['ポジション']);
 
     const scored = pool.map(p => {
         const vp = toVec(p);
@@ -5941,7 +5985,11 @@ function getSimilarPlayers(targetPlayer, topN = 3) {
         for (let i = 0; i < vTarget.length; i++) {
             sqDist += Math.pow(vTarget[i] - vp[i], 2);
         }
-        const dist = Math.sqrt(sqDist / vTarget.length);
+        const candPosRank = getPosNumericRank(p['ポジション']);
+        const posPenalty = (targetPosRank !== null && candPosRank !== null)
+            ? Math.abs(targetPosRank - candPosRank) * 0.03
+            : 0;
+        const dist = Math.sqrt(sqDist / vTarget.length) + posPenalty;
         const simPct = Math.max(0, Math.min(99, Math.round((1 - dist * 1.15) * 100)));
         return { player: p, simPct, dist };
     });
@@ -5964,7 +6012,7 @@ function renderPlayerConnectionsCard(player) {
                     <div class="table-player-cell">
                         ${getPlayerPhotoHtml(sp, 'table-avatar')}
                         <div>
-                            <div style="font-weight:800; font-size:13px; color:#1e3a8a;">${sp['選手名']}</div>
+                            <div style="font-weight:800; font-size:13px; color:#1B2742;">${sp['選手名']}</div>
                             <div style="font-size:11px; color:#64748b;">
                                 ${getTeamLogoHtml(sp, 'team-logo-inline')}${getTeamNickname(sp['チーム名'])} |
                                 ${sp['ポイント'].toFixed(1)}P / ${sp['トータルリバウンド数'].toFixed(1)}R / ${sp['アシスト数'].toFixed(1)}A
