@@ -294,14 +294,15 @@ function applyInitialUrlParams() {
                 return;
             }
         }
-        const reqPbp = (params.get('pbp') || '').trim().toLowerCase();
-        if (reqPbp) {
-            switchTab('tab-pbp');
-            selectPbpTeam(reqPbp);
-            return;
-        }
+        // [一時非表示：後日復活予定] ?pbp= 直リンク
+        // const reqPbp = (params.get('pbp') || '').trim().toLowerCase();
+        // if (reqPbp) {
+        //     switchTab('tab-pbp');
+        //     selectPbpTeam(reqPbp);
+        //     return;
+        // }
         const reqTab = (params.get('tab') || '').trim().toLowerCase();
-        if (reqTab && reqTab !== 'compare' && reqTab !== 'tab-compare') {
+        if (reqTab && !['compare', 'tab-compare', 'pbp', 'tab-pbp'].includes(reqTab)) {
             const fullId = reqTab.startsWith('tab-') ? reqTab : `tab-${reqTab}`;
             if (document.getElementById(fullId)) {
                 switchTab(fullId);
@@ -330,7 +331,7 @@ function buildPlayerShareUrl(playerName) {
 
 const SEO_SITE_ORIGIN = 'https://sabaku-metal.github.io/w/';
 const SEO_BASE_TITLE = 'Wリーグ 観戦＆データガイド｜ファンサイト';
-const SEO_BASE_DESC = 'Wリーグ（プレミア・フューチャー）2026-27シーズンの最新ニュース・試合日程＆見どころ・チーム順位・選手プロフィール＆公式戦通算達成クラブ・全15チーム Play-by-Play 高度分析をまとめた Wリーグ 応援ファンポータル。';
+const SEO_BASE_DESC = 'Wリーグ（プレミア・フューチャー）2026-27シーズンの最新ニュース・試合日程＆見どころ・チーム順位・選手プロフィール＆公式戦通算達成クラブをまとめた Wリーグ 応援ファンポータル。';
 
 function updateSeoMetadata() {
     const tab = APP_STATE.activeTab || 'tab-home';
@@ -2426,7 +2427,7 @@ function renderKpiSummaryBar() {
             isMetricOriginal: true,
             showAge: true,
             cardTheme: 'blue',
-            footerHtml: `<div class="home-top5-footer"><button type="button" class="home-top5-more-btn" data-jump-tab="tab-highlights" data-jump-section="stats-player-ranking-section">全選手の WIA+ ランキングはこちら →</button></div>`,
+            footerHtml: ``,
             list: wImpactU25Sorted.slice(0, 5),
             fmt: (p) => {
                 const wi = Number(p['W_IMPACT'] || 0);
@@ -2451,7 +2452,7 @@ function renderKpiSummaryBar() {
             isRookie: true,
             showAge: true,
             cardTheme: 'emerald',
-            footerHtml: `<div class="home-top5-footer"><button type="button" class="home-top5-more-btn is-emerald-more" data-jump-tab="tab-highlights" data-jump-section="stats-player-ranking-section">全選手の WIA+ ランキングはこちら →</button></div>`,
+            footerHtml: ``,
             list: rookieWImpactSorted.slice(0, 5),
             fmt: (p) => {
                 const wi = Number(p['W_IMPACT'] || 0);
