@@ -5727,11 +5727,24 @@ body.french-casual-theme .admin-msg-sign {
     gap: 8px 14px;
 }
 
+body.french-casual-theme .admin-msg-sign-meta {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-left: auto;
+}
+
+body.french-casual-theme .admin-msg-sign-date {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--fc-ink-muted);
+    letter-spacing: 0.03em;
+}
+
 body.french-casual-theme .admin-msg-sign-name {
     font-weight: 700;
     color: var(--fc-primary);
     font-size: 13.5px;
-    margin-left: auto;
 }
 
 body.french-casual-theme .admin-msg-notice-link {
