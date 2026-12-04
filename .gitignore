@@ -8,7 +8,10 @@ __pycache__/
 *.py
 !.github/scripts/fetch_w_news.py
 pbp_reports/
-img/
+img/*
+!img/favicon.svg
+!img/apple-touch-icon.png
+!img/ogp_card.png
 
 # org_data内の元データCSV・PBPテキスト・分析メモ・選手画像・チームロゴ画像（Web公開不要）
 org_data/*.csv
