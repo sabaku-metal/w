@@ -1,7 +1,7 @@
 :root {
-    --bg-body: #F5F3F1;
-    --bg-card: #FEFCFA;
-    --bg-subtle: #FAF7F4;
+    --bg-body: #F3EFEA;
+    --bg-card: #FDFAF6;
+    --bg-subtle: #F7F2EC;
     --primary: #1e3a8a;
     --primary-light: #2563eb;
     --accent: #e11d48;
@@ -32,7 +32,7 @@ body {
 
 /* Header */
 .app-header {
-    background: linear-gradient(135deg, #FEFCFA 0%, #eff6ff 55%, #dbeafe 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #eff6ff 55%, #dbeafe 100%);
     color: var(--text-main);
     padding: 18px 24px 0 24px;
     border-top: 4px solid #2563eb;
@@ -93,7 +93,7 @@ body {
     font-size: 11px;
     font-weight: 700;
     color: #475569;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid #cbd5e1;
     padding: 2px 10px;
     border-radius: 999px;
@@ -163,7 +163,7 @@ body {
 .global-rule-toggle {
     display: flex;
     align-items: center;
-    background: #FEFCFA;
+    background: #FDFAF6;
     padding: 4px 7px;
     border-radius: 999px;
     border: 1px solid #cbd5e1;
@@ -210,7 +210,7 @@ body {
 
 .league-division-toggle {
     border-color: #93c5fd;
-    background: #FEFCFA;
+    background: #FDFAF6;
 }
 
 .pill-league input[value="premier"]:checked+span {
@@ -233,7 +233,7 @@ body {
 }
 
 .btn-upload {
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: #1e3a8a;
     border: 1px solid #cbd5e1;
     padding: 6px 12px;
@@ -294,7 +294,7 @@ body {
 }
 
 .tab-btn:hover {
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: #1d4ed8;
     border-color: #93c5fd;
 }
@@ -320,7 +320,7 @@ body {
     margin-bottom: 14px;
     padding: 7px 14px;
     border-radius: 10px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--border-color);
     box-shadow: var(--shadow-sm);
 }
@@ -514,7 +514,7 @@ body {
 }
 
 #kpi-summary-bar .kpi-statline {
-    background: #FEFCFA;
+    background: #FDFAF6;
     padding: 6px 8px;
     font-size: 12px;
     line-height: 1.45;
@@ -759,7 +759,7 @@ body {
     padding: 4px 8px;
     border-radius: 7px;
     border: 1px solid #fecdd3;
-    background: rgba(254, 252, 250, 0.92);
+    background: rgba(253, 250, 246, 0.92);
     color: #be123c;
     font-family: inherit;
     font-size: 11px;
@@ -885,7 +885,7 @@ body {
 
 .leaders-top5-card {
     position: relative;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid #e2e8f0;
     border-top: 3px solid var(--cat-accent, #2563eb);
     border-radius: var(--radius-md);
@@ -956,7 +956,7 @@ body {
     padding: 10px 11px;
     margin-bottom: 8px;
     border-radius: 10px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1.5px solid #e2e8f0;
     border-left: 4px solid var(--cat-accent, #2563eb);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
@@ -974,19 +974,19 @@ body {
 .leaders-top5-card.is-original .leaders-hero-row {
     border-color: #fecdd3;
     border-left-color: #be123c;
-    background: linear-gradient(135deg, #FEFCFA 0%, #fff8f1 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #fff8f1 100%);
 }
 
 .leaders-top5-card.is-metric-original .leaders-hero-row {
     border-color: #c7d2fe;
     border-left-color: #4338ca;
-    background: linear-gradient(135deg, #FEFCFA 0%, #f5f7ff 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #f5f7ff 100%);
 }
 
 .leaders-top5-card.is-emerald-original .leaders-hero-row {
     border-color: #99f6e4;
     border-left-color: #0f766e;
-    background: linear-gradient(135deg, #FEFCFA 0%, #f0fdfa 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #f0fdfa 100%);
 }
 
 .leaders-hero-left {
@@ -1139,7 +1139,7 @@ body {
 
 .home-top5-more-btn.is-warm-more {
     border-color: #fecdd3;
-    background: rgba(254, 252, 250, 0.9);
+    background: rgba(253, 250, 246, 0.9);
     color: #be123c;
 }
 
@@ -1151,7 +1151,7 @@ body {
 
 .home-top5-more-btn.is-emerald-more {
     border-color: #99f6e4;
-    background: rgba(254, 252, 250, 0.9);
+    background: rgba(253, 250, 246, 0.9);
     color: #0f766e;
 }
 
@@ -1163,7 +1163,7 @@ body {
 
 .home-top5-more-btn.is-amber-more {
     border-color: #fcd34d;
-    background: rgba(254, 252, 250, 0.9);
+    background: rgba(253, 250, 246, 0.9);
     color: #b45309;
 }
 
@@ -1221,7 +1221,7 @@ body {
     padding: 6px 12px;
     border-radius: 999px;
     border: 1px solid #bfdbfe;
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: #1d4ed8;
     font-family: inherit;
     font-size: 12px;
@@ -1566,7 +1566,7 @@ select,
     border-radius: 6px;
     border: 1px solid #cbd5e1;
     outline: none;
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--text-main);
 }
 
@@ -1583,7 +1583,7 @@ select:focus,
 }
 
 .btn-preset {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid #cbd5e1;
     color: #1e293b;
     padding: 5px 9px;
@@ -1656,7 +1656,7 @@ select:focus,
 .player-list {
     height: 195px;
     overflow-y: auto;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
     padding: 6px;
@@ -1973,7 +1973,7 @@ select:focus,
     gap: 6px;
     padding: 4px 10px 4px 6px;
     border-radius: 999px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid #6ee7b7;
     color: #0f172a;
     font-family: inherit;
@@ -2047,7 +2047,7 @@ select:focus,
     gap: 6px;
     padding: 4px 10px 4px 6px;
     border-radius: 999px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid #fda4af;
     color: #0f172a;
     font-family: inherit;
@@ -2132,7 +2132,7 @@ select:focus,
 
 /* HOME Latest News Feed (Top of HOME Tab - Clean Light News-Board Theme) */
 .home-news-section {
-    background: linear-gradient(135deg, #FEFCFA 0%, #f8fbff 70%, #f1f5f9 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #f8fbff 70%, #f1f5f9 100%);
     color: var(--text-main);
     border: 1px solid #dbeafe;
     border-left: 5px solid #2563eb;
@@ -2189,7 +2189,7 @@ select:focus,
     padding: 4px 11px;
     border-radius: 999px;
     border: 1px solid #cbd5e1;
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: #475569;
     font-family: inherit;
     font-size: 11.5px;
@@ -2223,7 +2223,7 @@ select:focus,
     gap: 12px;
     padding: 8px 11px;
     border-radius: 8px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid #e2e8f0;
     transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -2364,7 +2364,7 @@ select:focus,
 }
 
 .home-news-section .matchup-more-btn {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border-color: #cbd5e1;
     color: #334155;
 }
@@ -2393,7 +2393,7 @@ select:focus,
     align-items: center;
     padding: 3px 10px;
     border-radius: 999px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid #cbd5e1;
     color: #334155;
     font-size: 11px;
@@ -2665,7 +2665,7 @@ select:focus,
     border-radius: var(--radius-lg);
     border: 1.5px solid #bfdbfe;
     border-left: 5px solid #2563eb;
-    background: linear-gradient(135deg, #FEFCFA 0%, #f0f7ff 55%, #eef2ff 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #f0f7ff 55%, #eef2ff 100%);
     color: var(--text-main);
     box-shadow: 0 3px 12px rgba(37, 99, 235, 0.08);
     display: flex;
@@ -2683,7 +2683,7 @@ select:focus,
     box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14);
     border-color: #93c5fd;
     border-left-color: #1d4ed8;
-    background: linear-gradient(135deg, #FEFCFA 0%, #e0efff 60%, #e0e7ff 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #e0efff 60%, #e0e7ff 100%);
 }
 
 .home-stats-cta-banner:focus-visible {
@@ -2812,7 +2812,7 @@ table {
     width: 100%;
     border-collapse: collapse;
     font-size: 14px;
-    background: #FEFCFA;
+    background: #FDFAF6;
 }
 
 th,
@@ -2924,7 +2924,7 @@ tr:hover {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    background: linear-gradient(135deg, #FEFCFA 0%, #f0f7ff 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #f0f7ff 100%);
     padding: 15px 20px;
     border-radius: var(--radius-lg);
     border: 1.5px solid #bfdbfe;
@@ -3000,7 +3000,7 @@ tr:hover {
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
-    background-color: #FEFCFA;
+    background-color: #FDFAF6;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 11px center;
@@ -3265,7 +3265,7 @@ tr:hover {
     margin-top: 12px;
     padding: 10px 14px;
     border-radius: 8px;
-    background: rgba(254, 252, 250, 0.88);
+    background: rgba(253, 250, 246, 0.88);
     border: 1px solid #fcd34d;
     border-left: 4px solid #d97706;
     font-size: 12px;
@@ -3287,7 +3287,7 @@ tr:hover {
 }
 
 .nba-mini-box {
-    background: rgba(254, 252, 250, 0.85);
+    background: rgba(253, 250, 246, 0.85);
     border: 1px solid #fcd34d;
     border-radius: 8px;
     padding: 10px 12px;
@@ -3331,7 +3331,7 @@ tr:hover {
 
 /* Glossary Button & NBA Heave Rule Header Button & Modal Popup */
 .btn-glossary-trigger {
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: #1d4ed8;
     border: 1px solid #93c5fd;
     padding: 7px 14px;
@@ -3356,7 +3356,7 @@ tr:hover {
 }
 
 .btn-nba-trigger {
-    background: linear-gradient(180deg, #FEFCFA 0%, #eef2ff 100%);
+    background: linear-gradient(180deg, #FDFAF6 0%, #eef2ff 100%);
     color: #3730a3;
     border: 1px solid #a5b4fc;
     box-shadow: 0 1px 3px rgba(79, 70, 229, 0.08);
@@ -3394,7 +3394,7 @@ tr:hover {
 }
 
 .modal-content {
-    background: #FEFCFA;
+    background: #FDFAF6;
     width: 100%;
     max-width: 960px;
     max-height: 88vh;
@@ -3406,7 +3406,7 @@ tr:hover {
 }
 
 .modal-header {
-    background: linear-gradient(135deg, #FEFCFA 0%, #eff6ff 55%, #dbeafe 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #eff6ff 55%, #dbeafe 100%);
     color: var(--text-main);
     border-top: 4px solid #2563eb;
     border-bottom: 1px solid #cbd5e1;
@@ -3424,7 +3424,7 @@ tr:hover {
 }
 
 .modal-close-btn {
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: #475569;
     border: 1px solid #cbd5e1;
     width: 34px;
@@ -3540,7 +3540,7 @@ tr:hover {
 }
 
 .g-formula {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px dashed #cbd5e1;
     border-radius: 5px;
     padding: 5px 8px;
@@ -3556,7 +3556,7 @@ tr:hover {
 }
 
 .pbp-launcher-hero {
-    background: linear-gradient(135deg, #FEFCFA 0%, #eff6ff 55%, #dbeafe 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #eff6ff 55%, #dbeafe 100%);
     color: var(--text-main);
     border: 1px solid #bfdbfe;
     border-left: 5px solid #2563eb;
@@ -3637,7 +3637,7 @@ tr:hover {
     width: 100%;
     text-align: left;
     padding: 14px 16px;
-    background: linear-gradient(180deg, #FEFCFA 0%, #f8fafc 100%);
+    background: linear-gradient(180deg, #FDFAF6 0%, #f8fafc 100%);
     border: 1px solid #cbd5e1;
     border-left: 5px solid var(--team-accent, #2563eb);
     border-radius: 12px;
@@ -3652,7 +3652,7 @@ tr:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
     border-color: var(--team-accent, #2563eb);
-    background: #FEFCFA;
+    background: #FDFAF6;
 }
 
 .pbp-team-btn-body {
@@ -3794,7 +3794,7 @@ tr:hover {
     font-weight: 700;
     font-family: inherit;
     color: #0f172a;
-    background: #FEFCFA;
+    background: #FDFAF6;
     cursor: pointer;
 }
 
@@ -3809,7 +3809,7 @@ tr:hover {
 
 /* PBP 6-Axis Tab Styles */
 .pbp-hero-banner {
-    background: linear-gradient(135deg, #FEFCFA 0%, #eff6ff 55%, #dbeafe 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #eff6ff 55%, #dbeafe 100%);
     color: var(--text-main);
     border: 1px solid #bfdbfe;
     border-left: 5px solid #2563eb;
@@ -3853,7 +3853,7 @@ tr:hover {
 .pbp-controls-card {
     flex: 1;
     min-width: 300px;
-    background: rgba(254, 252, 250, 0.88);
+    background: rgba(253, 250, 246, 0.88);
     border: 1px solid #bfdbfe;
     border-radius: 10px;
     padding: 14px 16px;
@@ -3913,7 +3913,7 @@ tr:hover {
 }
 
 .stint-timeline-box {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 10px 12px;
@@ -4148,7 +4148,7 @@ tr:hover {
     display: inline-flex;
     align-items: stretch;
     border-radius: 999px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1.5px solid #f59e0b;
     box-shadow: 0 2px 6px rgba(245, 158, 11, 0.16);
     overflow: hidden;
@@ -4183,7 +4183,7 @@ tr:hover {
     position: relative;
     display: inline-flex;
     align-items: center;
-    background: #FEFCFA;
+    background: #FDFAF6;
 }
 
 .best5-date-select {
@@ -4269,7 +4269,7 @@ tr:hover {
     display: flex;
     flex-direction: column;
     height: 100%;
-    background: linear-gradient(180deg, #FEFCFA 0%, #f8fafc 100%);
+    background: linear-gradient(180deg, #FDFAF6 0%, #f8fafc 100%);
     border: 1px solid #cbd5e1;
     border-top: 4px solid #f59e0b;
     border-radius: 12px;
@@ -4342,7 +4342,7 @@ tr:hover {
 .best5-statline {
     margin-top: auto;
     width: 100%;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 6px 8px;
@@ -4361,7 +4361,7 @@ tr:hover {
     display: flex;
     align-items: center;
     gap: 12px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--border-color);
     border-left: 4px solid #e11d48;
     border-radius: 10px;
@@ -4428,7 +4428,7 @@ tr:hover {
     width: 100%;
     height: 100%;
     min-width: 0;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 12px 16px;
@@ -4481,7 +4481,7 @@ tr:hover {
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 10px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 8px 12px;
@@ -4496,7 +4496,7 @@ tr:hover {
 }
 
 .story-item {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 9px 12px;
@@ -4578,7 +4578,7 @@ tr:hover {
 }
 
 .matchup-sched-chip {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid #cbd5e1;
     border-left: 3px solid #2563eb;
     border-radius: 8px;
@@ -4637,7 +4637,7 @@ tr:hover {
     color: var(--text-muted);
     font-size: 12px;
     border-top: 1px solid var(--border-color);
-    background: #FEFCFA;
+    background: #FDFAF6;
 }
 
 /* Quarter & Halftime Win-Rate Grid (ENEOS PBP Tab) */
@@ -4648,7 +4648,7 @@ tr:hover {
 }
 
 .q-winrate-card {
-    background: linear-gradient(180deg, #FEFCFA 0%, #f8fafc 100%);
+    background: linear-gradient(180deg, #FDFAF6 0%, #f8fafc 100%);
     border: 1px solid var(--border-color);
     border-top: 4px solid var(--primary-light);
     border-radius: 10px;
@@ -4658,7 +4658,7 @@ tr:hover {
 
 .q-winrate-card.highlight-ht {
     border-top-color: #f59e0b;
-    background: linear-gradient(180deg, #fffbeb 0%, #FEFCFA 100%);
+    background: linear-gradient(180deg, #fffbeb 0%, #FDFAF6 100%);
 }
 
 .q-winrate-title {
@@ -4763,7 +4763,7 @@ tr:hover {
         justify-content: space-between;
         gap: 8px;
         border: 1.5px solid #93c5fd;
-        background: #FEFCFA;
+        background: #FDFAF6;
         color: #0f172a;
         font-family: inherit;
         font-size: 12.5px;
@@ -4834,7 +4834,7 @@ tr:hover {
         display: none;
         padding: 10px;
         border-radius: 12px;
-        background: #FEFCFA;
+        background: #FDFAF6;
         border: 1px solid #cbd5e1;
         box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
         overflow: visible;
@@ -5295,7 +5295,7 @@ tr:hover {
     gap: 6px;
     padding: 7px 14px;
     border-radius: 8px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid #cbd5e1;
     color: #1e3a8a;
     font-size: 12.5px;
@@ -5497,11 +5497,11 @@ tr:hover {
    ========================================================================= */
 
 :root {
-    --fc-bg-body: #F5F3F1;
-    --fc-bg-card: #FEFCFA;
-    --fc-bg-subtle: #FAF7F4;
-    --fc-bg-tint: #F2EEEA;
-    --fc-border: #E8E3DE;
+    --fc-bg-body: #F3EFEA;
+    --fc-bg-card: #FDFAF6;
+    --fc-bg-subtle: #F7F2EC;
+    --fc-bg-tint: #EFE9E2;
+    --fc-border: #E5DED6;
     --fc-border-strong: #1B2742;
     --fc-ink: #151F33;
     --fc-ink-sub: #4B5870;
@@ -5577,7 +5577,7 @@ body.french-casual-theme .french-bottom-stripe {
 }
 
 body.french-casual-theme .app-header {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border-top: none;
     border-bottom: 1px solid var(--fc-border);
     box-shadow: 0 3px 14px rgba(27, 39, 66, 0.055);
@@ -5622,7 +5622,7 @@ body.french-casual-theme .admin-msg-trigger {
     gap: 6px;
     padding: 4px 11px 4px 10px;
     border-radius: 6px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     border-left: 4px solid var(--fc-primary);
     box-shadow: inset 2px 0 0 var(--fc-accent), 0 2px 6px rgba(27, 39, 66, 0.07);
@@ -5787,7 +5787,7 @@ body.french-casual-theme .last-updated-badge {
 
 body.french-casual-theme .header-disclaimer-note {
     white-space: nowrap;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border-color: var(--fc-border);
     color: var(--fc-ink-sub);
 }
@@ -5957,7 +5957,7 @@ body.french-casual-theme .brand-area .subtitle {
 
 /* ヘッダーコントロール（ディビジョン・集計ルール・ボタン） */
 body.french-casual-theme .global-rule-toggle {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border-color: var(--fc-border);
     box-shadow: 0 1px 3px rgba(27, 39, 66, 0.04);
 }
@@ -5997,7 +5997,7 @@ body.french-casual-theme .pill-league input[value="future"]:checked + span {
 
 body.french-casual-theme .btn-glossary-trigger,
 body.french-casual-theme .btn-nba-trigger {
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--fc-ink);
     border: 1px solid var(--fc-primary-border);
     box-shadow: 0 1px 3px rgba(27, 39, 66, 0.05);
@@ -6028,7 +6028,7 @@ body.french-casual-theme .tab-btn {
 }
 
 body.french-casual-theme .tab-btn:hover {
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--fc-primary);
     border-color: var(--fc-primary-border);
 }
@@ -6085,7 +6085,7 @@ body.french-casual-theme .tab-btn.active {
 
     body.french-casual-theme .nav-extra-btn.nav-extra-nba,
     body.french-casual-theme .nav-extra-btn.nav-extra-glossary {
-        background: #FEFCFA;
+        background: #FDFAF6;
         border-color: var(--fc-primary-border);
         color: var(--fc-ink);
     }
@@ -6256,7 +6256,7 @@ body.french-casual-theme .home-top-highlights-row:has(> [hidden]) {
 body.french-casual-theme #home-matchups-banner,
 body.french-casual-theme #home-birthday-banner,
 body.french-casual-theme #home-milestone-banner {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-left: 1px solid var(--fc-border);
@@ -6369,7 +6369,7 @@ body.french-casual-theme #home-matchups-banner .home-matchup-card {
     width: 100%;
     height: 100%;
     text-align: left;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-left: 3px solid var(--fc-primary);
     border-radius: 9px;
@@ -6493,7 +6493,7 @@ body.french-casual-theme #home-matchups-banner .home-matchup-card:hover .home-mu
 
 body.french-casual-theme #home-matchups-banner .home-matchups-all-btn {
     margin-left: auto;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     color: var(--fc-primary);
     font-family: inherit;
@@ -6542,7 +6542,7 @@ body.french-casual-theme #home-milestone-banner .ms-chip {
     gap: 5px 6px;
     padding: 4px 10px 4px 6px;
     border-radius: 999px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     color: var(--fc-ink);
     font-family: inherit;
@@ -6629,7 +6629,7 @@ body.french-casual-theme #home-milestone-banner .ms-club-jump-btn:hover {
 
 body.french-casual-theme #home-milestone-banner .ms-toggle-btn {
     margin-left: auto;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     color: var(--fc-primary);
     font-family: inherit;
@@ -6669,7 +6669,7 @@ body.french-casual-theme #home-milestone-banner .ms-toggle-btn:hover {
 }
 
 body.french-casual-theme #home-birthday-banner .bday-chip {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     color: var(--fc-ink);
     box-shadow: 0 1px 3px rgba(27, 39, 66, 0.05);
@@ -6682,7 +6682,7 @@ body.french-casual-theme #home-birthday-banner .bday-chip:hover {
 }
 
 body.french-casual-theme #home-birthday-banner .bday-chip.is-today {
-    background: linear-gradient(135deg, #FEFCFA 0%, var(--fc-accent-soft) 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, var(--fc-accent-soft) 100%);
     border: 1.5px solid var(--fc-accent);
     box-shadow: 0 2px 8px rgba(214, 54, 73, 0.14);
 }
@@ -6714,7 +6714,7 @@ body.french-casual-theme #home-birthday-banner .bday-status-badge.is-recent {
 }
 
 body.french-casual-theme #tab-home #home-news-section.card-section {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-left: 1px solid var(--fc-border);
@@ -6739,7 +6739,7 @@ body.french-casual-theme .news-updated-pill {
 body.french-casual-theme .news-filter-btn {
     border-color: var(--fc-border);
     color: var(--fc-ink-sub);
-    background: #FEFCFA;
+    background: #FDFAF6;
 }
 
 body.french-casual-theme .news-filter-btn:hover {
@@ -6794,7 +6794,7 @@ body.french-casual-theme .news-new-badge {
 body.french-casual-theme .news-x-pill {
     border-color: var(--fc-primary-border);
     color: var(--fc-primary);
-    background: #FEFCFA;
+    background: #FDFAF6;
 }
 
 body.french-casual-theme .news-x-pill:hover {
@@ -6804,7 +6804,7 @@ body.french-casual-theme .news-x-pill:hover {
 }
 
 body.french-casual-theme .matchup-more-btn {
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--fc-primary);
     border: 1px solid var(--fc-primary-border);
 }
@@ -6818,7 +6818,7 @@ body.french-casual-theme .matchup-more-btn:hover {
    4. 各主要部門リーダー TOP 5（12カード）
    ========================================================================= */
 body.french-casual-theme .inline-glossary-link.is-wimpact-link {
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--fc-primary);
     border: 1.5px solid var(--fc-primary);
     box-shadow: 0 1px 4px rgba(27, 39, 66, 0.08);
@@ -6831,7 +6831,7 @@ body.french-casual-theme .inline-glossary-link.is-wimpact-link:hover {
 }
 
 body.french-casual-theme #tab-home .leaders-top5-card {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     box-shadow: var(--fc-shadow-card);
@@ -6847,7 +6847,7 @@ body.french-casual-theme #tab-home .leaders-top5-card:hover {
 body.french-casual-theme #tab-home .leaders-top5-card.is-original,
 body.french-casual-theme #tab-home .leaders-top5-card.is-metric-original,
 body.french-casual-theme #tab-home .leaders-top5-card.is-emerald-original {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     border-top: 3px solid var(--fc-card-stitch, var(--fc-primary));
     padding-top: 18px;
@@ -7120,7 +7120,7 @@ body.french-casual-theme #tab-home .home-top5-more-btn.is-emerald-more:hover {
    ========================================================================= */
 body.french-casual-theme .best5-date-picker {
     border-color: var(--fc-primary-border);
-    background: #FEFCFA;
+    background: #FDFAF6;
 }
 
 body.french-casual-theme .best5-date-picker-label {
@@ -7134,7 +7134,7 @@ body.french-casual-theme .best5-date-select {
 }
 
 body.french-casual-theme #fanzone-best5-grid .best5-card {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     box-shadow: var(--fc-shadow-card);
 }
@@ -7145,7 +7145,7 @@ body.french-casual-theme #fanzone-best5-grid .best5-card:hover {
 }
 
 body.french-casual-theme #fanzone-best5-grid .best5-card.is-mvp-rank {
-    background: linear-gradient(180deg, var(--fc-primary-soft) 0%, #FEFCFA 42%);
+    background: linear-gradient(180deg, var(--fc-primary-soft) 0%, #FDFAF6 42%);
     border: 1.5px solid var(--fc-primary);
     box-shadow: 0 5px 16px rgba(27, 39, 66, 0.1);
 }
@@ -7183,7 +7183,7 @@ body.french-casual-theme #fanzone-best5-grid .best5-statline span:last-of-type {
    6. 直近2試合のブレイク選手 TOP 6（左枠3pxマリンネイビー実線）
    ========================================================================= */
 body.french-casual-theme #fanzone-hot-grid .hot-card {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-left: 3px solid var(--fc-primary);
     padding-left: 14px;
@@ -7212,7 +7212,7 @@ body.french-casual-theme #fanzone-hot-grid .hot-card b {
    7. クラッチタイム / ホットライン TOP 5 & 下部CTAバナー（上部3pxマリンネイビー実線で統一）
    ========================================================================= */
 body.french-casual-theme #tab-home .home-top5-grid .home-top5-card.card-section {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     box-shadow: var(--fc-shadow-card);
@@ -7224,7 +7224,7 @@ body.french-casual-theme #tab-home .home-top5-grid .home-top5-card.card-section:
 }
 
 body.french-casual-theme .home-stats-cta-banner {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-left: 1px solid var(--fc-border);
@@ -7262,7 +7262,7 @@ body.french-casual-theme .home-stats-cta-desc {
 }
 
 body.french-casual-theme .home-stats-cta-action {
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--fc-primary);
     border: 1.5px solid var(--fc-primary);
     box-shadow: none;
@@ -7277,7 +7277,7 @@ body.french-casual-theme .home-stats-cta-banner:hover .home-stats-cta-action {
    8. モーダル（WIA+詳細・用語集もテイスト統一）
    ========================================================================= */
 body.french-casual-theme .modal-header {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border-top: none;
     border-bottom: 1px solid var(--fc-border);
     position: relative;
@@ -7331,7 +7331,7 @@ body.french-casual-theme .back-to-top-btn:hover {
    9. フッター（ご利用ガイドを中央揃えで統合）
    ========================================================================= */
 body.french-casual-theme .app-footer {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border-top: 1px solid var(--fc-border);
     padding: 18px 20px;
     color: var(--fc-ink-muted);
@@ -7377,7 +7377,7 @@ body.french-casual-theme #matchup-highlights-row > .matchup-milestone-box {
     min-width: 0;
     margin-top: 0;
     margin-bottom: 0;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-left: 1px solid var(--fc-border);
@@ -7486,7 +7486,7 @@ body.french-casual-theme #matchup-birthday-box .bday-chip {
     gap: 5px 6px;
     padding: 4px 10px 4px 6px;
     border-radius: 999px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     color: var(--fc-ink);
     font-family: inherit;
@@ -7567,7 +7567,7 @@ body.french-casual-theme #matchup-hometown-box .hometown-pref-badge {
    11. 全タブ共通ベース（パンくず・大枠ガイドライン・見出し・テーブル・フォーム）
    ========================================================================= */
 body.french-casual-theme .site-breadcrumb {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-radius: 10px;
     box-shadow: var(--fc-shadow-card);
@@ -7590,7 +7590,7 @@ body.french-casual-theme .breadcrumb-current {
    - 直接コンテンツ大枠：上部 3px マリンネイビー実線
    - 子カード・サブカード内包大枠（.fc-nested-section）：上部 6px 斜めマリンボーダー */
 body.french-casual-theme .tab-panel:not(#tab-home) .card-section {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 12px;
@@ -7656,7 +7656,7 @@ body.french-casual-theme .section-desc {
 
 /* 独立チャートカード・サブカード */
 body.french-casual-theme .chart-card {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 12px;
@@ -7669,7 +7669,7 @@ body.french-casual-theme .chart-card-toolbar label {
 }
 
 body.french-casual-theme .pbp-subcard {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 10px;
@@ -7687,7 +7687,7 @@ body.french-casual-theme .pbp-subcard h3 {
 body.french-casual-theme .stats-table-container {
     border: 1px solid var(--fc-border);
     border-radius: 10px;
-    background: #FEFCFA;
+    background: #FDFAF6;
 }
 
 body.french-casual-theme .stats-table-container table thead th {
@@ -7719,7 +7719,7 @@ body.french-casual-theme .stats-table-container table tbody td {
 /* 共通セレクト・検索入力・プリセットボタン */
 body.french-casual-theme select,
 body.french-casual-theme .input-search {
-    background-color: #FEFCFA;
+    background-color: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     color: var(--fc-ink);
     font-family: var(--fc-font-jp);
@@ -7736,7 +7736,7 @@ body.french-casual-theme .btn-preset,
 body.french-casual-theme .btn-deselect,
 body.french-casual-theme .matchup-more-btn,
 body.french-casual-theme .pbp-back-btn {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     color: var(--fc-primary);
     font-weight: 700;
@@ -7762,7 +7762,7 @@ body.french-casual-theme .badge-count {
    12. 分析：選手比較（#tab-compare）＆ 選手プロフィール（#tab-player）
    ========================================================================= */
 body.french-casual-theme .control-panel {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 12px;
@@ -7775,7 +7775,7 @@ body.french-casual-theme .group-label {
 }
 
 body.french-casual-theme .player-selector-bar {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-left: 1px solid var(--fc-border);
@@ -7795,7 +7795,7 @@ body.french-casual-theme .player-selector-hint {
 
 /* 選手プロフィール大枠（選手名・背番号）：特別仕様として上部6pxフレンチボーダー */
 body.french-casual-theme #player-profile-card.profile-card {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 1px solid var(--fc-border);
     border-radius: 12px;
@@ -7827,7 +7827,7 @@ body.french-casual-theme .charts-toggle-bar {
     display: flex;
     justify-content: center;
     padding: 12px 16px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px dashed var(--fc-primary-border);
     border-radius: 12px;
     box-shadow: var(--fc-shadow-card);
@@ -7840,7 +7840,7 @@ body.french-casual-theme .btn-toggle-charts {
     gap: 8px;
     padding: 9px 24px;
     border-radius: 999px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--fc-primary);
     border: 1.5px solid var(--fc-primary);
     font-family: var(--fc-font-jp);
@@ -7882,7 +7882,7 @@ body.french-casual-theme .charts-collapsible-body[hidden] {
 
 body.french-casual-theme .profile-stat-box,
 body.french-casual-theme .conn-card {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 10px;
@@ -8035,7 +8035,7 @@ body.french-casual-theme .career-ticket-badge {
     border-radius: 6px;
     overflow: hidden;
     border: 1px solid var(--fc-primary-border);
-    background: #FEFCFA;
+    background: #FDFAF6;
     box-shadow: 0 1px 3px rgba(27, 39, 66, 0.06);
     line-height: 1.2;
 }
@@ -8074,7 +8074,7 @@ body.french-casual-theme .career-ticket-badge .ct-val small {
 /* レジェンド級（シャンパンゴールド） */
 body.french-casual-theme .career-ticket-badge.t-legend {
     border-color: #9E7E45;
-    background: linear-gradient(135deg, #FEFCFA 0%, #FAF5EB 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #FAF5EB 100%);
 }
 
 body.french-casual-theme .career-ticket-badge.t-legend .ct-cat {
@@ -8088,7 +8088,7 @@ body.french-casual-theme .career-ticket-badge.t-legend .ct-val {
 /* エリート級（ルージュ） */
 body.french-casual-theme .career-ticket-badge.t-elite {
     border-color: var(--fc-accent);
-    background: linear-gradient(135deg, #FEFCFA 0%, #FFF7F8 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #FFF7F8 100%);
 }
 
 body.french-casual-theme .career-ticket-badge.t-elite .ct-cat {
@@ -8219,7 +8219,7 @@ body.french-casual-theme .career-ms-rem-badge {
     font-weight: 700;
     padding: 2px 10px;
     border-radius: 999px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--fc-primary);
     border: 1px solid var(--fc-primary-border);
     white-space: nowrap;
@@ -8301,7 +8301,7 @@ body.french-casual-theme .career-ms-item.is-imminent .career-ms-cur b {
    13. NBAルール特化分析（#tab-nba）
    ========================================================================= */
 body.french-casual-theme .nba-explainer-banner {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 12px;
@@ -8346,7 +8346,7 @@ body.french-casual-theme .nba-caveat-note {
 }
 
 body.french-casual-theme .nba-mini-box {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-accent);
     border-radius: 10px;
@@ -8363,7 +8363,7 @@ body.french-casual-theme .nba-mini-box .nm-val {
    ========================================================================= */
 body.french-casual-theme .pbp-launcher-hero,
 body.french-casual-theme .pbp-hero-banner {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-left: 1px solid var(--fc-border);
@@ -8406,7 +8406,7 @@ body.french-casual-theme .pbp-hero-text p {
 
 /* PBPチーム選択グループ（大枠の中にチーム小枠群 → 6px斜めマリンボーダー） */
 body.french-casual-theme .pbp-launcher-group {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-radius: 12px;
     box-shadow: var(--fc-shadow-card);
@@ -8438,7 +8438,7 @@ body.french-casual-theme .pbp-launcher-div-pill.future {
 }
 
 body.french-casual-theme .pbp-team-card {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 10px;
@@ -8462,7 +8462,7 @@ body.french-casual-theme .pbp-controls-card label {
 
 body.french-casual-theme .kpi-card,
 body.french-casual-theme .q-winrate-card {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 10px;
@@ -8510,7 +8510,7 @@ body.french-casual-theme .schedule-filters {
 }
 
 body.french-casual-theme .matchup-overview-box {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 10px;
@@ -8525,7 +8525,7 @@ body.french-casual-theme .matchup-pair-row {
    16. モーダル（用語集・WIA+詳細 完全統一）
    ========================================================================= */
 body.french-casual-theme .modal-content {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     border-radius: 14px;
     box-shadow: 0 22px 54px rgba(27, 39, 66, 0.24);
@@ -8533,7 +8533,7 @@ body.french-casual-theme .modal-content {
 }
 
 body.french-casual-theme .modal-header {
-    background: #FEFCFA;
+    background: #FDFAF6;
     padding: 20px 24px 14px;
 }
 
@@ -8570,7 +8570,7 @@ body.french-casual-theme .modal-header h2::before {
 }
 
 body.french-casual-theme .modal-close-btn {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     color: var(--fc-primary);
     border-radius: 50%;
@@ -8631,7 +8631,7 @@ body.french-casual-theme .glossary-table tbody td {
 }
 
 body.french-casual-theme .glossary-item-card {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 10px;
@@ -8710,7 +8710,7 @@ body.french-casual-theme .wr-seg.wr-clutch {
 }
 
 body.french-casual-theme .wimpact-card-detail-btn {
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--fc-primary);
     border: 1.5px solid var(--fc-primary);
 }
@@ -8729,7 +8729,7 @@ body.french-casual-theme.notice-page .notice-header-inner {
 
 body.french-casual-theme .notice-header-back-btn,
 body.french-casual-theme .notice-bottom-back-btn {
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--fc-primary);
     border: 1.5px solid var(--fc-primary);
     box-shadow: none;
@@ -8744,7 +8744,7 @@ body.french-casual-theme .notice-bottom-back-btn:hover {
 }
 
 body.french-casual-theme .notice-lead-card {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-left: 1px solid var(--fc-border);
@@ -8754,7 +8754,7 @@ body.french-casual-theme .notice-lead-card {
 }
 
 body.french-casual-theme .notice-card {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 12px;
@@ -8868,7 +8868,7 @@ body.french-casual-theme .career-club-tab {
     padding: 6px 11px;
     border-radius: 7px;
     border: 1px solid var(--fc-border);
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--fc-ink-sub);
     font-family: var(--fc-font-jp);
     font-size: 12px;
@@ -9000,17 +9000,17 @@ body.french-casual-theme .career-club-tier-card {
 }
 
 body.french-casual-theme .career-club-tier-card.t-legend {
-    background: linear-gradient(135deg, #FEFCFA 0%, #FBF7EF 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #FBF7EF 100%);
     border-left-color: #9E7E45;
 }
 
 body.french-casual-theme .career-club-tier-card.t-elite {
-    background: linear-gradient(135deg, #FEFCFA 0%, #FFF7F8 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #FFF7F8 100%);
     border-left-color: var(--fc-accent);
 }
 
 body.french-casual-theme .career-club-tier-card.t-major {
-    background: #FEFCFA;
+    background: #FDFAF6;
     border-left-color: var(--fc-primary);
 }
 
@@ -9069,7 +9069,7 @@ body.french-casual-theme .career-club-member-chip {
     padding: 5px 10px 5px 7px;
     border-radius: 7px;
     border: 1px solid var(--fc-border);
-    background: #FEFCFA;
+    background: #FDFAF6;
     color: var(--fc-ink);
     font-family: var(--fc-font-jp);
     font-size: 12.5px;
@@ -9285,7 +9285,7 @@ body.french-casual-theme .hqs-box {
     align-items: center;
     gap: 12px;
     padding: 8px 14px;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-border);
     border-left: 4px solid var(--fc-primary);
     border-radius: 10px;
@@ -9372,7 +9372,7 @@ body.french-casual-theme .hqs-dropdown {
     top: calc(100% + 6px);
     left: 0;
     right: 0;
-    background: #FEFCFA;
+    background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
     border-top: 3px solid var(--fc-primary);
     border-radius: 10px;
@@ -9590,7 +9590,7 @@ body.french-casual-theme .best5-card.leader-accent-violet {
 
 body.french-casual-theme .best5-card.leader-accent-wimpact,
 body.french-casual-theme .best5-card.leader-card.is-blue-original-card {
-    background: linear-gradient(180deg, #FEFCFA 0%, #FAF5EB 100%);
+    background: linear-gradient(180deg, #FDFAF6 0%, #FAF5EB 100%);
     border-color: rgba(158, 126, 69, 0.35);
     border-top-color: #9E7E45;
 }
@@ -9614,7 +9614,7 @@ body.french-casual-theme .selector-group label {
 
 body.french-casual-theme .selector-group select {
     border-color: var(--fc-primary-border);
-    background-color: #FEFCFA;
+    background-color: #FDFAF6;
 }
 
 body.french-casual-theme .selector-group select:hover {
@@ -9687,12 +9687,12 @@ body.french-casual-theme .pbp-ctrl-row label {
 }
 
 body.french-casual-theme .wimpact-glossary-card {
-    background: linear-gradient(135deg, #FEFCFA 0%, #FAF5EB 100%);
+    background: linear-gradient(135deg, #FDFAF6 0%, #FAF5EB 100%);
     border-color: rgba(158, 126, 69, 0.45);
 }
 
 body.french-casual-theme .wimpact-modal-header {
-    background: #FEFCFA;
+    background: #FDFAF6;
 }
 
 body.french-casual-theme .source-badge {
@@ -9742,4 +9742,226 @@ body.french-casual-theme .notice-x-btn:hover {
 body.french-casual-theme .notice-x-logo {
     font-size: 15px;
     line-height: 1;
+}
+
+/* =========================================================================
+   文字サイズ切替（中 / 大）
+   ========================================================================= */
+body.french-casual-theme .font-size-toggle .pill-font-size span {
+    min-width: 28px;
+    text-align: center;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+body.french-casual-theme.font-size-large {
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+body.french-casual-theme.font-size-large .subtitle {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large .tab-btn {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large .section-title {
+    font-size: 21px;
+}
+
+body.french-casual-theme.font-size-large .section-desc {
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+body.french-casual-theme.font-size-large .hqs-input {
+    font-size: 15.5px;
+}
+
+body.french-casual-theme.font-size-large .hqs-name {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large .hqs-meta {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-large #home-matchups-banner .matchups-banner-title,
+body.french-casual-theme.font-size-large #home-birthday-banner .bday-banner-title,
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-banner-title {
+    font-size: 18px;
+}
+
+body.french-casual-theme.font-size-large #home-matchups-banner .matchups-banner-sub,
+body.french-casual-theme.font-size-large #home-birthday-banner .bday-banner-sub,
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-banner-sub {
+    font-size: 12.5px;
+}
+
+body.french-casual-theme.font-size-large #home-matchups-banner .home-mu-name {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large #home-matchups-banner .home-mu-rank {
+    font-size: 11.5px;
+}
+
+body.french-casual-theme.font-size-large #home-matchups-banner .home-mu-meta {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-large #home-matchups-banner .home-mu-cta,
+body.french-casual-theme.font-size-large #home-matchups-banner .home-matchups-all-btn,
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-club-jump-btn,
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-toggle-btn {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-large #home-birthday-banner .bday-chip,
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-chip {
+    font-size: 14px;
+}
+
+body.french-casual-theme.font-size-large #home-birthday-banner .bday-chip-team,
+body.french-casual-theme.font-size-large #home-birthday-banner .bday-status-badge,
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-chip-team,
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-chip-record,
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-status-badge {
+    font-size: 12.5px;
+}
+
+body.french-casual-theme.font-size-large .news-item-title {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-large .news-item-meta,
+body.french-casual-theme.font-size-large .news-filter-btn,
+body.french-casual-theme.font-size-large .news-x-pill,
+body.french-casual-theme.font-size-large .news-updated-pill {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-large .leader-cat-title {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large .leader-top1-name {
+    font-size: 18px;
+}
+
+body.french-casual-theme.font-size-large .leader-top1-val {
+    font-size: 28px;
+}
+
+body.french-casual-theme.font-size-large .leader-row-name,
+body.french-casual-theme.font-size-large .leader-row-val,
+body.french-casual-theme.font-size-large .home-top5-name,
+body.french-casual-theme.font-size-large .home-top5-val {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large .leader-row-team,
+body.french-casual-theme.font-size-large .leader-top1-team,
+body.french-casual-theme.font-size-large .home-top5-sub,
+body.french-casual-theme.font-size-large .home-top5-team,
+body.french-casual-theme.font-size-large .home-top5-more-btn {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-large .home-stats-cta-title {
+    font-size: 19px;
+}
+
+body.french-casual-theme.font-size-large .home-stats-cta-desc {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large table th {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme.font-size-large table td {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large .profile-name {
+    font-size: 26px;
+}
+
+body.french-casual-theme.font-size-large .profile-team {
+    font-size: 15.5px;
+}
+
+body.french-casual-theme.font-size-large .profile-meta-item,
+body.french-casual-theme.font-size-large .profile-bio-item,
+body.french-casual-theme.font-size-large .profile-bio-grid {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large .profile-kpi-label {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-large .profile-kpi-val {
+    font-size: 24px;
+}
+
+body.french-casual-theme.font-size-large .pcb-title {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large .career-ticket-badge {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-large .career-club-tab,
+body.french-casual-theme.font-size-large .career-club-scope-btn,
+body.french-casual-theme.font-size-large .career-club-member-chip {
+    font-size: 14px;
+}
+
+body.french-casual-theme.font-size-large .career-club-tier-title {
+    font-size: 16.5px;
+}
+
+body.french-casual-theme.font-size-large .career-club-footnote {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-large .matchup-overview-box,
+body.french-casual-theme.font-size-large .matchup-player-card,
+body.french-casual-theme.font-size-large .storyline-item,
+body.french-casual-theme.font-size-large .similar-player-card {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large .pbp-subtitle {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-large .admin-msg-body,
+body.french-casual-theme.font-size-large .notice-text,
+body.french-casual-theme.font-size-large .notice-list li,
+body.french-casual-theme.font-size-large .glossary-item-card p,
+body.french-casual-theme.font-size-large .wimpact-lead-box p {
+    font-size: 16px;
+    line-height: 1.95;
+}
+
+body.french-casual-theme.font-size-large .notice-section-title,
+body.french-casual-theme.font-size-large .glossary-cat-title {
+    font-size: 17px;
+}
+
+body.french-casual-theme.font-size-large .glossary-table th,
+body.french-casual-theme.font-size-large .glossary-table td {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large select,
+body.french-casual-theme.font-size-large .ranking-controls label,
+body.french-casual-theme.font-size-large .schedule-filters label {
+    font-size: 14px;
 }

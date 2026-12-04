@@ -32,8 +32,8 @@ const FC_CHART = {
 
 function fcLayout(layout = {}) {
     const merged = {
-        paper_bgcolor: '#FEFCFA',
-        plot_bgcolor: '#FEFCFA',
+        paper_bgcolor: '#FDFAF6',
+        plot_bgcolor: '#FDFAF6',
         font: {
             family: FC_CHART.fontFamily,
             color: FC_CHART.ink,
@@ -90,7 +90,7 @@ function fcLayout(layout = {}) {
     }
     if (merged.polar) {
         merged.polar = {
-            bgcolor: '#FAF7F4',
+            bgcolor: '#F7F2EC',
             ...merged.polar,
             angularaxis: {
                 gridcolor: FC_CHART.grid,
@@ -1341,6 +1341,37 @@ function bindGlobalEvents() {
         radio.addEventListener('change', (e) => {
             APP_STATE.rule = e.target.value;
             renderAll();
+        });
+    });
+
+    // 文字サイズ切替 (中 / 大・localStorage保存)
+    const FONT_SIZE_KEY = 'w_league_font_size';
+    const applyFontSize = (size, persist = false) => {
+        const normalized = size === 'large' ? 'large' : 'medium';
+        document.body.classList.toggle('font-size-large', normalized === 'large');
+        document.querySelectorAll('input[name="font_size"]').forEach(r => {
+            r.checked = (r.value === normalized);
+        });
+        if (persist) {
+            try { localStorage.setItem(FONT_SIZE_KEY, normalized); } catch (_) { }
+            if (typeof window.trackGaEvent === 'function') {
+                window.trackGaEvent('font_size_change', { font_size: normalized });
+            }
+        }
+        setTimeout(() => {
+            resizeActiveTabPlots();
+            scheduleTableScrollHintsUpdate();
+        }, 60);
+    };
+    try {
+        const savedSize = localStorage.getItem(FONT_SIZE_KEY);
+        if (savedSize === 'large' || savedSize === 'medium') {
+            applyFontSize(savedSize, false);
+        }
+    } catch (_) { }
+    document.querySelectorAll('input[name="font_size"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            applyFontSize(e.target.value, true);
         });
     });
 
