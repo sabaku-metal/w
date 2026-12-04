@@ -103,7 +103,7 @@
                     </div>
                 </div>
                 <h1><a href="index.html" id="header-brand-home-link" class="brand-home-link" title="HOMEに戻る"><span class="brand-title-main">Wリーグ 観戦＆データガイド</span> <span class="brand-title-tail">ファンサイト</span></a></h1>
-                <p class="subtitle">最新ニュース・試合日程＆見どころから、チーム順位・選手プロフィール＆公式戦通算達成クラブまでをまとめた Wリーグ 応援ファンポータル</p>
+                <p class="subtitle">最新ニュース・試合日程＆見どころから、選手プロフィール＆達成クラブ・全15チーム Play-by-Play 高度分析までをまとめた Wリーグ 応援ファンポータル</p>
             </div>
             <div class="header-actions">
                 <div class="global-rule-toggle league-division-toggle" title="分析対象のディビジョン（Wリーグ プレミア / フューチャー）を切り替えます">
@@ -171,11 +171,9 @@
                     📊 分析：選手比較
                 </button>
                 -->
-                <!-- [一時非表示：後日復活予定]
                 <button class="tab-btn" data-tab="tab-pbp">
                     ⚡ 分析：起用・戦術
                 </button>
-                -->
                 <!-- iPad mini以下のアコーディオン内専用メニュー (ヒーブルール特化分析・用語集) -->
                 <div class="nav-accordion-extras">
                     <button type="button" class="tab-btn nav-extra-btn nav-extra-nba" data-tab="tab-nba">
@@ -409,8 +407,8 @@
                 </div>
             </div>
 
-            <!-- リーグ全体 選手ランキング & フルスタッツ一覧（一時非表示） -->
-            <div id="stats-player-ranking-section" class="card-section" hidden>
+            <!-- リーグ全体 選手ランキング & フルスタッツ一覧 -->
+            <div id="stats-player-ranking-section" class="card-section">
                 <div class="section-header">
                     <div>
                         <span class="french-kicker">League Leaders &amp; Full Stats</span>
@@ -1087,6 +1085,7 @@
                                 <th>BLK</th>
                                 <th>TO</th>
                                 <th>PF</th>
+                                <th title="単試合 WIA+（W-League Impact Analytics）">WIA+</th>
                                 <th>EFF</th>
                                 <th>会場 (開催都市)</th>
                             </tr>
@@ -2159,7 +2158,7 @@
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
     <script src="js/data.js?v=202612041230"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612041331"></script>
+    <script src="js/main.js?v=202612041312"></script>
 </body>
 
 </html>
