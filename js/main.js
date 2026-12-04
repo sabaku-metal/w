@@ -7887,25 +7887,18 @@ function renderPositionAndSizeSection() {
     const mode = sel.value;
     let pool = APP_STATE.players.filter(p => p['出場試合数'] > 0);
 
-    if (mode === 'under170_reb') {
-        pool = pool.filter(p => {
-            const h = parseHeightCm(p['身長']);
-            return h !== null && h <= 170;
-        }).sort((a, b) => b['トータルリバウンド数'] - a['トータルリバウンド数']);
-    } else {
-        pool = pool.filter(p => {
-            const pos = String(p['ポジション'] || '').toUpperCase();
-            return pos === mode || pos.split('/').includes(mode);
-        }).sort((a, b) => {
-            const qa = a['W_IMPACT_対象'] ? 1 : 0;
-            const qb = b['W_IMPACT_対象'] ? 1 : 0;
-            if (qa !== qb) return qb - qa;
-            const wa = Number(a['W_IMPACT'] ?? -999);
-            const wb = Number(b['W_IMPACT'] ?? -999);
-            if (wb !== wa) return wb - wa;
-            return b['ポイント'] - a['ポイント'];
-        });
-    }
+    pool = pool.filter(p => {
+        const pos = String(p['ポジション'] || '').replace(/Ｃ/g, 'C').toUpperCase();
+        return pos === mode || pos.split('/').includes(mode);
+    }).sort((a, b) => {
+        const qa = a['W_IMPACT_対象'] ? 1 : 0;
+        const qb = b['W_IMPACT_対象'] ? 1 : 0;
+        if (qa !== qb) return qb - qa;
+        const wa = Number(a['W_IMPACT'] ?? -999);
+        const wb = Number(b['W_IMPACT'] ?? -999);
+        if (wb !== wa) return wb - wa;
+        return b['ポイント'] - a['ポイント'];
+    });
 
     tbody.innerHTML = '';
     pool.slice(0, 8).forEach((p, idx) => {
@@ -7931,8 +7924,8 @@ function renderPositionAndSizeSection() {
             <td style="text-align:center; font-weight:700;">${p['ポジション'] || '-'}</td>
             <td style="text-align:center;">${p['身長'] || '-'}</td>
             <td style="text-align:center;">${age ? `${age}歳` : '-'}</td>
-            <td style="font-weight:800; color:${mode !== 'under170_reb' ? '#D63649' : '#0f172a'};">${p['ポイント'].toFixed(1)}</td>
-            <td style="font-weight:800; color:${mode === 'under170_reb' ? '#D63649' : '#0f172a'};">${p['トータルリバウンド数'].toFixed(1)}</td>
+            <td style="font-weight:800; color:#D63649;">${p['ポイント'].toFixed(1)}</td>
+            <td style="font-weight:800; color:#151F33;">${p['トータルリバウンド数'].toFixed(1)}</td>
             <td>${p['アシスト数'].toFixed(1)}</td>
             <td style="font-weight:800; color:${wiColor};">${wiText}</td>
         `;
