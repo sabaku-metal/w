@@ -328,7 +328,70 @@ function buildPlayerShareUrl(playerName) {
     return `${base}?${q.toString()}`;
 }
 
+const SEO_SITE_ORIGIN = 'https://sabaku-metal.github.io/w/';
+const SEO_BASE_TITLE = 'Wリーグ 観戦＆データガイド｜ファンサイト';
+const SEO_BASE_DESC = 'Wリーグ（プレミア・フューチャー）2026-27シーズンの最新ニュース・試合日程＆見どころ・チーム順位・選手プロフィール＆公式戦通算達成クラブ・選手比較・全15チーム Play-by-Play 高度分析をまとめた Wリーグ 応援ファンポータル。';
+
+function updateSeoMetadata() {
+    const tab = APP_STATE.activeTab || 'tab-home';
+    const divJp = APP_STATE.league === 'future' ? 'フューチャー' : 'プレミア';
+    let title = SEO_BASE_TITLE;
+    let desc = SEO_BASE_DESC;
+    let canonical = SEO_SITE_ORIGIN;
+
+    if (tab === 'tab-player' && APP_STATE.detailPlayerName) {
+        const p = APP_STATE.players.find(x => x['選手名'] === APP_STATE.detailPlayerName);
+        const pName = APP_STATE.detailPlayerName;
+        const teamName = p ? p['チーム名'] : '';
+        const pos = p && p['ポジション'] && p['ポジション'] !== '-' ? p['ポジション'] : '';
+        const pts = p ? Number(p['ポイント'] || 0).toFixed(1) : '';
+        const reb = p ? Number(p['トータルリバウンド数'] || 0).toFixed(1) : '';
+        const ast = p ? Number(p['アシスト数'] || 0).toFixed(1) : '';
+        title = `${pName}${teamName ? `（${getTeamNickname(teamName)}）` : ''} スタッツ＆通算記録｜${SEO_BASE_TITLE}`;
+        desc = p
+            ? `${pName}（${teamName}${pos ? `・${pos}` : ''}）の2026-27シーズン成績（平均${pts}得点・${reb}リバウンド・${ast}アシスト）、公式戦通算達成クラブ、試合別ログ、類似タイプ選手を掲載。`
+            : `${pName}のWリーグ 2026-27シーズン個人成績・プロフィール・通算記録。`;
+        const q = new URLSearchParams();
+        q.set('player', pName);
+        canonical = `${SEO_SITE_ORIGIN}?${q.toString()}`;
+    } else if (tab === 'tab-fanzone') {
+        title = `Wリーグ 試合日程・見どころ・対戦カード予習｜${SEO_BASE_TITLE}`;
+        desc = `Wリーグ 2026-27シーズンの試合日程、対戦カード予習、週間ベスト5＆好調選手、出身校別ランキングをまとめた観戦ガイド。`;
+        canonical = `${SEO_SITE_ORIGIN}?tab=fanzone`;
+    } else if (tab === 'tab-highlights') {
+        title = `Wリーグ ${divJp} チーム順位・個人成績・達成クラブ一覧｜${SEO_BASE_TITLE}`;
+        desc = `Wリーグ ${divJp} のチーム順位表、個人スタッツランキング、公式戦通算達成クラブ一覧、チーム攻守マトリクス＆特性ヒートマップを掲載。`;
+        canonical = `${SEO_SITE_ORIGIN}?tab=highlights${APP_STATE.league === 'future' ? '&div=future' : ''}`;
+    } else if (tab === 'tab-compare') {
+        title = `Wリーグ ${divJp} 選手比較・6軸レーダー＆散布図分析｜${SEO_BASE_TITLE}`;
+        desc = `Wリーグ ${divJp} の複数選手を6軸レーダーチャート・ボリューム比較・散布図で徹底比較できるインタラクティブ分析ツール。`;
+        canonical = `${SEO_SITE_ORIGIN}?tab=compare${APP_STATE.league === 'future' ? '&div=future' : ''}`;
+    } else if (tab === 'tab-pbp') {
+        const meta = PBP_STATE.activeSlug ? getPbpTeamMeta(PBP_STATE.activeSlug) : null;
+        if (meta) {
+            title = `${meta.name} Play-by-Play 6軸高度分析｜${SEO_BASE_TITLE}`;
+            desc = `${meta.name} の全試合 Play-by-Play から復元した On/Off 得失点差、ラインナップ傾向、アシストホットライン、出場区間ローテーション、ATO展開を可視化。`;
+            canonical = `${SEO_SITE_ORIGIN}?tab=pbp&pbp=${encodeURIComponent(PBP_STATE.activeSlug)}`;
+        } else {
+            title = `Wリーグ 全15チーム Play-by-Play 6軸高度分析｜${SEO_BASE_TITLE}`;
+            desc = `Wリーグ全15チームの試合全40分を1秒単位で復元した Play-by-Play 高度分析（On/Off得失点差・ホットライン・ローテーション・ATO展開）。`;
+            canonical = `${SEO_SITE_ORIGIN}?tab=pbp`;
+        }
+    } else if (tab === 'tab-nba') {
+        title = `Wリーグ NBAヒーブ・ルール補正分析｜${SEO_BASE_TITLE}`;
+        desc = `クォーター終了間際のロングシュート（ヒーブ）試投を除外した場合のWリーグ選手・チーム別3P%・eFG%・TS%の変化を可視化。`;
+        canonical = `${SEO_SITE_ORIGIN}?tab=nba`;
+    }
+
+    document.title = title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', desc);
+    const canonEl = document.querySelector('link[rel="canonical"]');
+    if (canonEl) canonEl.setAttribute('href', canonical);
+}
+
 function syncUrlQuery() {
+    updateSeoMetadata();
     if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
     try {
         const q = new URLSearchParams();
@@ -1051,6 +1114,7 @@ function bindGlobalEvents() {
     document.querySelectorAll('input[name="league_div"]').forEach(radio => {
         radio.addEventListener('change', (e) => {
             applyLeagueDivision(e.target.value);
+            syncUrlQuery();
             if (typeof window.trackGaEvent === 'function') {
                 window.trackGaEvent('division_switch', { league_div: e.target.value });
             }
@@ -2335,7 +2399,7 @@ function renderKpiSummaryBar() {
         {
             title: '👑 WIA+ TOP5',
             sub: 'BPM×PBP総合貢献度（規定到達）',
-            tagline: '👑 リーグ最強の総合貢献度！',
+            tagline: '👑 リーグ最強の総合貢献度',
             taglineCls: '',
             accent: '#9E7E45',
             isMetricOriginal: true,
@@ -2356,7 +2420,7 @@ function renderKpiSummaryBar() {
         {
             title: '🌟 WIA+ U-25 TOP5',
             sub: '満25歳以下・BPM×PBP総合貢献度',
-            tagline: '🌟 25歳以下の次世代エース！',
+            tagline: '🌟 25歳以下の次世代エース',
             taglineCls: ' is-wimpact',
             accent: '#9E7E45',
             isMetricOriginal: true,
@@ -2380,7 +2444,7 @@ function renderKpiSummaryBar() {
         {
             title: '🌱 ルーキー WIA+ TOP5',
             sub: '26-27 新人選手（規定優先 / ※参考＝規定出場時間未満）',
-            tagline: '🌱 新人選手の注目株！',
+            tagline: '🌱 新人選手の注目株',
             taglineCls: ' is-rookie',
             accent: '#2E5E4E',
             isMetricOriginal: true,
@@ -3333,7 +3397,7 @@ function renderPlayerProfileCard(player) {
             const labelEl = copyBtn.querySelector('span');
             copyTextToClipboard(url).then(() => {
                 copyBtn.classList.add('is-copied');
-                if (labelEl) labelEl.textContent = 'コピーしました！';
+                if (labelEl) labelEl.textContent = 'コピーしました';
                 if (typeof window.trackGaEvent === 'function') {
                     window.trackGaEvent('player_url_copy', { player_name: pName });
                 }
@@ -6538,7 +6602,7 @@ function renderFanZoneMatchup() {
             matchupBdayBox.hidden = false;
             matchupBdayBox.innerHTML = `
                 <div class="bday-banner-head">
-                    <span class="bday-banner-title">${hasToday ? '🎉 この対戦カードのバースデー注目選手！' : '🎂 この対戦カードで誕生日が近い選手'}</span>
+                    <span class="bday-banner-title">${hasToday ? '🎉 この対戦カードのバースデー注目選手' : '🎂 この対戦カードで誕生日が近い選手'}</span>
                     <span class="bday-banner-sub">前後7日以内 (${bdayItems.length}名)</span>
                 </div>
                 <div class="bday-chips-row">
@@ -6695,12 +6759,12 @@ function renderFanZoneMatchup() {
         // 1. 古巣対決
         playersA.forEach(p => {
             if ((p['古巣チーム'] || []).includes(teamBName)) {
-                stories.push(`<div class="story-item">🔥 <b>古巣対決！</b>: ${getTeamNickname(teamAName)}の <strong>${p['選手名']}</strong> 選手は、かつて <b>${getTeamNickname(teamBName)}</b> に所属していた古巣マッチアップです。</div>`);
+                stories.push(`<div class="story-item">🔥 <b>古巣対決</b>: ${getTeamNickname(teamAName)}の <strong>${p['選手名']}</strong> 選手は、かつて <b>${getTeamNickname(teamBName)}</b> に所属していた古巣マッチアップです。</div>`);
             }
         });
         playersB.forEach(p => {
             if ((p['古巣チーム'] || []).includes(teamAName)) {
-                stories.push(`<div class="story-item">🔥 <b>古巣対決！</b>: ${getTeamNickname(teamBName)}の <strong>${p['選手名']}</strong> 選手は、かつて <b>${getTeamNickname(teamAName)}</b> に所属していた古巣マッチアップです。</div>`);
+                stories.push(`<div class="story-item">🔥 <b>古巣対決</b>: ${getTeamNickname(teamBName)}の <strong>${p['選手名']}</strong> 選手は、かつて <b>${getTeamNickname(teamAName)}</b> に所属していた古巣マッチアップです。</div>`);
             }
         });
 
@@ -6729,7 +6793,7 @@ function renderFanZoneMatchup() {
 
     storyBox.innerHTML = stories.length > 0
         ? stories.join('')
-        : `<div class="story-item">特筆すべき古巣・同窓重複はありません。フレッシュな対決に注目！</div>`;
+        : `<div class="story-item">特筆すべき古巣・同窓重複はありません。フレッシュな対決に注目</div>`;
 }
 
 function renderFanZoneSchedule() {

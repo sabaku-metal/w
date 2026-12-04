@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /index-test.html
+Disallow: /notice-test.html
+Disallow: /org_data/
+Disallow: /pbp_reports/
+
+Sitemap: https://sabaku-metal.github.io/w/sitemap.xml
