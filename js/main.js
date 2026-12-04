@@ -820,9 +820,9 @@ function renderHomeBirthdayBanner() {
     const todayRibbonsHtml = hasToday ? `
         <div class="bday-today-ribbons">
             ${todayItems.map(item => {
-                const p = item.player;
-                const posText = p['ポジション'] ? ` / ${p['ポジション']}` : '';
-                return `
+        const p = item.player;
+        const posText = p['ポジション'] ? ` / ${p['ポジション']}` : '';
+        return `
                     <button type="button" class="bday-today-ribbon" data-bday-player="${escapeHtmlStr(p['選手名'])}" title="${escapeHtmlStr(p['選手名'])} (${escapeHtmlStr(p['チーム名'])}) の個人詳細を見る">
                         <span class="bday-today-ribbon-badge notranslate" translate="no">${escapeHtmlStr(item.dateLabel)} TODAY</span>
                         ${getPlayerPhotoHtml(p, 'birthday-avatar bday-ribbon-avatar')}
@@ -831,7 +831,7 @@ function renderHomeBirthdayBanner() {
                         <span class="bday-today-ribbon-script notranslate" translate="no">Happy Birthday</span>
                     </button>
                 `;
-            }).join('')}
+    }).join('')}
         </div>
     ` : '';
 
@@ -1057,7 +1057,8 @@ function renderHomeMatchupsBanner() {
             const leagueSel = document.getElementById('fanzone-sched-league');
             if (leagueSel) {
                 leagueSel.value = 'all';
-                renderFanZoneScheduleTable();
+                populateFanZoneSchedTeamSelect();
+                renderFanZoneSchedule();
             }
             setTimeout(() => {
                 const tbl = document.getElementById('fanzone-schedule-table');
@@ -1123,7 +1124,7 @@ const MILESTONE_ACHIEVED_RULES = [
     { key: 'p3m', label: '3P成功', shortLabel: '3P', unit: '本', logKey: '3P_成功', targets: [100, 200, 300, 400, 500] },
     { key: 'stl', label: 'スティール', shortLabel: 'STL', unit: '本', logKey: 'スティール数', targets: [100, 200, 300, 400, 500] },
     { key: 'blk', label: 'ブロック', shortLabel: 'BLK', unit: '本', logKey: 'ブロック数', targets: [100, 200, 300] },
-    { key: 'g',   label: '試合出場', shortLabel: '試合', unit: '試合', logKey: null, targets: [100, 150, 200, 250, 300, 350, 400] }
+    { key: 'g', label: '試合出場', shortLabel: '試合', unit: '試合', logKey: null, targets: [100, 150, 200, 250, 300, 350, 400] }
 ];
 
 function extractRecentAchievedMilestones(windowDays = MILESTONE_ACHIEVED_WINDOW_DAYS) {
@@ -2101,7 +2102,12 @@ function bindGlobalEvents() {
     ['fanzone-sched-league', 'fanzone-sched-week', 'fanzone-sched-team', 'fanzone-sched-status'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
-            el.addEventListener('change', () => renderFanZoneSchedule());
+            el.addEventListener('change', () => {
+                if (id === 'fanzone-sched-league') {
+                    populateFanZoneSchedTeamSelect();
+                }
+                renderFanZoneSchedule();
+            });
         }
     });
     const fzSchoolType = document.getElementById('fanzone-school-type');
@@ -6821,7 +6827,6 @@ function initFanZoneSelects() {
 
     // スケジュール表のフィルタセレクト初期化
     const schedWeekSel = document.getElementById('fanzone-sched-week');
-    const schedTeamSel = document.getElementById('fanzone-sched-team');
     if (schedWeekSel && APP_STATE.schedule) {
         const weeks = [...new Set(APP_STATE.schedule.map(s => s['週']).filter(Boolean))];
         schedWeekSel.innerHTML = `<option value="all">すべての週 (全${weeks.length}節)</option>`;
@@ -6847,10 +6852,38 @@ function initFanZoneSelects() {
             schedWeekSel.value = defaultWeek;
         }
     }
-    if (schedTeamSel && APP_STATE.schedule) {
-        const premTeams = [...new Set(APP_STATE.schedule.filter(s => s['リーグ'] === 'プレミア').flatMap(s => [s['HOME正式名'], s['AWAY正式名']]))];
-        const futTeams = [...new Set(APP_STATE.schedule.filter(s => s['リーグ'] !== 'プレミア').flatMap(s => [s['HOME正式名'], s['AWAY正式名']]))];
-        schedTeamSel.innerHTML = `<option value="all">すべてのチーム</option>`;
+    populateFanZoneSchedTeamSelect();
+}
+
+function populateFanZoneSchedTeamSelect() {
+    const schedTeamSel = document.getElementById('fanzone-sched-team');
+    if (!schedTeamSel || !APP_STATE.schedule) return;
+
+    const prevVal = schedTeamSel.value || 'all';
+    const leagueVal = document.getElementById('fanzone-sched-league')?.value || 'プレミア';
+    const premTeams = [...new Set(APP_STATE.schedule.filter(s => s['リーグ'] === 'プレミア').flatMap(s => [s['HOME正式名'], s['AWAY正式名']]).filter(Boolean))];
+    const futTeams = [...new Set(APP_STATE.schedule.filter(s => s['リーグ'] !== 'プレミア').flatMap(s => [s['HOME正式名'], s['AWAY正式名']]).filter(Boolean))];
+
+    schedTeamSel.innerHTML = `<option value="all">すべてのチーム</option>`;
+    const validTeams = [];
+
+    if (leagueVal === 'プレミア') {
+        premTeams.forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = getTeamNickname(t);
+            schedTeamSel.appendChild(opt);
+            validTeams.push(t);
+        });
+    } else if (leagueVal === 'フューチャー') {
+        futTeams.forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = getTeamNickname(t);
+            schedTeamSel.appendChild(opt);
+            validTeams.push(t);
+        });
+    } else {
         if (premTeams.length > 0) {
             const grpP = document.createElement('optgroup');
             grpP.label = 'Wリーグ プレミア';
@@ -6859,6 +6892,7 @@ function initFanZoneSelects() {
                 opt.value = t;
                 opt.textContent = getTeamNickname(t);
                 grpP.appendChild(opt);
+                validTeams.push(t);
             });
             schedTeamSel.appendChild(grpP);
         }
@@ -6870,10 +6904,13 @@ function initFanZoneSelects() {
                 opt.value = t;
                 opt.textContent = getTeamNickname(t);
                 grpF.appendChild(opt);
+                validTeams.push(t);
             });
             schedTeamSel.appendChild(grpF);
         }
     }
+
+    schedTeamSel.value = validTeams.includes(prevVal) ? prevVal : 'all';
 }
 
 function renderFanZoneTab() {
