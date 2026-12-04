@@ -6225,7 +6225,7 @@ body.french-casual-theme #tab-home .leaders-top5-card.is-emerald-original .leade
 }
 
 /* =========================================================================
-   3. 誕生日バナー ＆ 記録達成カウントダウン（1行2列） & 最新ニュース
+   3. 誕生日バナー（1行1列・全幅）＆ おすすめの対戦カード／記録達成カウントダウン（1行2列）
    ========================================================================= */
 body.french-casual-theme .home-top-highlights-row {
     display: grid;
@@ -6233,6 +6233,12 @@ body.french-casual-theme .home-top-highlights-row {
     gap: 16px;
     align-items: stretch;
     margin-bottom: 16px;
+}
+
+body.french-casual-theme .home-top-highlights-row[hidden],
+body.french-casual-theme #home-birthday-banner[hidden],
+body.french-casual-theme #home-matchups-banner[hidden] {
+    display: none !important;
 }
 
 body.french-casual-theme .home-top-highlights-row.is-single-col,
@@ -6247,6 +6253,7 @@ body.french-casual-theme .home-top-highlights-row:has(> [hidden]) {
     }
 }
 
+body.french-casual-theme #home-matchups-banner,
 body.french-casual-theme #home-birthday-banner,
 body.french-casual-theme #home-milestone-banner {
     background: #FEFCFA;
@@ -6263,10 +6270,15 @@ body.french-casual-theme #home-milestone-banner {
     flex-direction: column;
 }
 
+body.french-casual-theme #home-birthday-banner {
+    margin-bottom: 16px;
+}
+
 body.french-casual-theme #home-milestone-banner[hidden] {
     display: none !important;
 }
 
+body.french-casual-theme #home-matchups-banner .matchups-banner-head,
 body.french-casual-theme #home-birthday-banner .bday-banner-head,
 body.french-casual-theme #home-milestone-banner .ms-banner-head {
     display: flex;
@@ -6278,6 +6290,7 @@ body.french-casual-theme #home-milestone-banner .ms-banner-head {
     border-bottom: 1px solid var(--fc-border);
 }
 
+body.french-casual-theme #home-matchups-banner .matchups-banner-head::before,
 body.french-casual-theme #home-birthday-banner .bday-banner-head::before,
 body.french-casual-theme #home-milestone-banner .ms-banner-head::before {
     flex: 0 0 100%;
@@ -6290,6 +6303,10 @@ body.french-casual-theme #home-milestone-banner .ms-banner-head::before {
     line-height: 1.2;
 }
 
+body.french-casual-theme #home-matchups-banner .matchups-banner-head::before {
+    content: "Upcoming Matchups";
+}
+
 body.french-casual-theme #home-birthday-banner .bday-banner-head::before {
     content: "Happy Birthday";
 }
@@ -6298,6 +6315,7 @@ body.french-casual-theme #home-milestone-banner .ms-banner-head::before {
     content: "Milestone Watch";
 }
 
+body.french-casual-theme #home-matchups-banner .matchups-banner-title,
 body.french-casual-theme #home-birthday-banner .bday-banner-title,
 body.french-casual-theme #home-milestone-banner .ms-banner-title {
     display: inline-flex;
@@ -6310,6 +6328,7 @@ body.french-casual-theme #home-milestone-banner .ms-banner-title {
     color: var(--fc-ink);
 }
 
+body.french-casual-theme #home-matchups-banner .matchups-banner-title::before,
 body.french-casual-theme #home-birthday-banner .bday-banner-title::before,
 body.french-casual-theme #home-milestone-banner .ms-banner-title::before {
     content: "";
@@ -6328,6 +6347,7 @@ body.french-casual-theme #home-milestone-banner .ms-banner-title::before {
     flex-shrink: 0;
 }
 
+body.french-casual-theme #home-matchups-banner .matchups-banner-sub,
 body.french-casual-theme #home-birthday-banner .bday-banner-sub,
 body.french-casual-theme #home-milestone-banner .ms-banner-sub {
     background: var(--fc-primary-soft);
@@ -6337,6 +6357,176 @@ body.french-casual-theme #home-milestone-banner .ms-banner-sub {
     font-weight: 700;
     padding: 1px 8px;
     border-radius: 999px;
+}
+
+body.french-casual-theme #home-matchups-banner .home-matchups-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+}
+
+body.french-casual-theme #home-matchups-banner .home-matchup-card {
+    width: 100%;
+    height: 100%;
+    text-align: left;
+    background: #FEFCFA;
+    border: 1px solid var(--fc-border);
+    border-left: 3px solid var(--fc-primary);
+    border-radius: 9px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+    font-family: inherit;
+    color: var(--fc-ink);
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(27, 39, 66, 0.04);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+body.french-casual-theme #home-matchups-banner .home-matchup-card:hover {
+    transform: translateY(-1px);
+    background: var(--fc-bg-subtle);
+    border-color: var(--fc-primary);
+    box-shadow: 0 4px 10px rgba(27, 39, 66, 0.1);
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-main {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-team {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-logo {
+    width: 18px;
+    height: 18px;
+    margin-right: 0;
+    flex-shrink: 0;
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--fc-ink);
+    white-space: nowrap;
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-rank {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--fc-ink-sub);
+    background: var(--fc-bg-tint);
+    border: 1px solid var(--fc-border);
+    border-radius: 4px;
+    padding: 0 4px;
+    line-height: 1.45;
+    white-space: nowrap;
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-vs {
+    font-family: var(--fc-font-en-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fc-accent);
+    padding: 0 2px;
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--fc-border);
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 11px;
+    color: var(--fc-ink-muted);
+    min-width: 0;
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-date {
+    font-weight: 700;
+    color: var(--fc-ink-sub);
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-place {
+    color: var(--fc-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.french-casual-theme #home-matchups-banner .home-mu-cta {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--fc-primary);
+    background: var(--fc-primary-soft);
+    border: 1px solid var(--fc-primary-border);
+    border-radius: 999px;
+    padding: 1px 8px;
+    white-space: nowrap;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+body.french-casual-theme #home-matchups-banner .home-matchup-card:hover .home-mu-cta {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme #home-matchups-banner .home-matchups-all-btn {
+    margin-left: auto;
+    background: #FEFCFA;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+}
+
+body.french-casual-theme #home-matchups-banner .home-matchups-all-btn:hover {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 860px) {
+    body.french-casual-theme #home-birthday-banner {
+        margin-bottom: 12px;
+    }
+}
+
+@media (max-width: 640px) {
+    body.french-casual-theme #home-matchups-banner .home-matchups-list {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    body.french-casual-theme #home-matchups-banner .home-matchups-all-btn {
+        margin-left: 0;
+    }
 }
 
 body.french-casual-theme #home-milestone-banner .ms-chips-row {
@@ -6458,9 +6648,18 @@ body.french-casual-theme #home-milestone-banner .ms-toggle-btn:hover {
 }
 
 @media (max-width: 640px) {
+    body.french-casual-theme #home-matchups-banner,
     body.french-casual-theme #home-birthday-banner,
     body.french-casual-theme #home-milestone-banner {
         padding: 14px 14px;
+    }
+
+    body.french-casual-theme #home-matchups-banner .home-matchup-card {
+        padding: 8px 10px;
+    }
+
+    body.french-casual-theme #home-matchups-banner .home-mu-name {
+        font-size: 12.5px;
     }
 
     body.french-casual-theme #home-milestone-banner .ms-chip {

@@ -75,7 +75,7 @@
     <!-- Plotly.js (非ブロッキングdefer読込) -->
     <script defer src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612041547">
+    <link rel="stylesheet" href="css/style.css?v=202612041609">
     <!-- Google Analytics 4 (本番環境のみ自動有効化) -->
     <script src="js/analytics.js?v=202612041003"></script>
 </head>
@@ -219,9 +219,12 @@
                 <div id="home-quick-search-results" class="hqs-dropdown" role="listbox" hidden></div>
             </form>
 
-            <!-- 誕生日が近い選手 ＆ 記録達成カウントダウン (1行2列・HOME最上部) -->
+            <!-- 誕生日が近い選手（1行1列・全幅） -->
+            <section id="home-birthday-banner" class="home-birthday-banner" aria-label="誕生日が近い選手" hidden></section>
+
+            <!-- おすすめの対戦カード ＆ 記録達成カウントダウン (1行2列) -->
             <div id="home-top-highlights-row" class="home-top-highlights-row">
-                <div id="home-birthday-banner" class="home-birthday-banner" hidden></div>
+                <div id="home-matchups-banner" class="home-matchups-banner" hidden></div>
                 <div id="home-milestone-banner" class="home-milestone-banner" hidden></div>
             </div>
 
@@ -2309,7 +2312,7 @@
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
     <script src="js/data.js?v=202612041230"></script>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612041549"></script>
+    <script src="js/main.js?v=202612041609"></script>
 </body>
 
 </html>
