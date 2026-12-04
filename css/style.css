@@ -8189,12 +8189,13 @@ body.french-casual-theme .profile-career-badges-head {
 }
 
 body.french-casual-theme .profile-career-badges-head .pcb-kicker {
-    font-family: var(--fc-font-en-kicker);
+    font-family: var(--fc-font-en-script);
     font-style: italic;
-    font-size: 13.5px;
+    font-size: 16.5px;
     font-weight: 600;
     color: var(--fc-accent);
-    letter-spacing: 0.02em;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
 }
 
 body.french-casual-theme .profile-career-badges.is-status-only .pcb-kicker {
@@ -9503,16 +9504,17 @@ body.french-casual-theme .hqs-box:focus-within {
 }
 
 body.french-casual-theme .hqs-kicker {
-    font-family: var(--fc-font-en-kicker);
+    font-family: var(--fc-font-en-script);
     font-style: italic;
-    font-size: 15px;
+    font-size: 16.5px;
     font-weight: 600;
+    letter-spacing: 0.05em;
     color: var(--fc-accent);
     white-space: nowrap;
     flex-shrink: 0;
     padding-right: 10px;
     border-right: 1px solid var(--fc-border);
-    line-height: 1.1;
+    line-height: 1.2;
 }
 
 body.french-casual-theme .hqs-input-wrap {
