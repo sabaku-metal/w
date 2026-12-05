@@ -6959,7 +6959,6 @@ body.french-casual-theme #home-birthday-banner .bday-today-ribbons {
     flex-direction: column;
     gap: 8px;
     width: 100%;
-    max-width: 400px;
     margin-bottom: 10px;
 }
 
@@ -6969,6 +6968,7 @@ body.french-casual-theme #home-birthday-banner .bday-today-ribbons:last-child {
 
 body.french-casual-theme #home-birthday-banner .bday-today-ribbon {
     width: 100%;
+    max-width: 400px;
     text-align: left;
     display: flex;
     align-items: center;
@@ -6983,6 +6983,19 @@ body.french-casual-theme #home-birthday-banner .bday-today-ribbon {
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(214, 54, 73, 0.08);
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+@media (min-width: 744px) {
+    body.french-casual-theme #home-birthday-banner .bday-today-ribbons {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    body.french-casual-theme #home-birthday-banner .bday-today-ribbon {
+        flex: 1 1 310px;
+        max-width: 400px;
+    }
 }
 
 body.french-casual-theme #home-birthday-banner .bday-today-ribbon:hover {
@@ -10165,7 +10178,7 @@ body.french-casual-theme:not(.font-size-small) .tab-btn {
     padding-right: 14px;
 }
 
-body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-today-ribbons {
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-today-ribbon {
     max-width: 400px;
 }
 
