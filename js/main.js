@@ -827,11 +827,15 @@ function renderHomeBirthdayBanner() {
         const posText = p['ポジション'] ? ` / ${p['ポジション']}` : '';
         return `
                     <button type="button" class="bday-today-ribbon" data-bday-player="${escapeHtmlStr(p['選手名'])}" title="${escapeHtmlStr(p['選手名'])} (${escapeHtmlStr(p['チーム名'])}) の個人詳細を見る">
-                        <span class="bday-today-ribbon-badge notranslate" translate="no">${escapeHtmlStr(item.dateLabel)} TODAY</span>
                         ${getPlayerPhotoHtml(p, 'birthday-avatar bday-ribbon-avatar')}
-                        <span class="bday-today-ribbon-name">${escapeHtmlStr(p['選手名'])}</span>
-                        <span class="bday-today-ribbon-team">${escapeHtmlStr(p['チーム名'])}${escapeHtmlStr(posText)}</span>
-                        <span class="bday-today-ribbon-script notranslate" translate="no">Happy Birthday</span>
+                        <span class="bday-today-ribbon-player">
+                            <span class="bday-today-ribbon-name">${escapeHtmlStr(p['選手名'])}</span>
+                            <span class="bday-today-ribbon-team">${escapeHtmlStr(p['チーム名'])}${escapeHtmlStr(posText)}</span>
+                        </span>
+                        <span class="bday-today-ribbon-right">
+                            <span class="bday-today-ribbon-badge notranslate" translate="no">${escapeHtmlStr(item.dateLabel)} TODAY</span>
+                            <span class="bday-today-ribbon-script notranslate" translate="no">Happy Birthday</span>
+                        </span>
                     </button>
                 `;
     }).join('')}
