@@ -1540,12 +1540,17 @@ function bindGlobalEvents() {
         });
     });
 
-    // 文字サイズ切替 (M / L / XL・localStorage保存)
+    // 文字サイズ切替 (S / M / L・localStorage保存)
     const FONT_SIZE_KEY = 'w_league_font_size';
     const applyFontSize = (size, persist = false) => {
-        const normalized = (size === 'large' || size === 'xlarge') ? size : 'medium';
+        const normalized = size === 'small'
+            ? 'small'
+            : (size === 'large' || size === 'xlarge')
+                ? 'large'
+                : 'medium';
+        document.body.classList.toggle('font-size-small', normalized === 'small');
         document.body.classList.toggle('font-size-large', normalized === 'large');
-        document.body.classList.toggle('font-size-xlarge', normalized === 'xlarge');
+        document.body.classList.remove('font-size-xlarge');
         document.querySelectorAll('input[name="font_size"]').forEach(r => {
             r.checked = (r.value === normalized);
         });
@@ -1562,7 +1567,7 @@ function bindGlobalEvents() {
     };
     try {
         const savedSize = localStorage.getItem(FONT_SIZE_KEY);
-        if (savedSize === 'medium' || savedSize === 'large' || savedSize === 'xlarge') {
+        if (savedSize === 'small' || savedSize === 'medium' || savedSize === 'large' || savedSize === 'xlarge') {
             applyFontSize(savedSize, false);
         }
     } catch (_) { }
@@ -6987,7 +6992,7 @@ function renderFanZoneBest5AndHot() {
                 <div class="best5-name">#${p['背番号']} ${p['選手名']}</div>
                 <div class="best5-team">${getTeamLogoHtml(p, 'team-logo-inline')}${getTeamNickname(p['チーム名'])} | vs ${getTeamNickname(g['対戦相手'])} ${wlBadge}</div>
                 <div class="best5-statline">
-                    <span style="color:#D63649; font-size:14px;">${g['ポイント']} PTS</span> /
+                    <span class="best5-pts" style="color:#D63649;">${g['ポイント']} PTS</span> /
                     ${g['トータルリバウンド数']} REB / ${g['アシスト数']} AST<br>
                     <span style="color:#9E7E45; font-weight:800;">WIA+: ${fmtSignedWi(g['W_IMPACT'])}</span> (${g['出場時間']})
                 </div>
@@ -7033,13 +7038,13 @@ function renderFanZoneBest5AndHot() {
         return `
             <div class="hot-card" data-jump="${p['選手名']}">
                 ${getPlayerPhotoHtml(p, 'hot-avatar')}
-                <div style="flex:1;">
-                    <div style="font-weight:800; font-size:13.5px;">#${p['背番号']} ${p['選手名']} <small style="color:#64748b;">(${getTeamNickname(p['チーム名'])})</small></div>
-                    <div style="font-size:12px; color:#334155; margin-top:2px;">
+                <div class="hot-card-body">
+                    <div class="hot-card-name">#${p['背番号']} ${p['選手名']} <small class="hot-card-team">(${getTeamNickname(p['チーム名'])})</small></div>
+                    <div class="hot-card-stat">
                         直近2試合 WIA+: <b style="color:#9E7E45;">${fmtSignedWi(item.last2Wi)}</b>
                         <span class="diff-pos">(+${item.diffWi.toFixed(2)} UP!)</span>
                     </div>
-                    <div style="font-size:11px; color:#64748b;">
+                    <div class="hot-card-sub">
                         通算 WIA+: ${fmtSignedWi(item.seasonWi)} / 直近平均: ${item.last2Pts.toFixed(1)} PPG
                     </div>
                 </div>

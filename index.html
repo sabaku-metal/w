@@ -78,12 +78,21 @@
     <!-- Plotly.js (非ブロッキングdefer読込) -->
     <script defer src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612051841">
+    <link rel="stylesheet" href="css/style.css?v=202612052214">
     <!-- Google Analytics 4 (本番環境のみ自動有効化) -->
     <script src="js/analytics.js?v=202612041003"></script>
 </head>
 
 <body class="french-casual-theme">
+    <script>
+        (function () {
+            try {
+                var s = localStorage.getItem('w_league_font_size');
+                if (s === 'small') document.body.classList.add('font-size-small');
+                else if (s === 'large' || s === 'xlarge') document.body.classList.add('font-size-large');
+            } catch (_) { }
+        })();
+    </script>
     <!-- ページ最上部 マリンボーダー帯 -->
     <div class="french-top-stripe" aria-hidden="true"></div>
     <header class="app-header">
@@ -128,8 +137,12 @@
                 </div>
                 <div class="header-rule-and-links">
                     <div class="global-rule-toggle font-size-toggle notranslate" translate="no" role="group"
-                        aria-label="文字サイズ切替" title="サイト全体の文字サイズを切り替えます（M：標準 / L：大きめ / XL：特大）">
+                        aria-label="文字サイズ切替" title="サイト全体の文字サイズを切り替えます（S：コンパクト / M：標準 / L：大きめ）">
                         <span class="toggle-label">文字サイズ:</span>
+                        <label class="pill-radio pill-font-size" title="文字サイズ：コンパクト（S）">
+                            <input type="radio" name="font_size" value="small">
+                            <span>S</span>
+                        </label>
                         <label class="pill-radio pill-font-size" title="文字サイズ：標準（M）">
                             <input type="radio" name="font_size" value="medium" checked>
                             <span>M</span>
@@ -137,10 +150,6 @@
                         <label class="pill-radio pill-font-size" title="文字サイズ：大きめ（L）">
                             <input type="radio" name="font_size" value="large">
                             <span>L</span>
-                        </label>
-                        <label class="pill-radio pill-font-size" title="文字サイズ：特大（XL）">
-                            <input type="radio" name="font_size" value="xlarge">
-                            <span>XL</span>
                         </label>
                     </div>
                     <div class="global-rule-toggle lang-toggle notranslate" translate="no" role="group"
@@ -2379,7 +2388,7 @@
     <!-- Google翻訳用非表示コンテナ (EN選択時のみオンデマンド初期化) -->
     <div id="google_translate_element" class="gt-hidden-host" aria-hidden="true"></div>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612051841"></script>
+    <script src="js/main.js?v=202612052214"></script>
 </body>
 
 </html>

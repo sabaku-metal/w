@@ -4497,6 +4497,37 @@ tr:hover {
     filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.14));
 }
 
+.hot-card-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.hot-card-name {
+    font-weight: 800;
+    font-size: 13.5px;
+    line-height: 1.35;
+}
+
+.hot-card-team {
+    color: #64748b;
+    font-size: 0.85em;
+}
+
+.hot-card-stat {
+    font-size: 12px;
+    color: #334155;
+    margin-top: 2px;
+}
+
+.hot-card-sub {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.best5-pts {
+    font-size: 14px;
+}
+
 .matchup-selectors {
     display: flex;
     align-items: center;
@@ -10075,7 +10106,10 @@ body.french-casual-theme .notice-x-logo {
 }
 
 /* =========================================================================
-   文字サイズ切替（M / L / XL）
+   文字サイズ切替（S / M / L）
+   - S（font-size-small）: ベースCSSのまま（コンパクト）
+   - M（デフォルト＝:not(.font-size-small)）: 読みやすい標準サイズ＋崩れ防止レイアウト調整
+   - L（font-size-large）: 大きめサイズ
    ========================================================================= */
 body.french-casual-theme .font-size-toggle .pill-font-size span {
     font-family: var(--fc-font-en-ui);
@@ -10086,254 +10120,614 @@ body.french-casual-theme .font-size-toggle .pill-font-size span {
     padding-right: 8px;
 }
 
-/* 文字サイズ：M（標準＝旧L相当） */
-body.french-casual-theme.french-casual-theme {
-    font-size: 17px;
+/* -------------------------------------------------------------------------
+   文字サイズ：M（標準・デフォルト）
+   ------------------------------------------------------------------------- */
+body.french-casual-theme:not(.font-size-small) {
+    font-size: 16.5px;
     line-height: 1.65;
 }
 
-body.french-casual-theme.french-casual-theme .subtitle {
+/* M向けレイアウト崩れ防止調整 */
+body.french-casual-theme:not(.font-size-small) .tab-btn {
     font-size: 14.5px;
+    padding-left: 14px;
+    padding-right: 14px;
 }
 
-body.french-casual-theme.french-casual-theme .tab-btn {
-    font-size: 15px;
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-today-ribbons {
+    max-width: 660px;
 }
 
-body.french-casual-theme.french-casual-theme .section-title {
-    font-size: 21px;
+body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-matchup-card,
+body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-mu-teams {
+    min-width: 0;
 }
 
-body.french-casual-theme.french-casual-theme .section-desc {
-    font-size: 15px;
-    line-height: 1.7;
+body.french-casual-theme:not(.font-size-small) .best5-grid {
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
 }
 
-body.french-casual-theme.french-casual-theme .hqs-input {
-    font-size: 15.5px;
+body.french-casual-theme:not(.font-size-small) .leaders-top5-card {
+    padding: 14px 15px;
 }
 
-body.french-casual-theme.french-casual-theme .hqs-name {
-    font-size: 15px;
+body.french-casual-theme:not(.font-size-small) #tab-home .home-top5-row {
+    gap: 8px;
 }
 
-body.french-casual-theme.french-casual-theme .hqs-meta {
-    font-size: 13px;
+body.french-casual-theme:not(.font-size-small) .home-top5-meta {
+    min-width: 0;
 }
 
-body.french-casual-theme.french-casual-theme #home-matchups-banner .matchups-banner-title,
-body.french-casual-theme.french-casual-theme #home-birthday-banner .bday-banner-title,
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-banner-title {
-    font-size: 18px;
+body.french-casual-theme:not(.font-size-small) .home-top5-val {
+    flex-shrink: 0;
 }
 
-body.french-casual-theme.french-casual-theme #home-matchups-banner .matchups-banner-sub,
-body.french-casual-theme.french-casual-theme #home-birthday-banner .bday-banner-sub,
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-banner-sub {
-    font-size: 12.5px;
+body.french-casual-theme:not(.font-size-small) .home-news-item {
+    line-height: 1.5;
 }
 
-body.french-casual-theme.french-casual-theme #home-matchups-banner .home-mu-name {
-    font-size: 15px;
+body.french-casual-theme:not(.font-size-small) .career-club-member-chip {
+    flex-wrap: wrap;
 }
 
-body.french-casual-theme.french-casual-theme #home-matchups-banner .home-mu-rank {
-    font-size: 11.5px;
+body.french-casual-theme:not(.font-size-small) .profile-bio-grid {
+    gap: 8px 14px;
 }
 
-body.french-casual-theme.french-casual-theme #home-matchups-banner .home-mu-meta {
-    font-size: 13px;
-}
-
-body.french-casual-theme.french-casual-theme #home-matchups-banner .home-mu-cta,
-body.french-casual-theme.french-casual-theme #home-matchups-banner .home-matchups-all-btn,
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-club-jump-btn,
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-toggle-btn {
-    font-size: 13px;
-}
-
-body.french-casual-theme.french-casual-theme #home-birthday-banner .bday-chip,
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-chip,
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-achieved-chip {
+/* ヘッダー・パンくず・フッター・セクション見出し */
+body.french-casual-theme:not(.font-size-small) .subtitle {
     font-size: 14px;
 }
 
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-achieved-jp {
-    font-size: 14.5px;
-}
-
-body.french-casual-theme.french-casual-theme #home-birthday-banner .bday-today-ribbon-name {
-    font-size: 16.5px;
-}
-
-body.french-casual-theme.french-casual-theme #home-birthday-banner .bday-today-ribbon-team {
-    font-size: 14px;
-}
-
-body.french-casual-theme.french-casual-theme #home-birthday-banner .bday-today-ribbon-badge {
+body.french-casual-theme:not(.font-size-small) .header-disclaimer-note {
     font-size: 11.5px;
 }
 
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-ach-record,
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-achieved-period,
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-countdown-divider {
-    font-size: 13px;
-}
-
-body.french-casual-theme.french-casual-theme #home-birthday-banner .bday-chip-team,
-body.french-casual-theme.french-casual-theme #home-birthday-banner .bday-status-badge,
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-chip-team,
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-chip-record,
-body.french-casual-theme.french-casual-theme #home-milestone-banner .ms-status-badge {
+body.french-casual-theme:not(.font-size-small) .last-updated-badge,
+body.french-casual-theme:not(.font-size-small) .last-updated-label,
+body.french-casual-theme:not(.font-size-small) .admin-msg-trigger,
+body.french-casual-theme:not(.font-size-small) .btn-glossary-trigger {
     font-size: 12.5px;
 }
 
-body.french-casual-theme.french-casual-theme .news-item-title {
-    font-size: 16px;
-}
-
-body.french-casual-theme.french-casual-theme .news-item-meta,
-body.french-casual-theme.french-casual-theme .news-filter-btn,
-body.french-casual-theme.french-casual-theme .news-x-pill,
-body.french-casual-theme.french-casual-theme .news-updated-pill {
-    font-size: 13px;
-}
-
-body.french-casual-theme.french-casual-theme .leader-cat-title {
-    font-size: 15px;
-}
-
-body.french-casual-theme.french-casual-theme .leader-top1-name {
-    font-size: 18px;
-}
-
-body.french-casual-theme.french-casual-theme .leader-top1-val {
-    font-size: 28px;
-}
-
-body.french-casual-theme.french-casual-theme .leader-row-name,
-body.french-casual-theme.french-casual-theme .leader-row-val,
-body.french-casual-theme.french-casual-theme .home-top5-name,
-body.french-casual-theme.french-casual-theme .home-top5-val {
-    font-size: 15px;
-}
-
-body.french-casual-theme.french-casual-theme .leader-row-team,
-body.french-casual-theme.french-casual-theme .leader-top1-team,
-body.french-casual-theme.french-casual-theme .home-top5-sub,
-body.french-casual-theme.french-casual-theme .home-top5-team,
-body.french-casual-theme.french-casual-theme .home-top5-more-btn {
-    font-size: 13px;
-}
-
-body.french-casual-theme.french-casual-theme .home-stats-cta-title {
-    font-size: 19px;
-}
-
-body.french-casual-theme.french-casual-theme .home-stats-cta-desc {
-    font-size: 14.5px;
-}
-
-body.french-casual-theme.french-casual-theme table th {
+body.french-casual-theme:not(.font-size-small) .breadcrumb-link,
+body.french-casual-theme:not(.font-size-small) .breadcrumb-list,
+body.french-casual-theme:not(.font-size-small) .app-footer,
+body.french-casual-theme:not(.font-size-small) .footer-guide-link {
     font-size: 13.5px;
 }
 
-body.french-casual-theme.french-casual-theme table td {
+body.french-casual-theme:not(.font-size-small) .french-kicker {
+    font-size: 11.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .section-title {
+    font-size: 20.5px;
+    line-height: 1.35;
+}
+
+body.french-casual-theme:not(.font-size-small) .section-desc {
     font-size: 14.5px;
+    line-height: 1.7;
 }
 
-body.french-casual-theme.french-casual-theme .profile-name {
-    font-size: 26px;
+body.french-casual-theme:not(.font-size-small) .fanzone-subhead {
+    font-size: 16px;
 }
 
-body.french-casual-theme.french-casual-theme .profile-team {
-    font-size: 15.5px;
+/* HOME クイック選手検索 */
+body.french-casual-theme:not(.font-size-small) .hqs-kicker {
+    font-size: 11.5px;
 }
 
-body.french-casual-theme.french-casual-theme .profile-meta-item,
-body.french-casual-theme.french-casual-theme .profile-bio-item,
-body.french-casual-theme.french-casual-theme .profile-bio-grid {
-    font-size: 14.5px;
+body.french-casual-theme:not(.font-size-small) .hqs-input {
+    font-size: 15px;
 }
 
-body.french-casual-theme.french-casual-theme .profile-kpi-label {
+body.french-casual-theme:not(.font-size-small) .hqs-name,
+body.french-casual-theme:not(.font-size-small) .hqs-item-name {
+    font-size: 15px;
+}
+
+body.french-casual-theme:not(.font-size-small) .hqs-meta,
+body.french-casual-theme:not(.font-size-small) .hqs-item-sub,
+body.french-casual-theme:not(.font-size-small) .hqs-empty {
     font-size: 13px;
 }
 
-body.french-casual-theme.french-casual-theme .profile-kpi-val {
-    font-size: 24px;
+body.french-casual-theme:not(.font-size-small) .hqs-item-court,
+body.french-casual-theme:not(.font-size-small) .hqs-div-pill {
+    font-size: 12px;
 }
 
-body.french-casual-theme.french-casual-theme .pcb-title {
-    font-size: 14.5px;
-}
-
-body.french-casual-theme.french-casual-theme .career-ticket-badge {
+body.french-casual-theme:not(.font-size-small) .hqs-item-stat {
     font-size: 13px;
 }
 
-body.french-casual-theme.french-casual-theme .career-club-tab,
-body.french-casual-theme.french-casual-theme .career-club-scope-btn,
-body.french-casual-theme.french-casual-theme .career-club-member-chip {
+body.french-casual-theme:not(.font-size-small) .hqs-item-stat small {
+    font-size: 11px;
+}
+
+/* HOME バナー（注目対戦・バースデー・マイルストーン・地元） */
+body.french-casual-theme:not(.font-size-small) #home-matchups-banner .matchups-banner-title,
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-banner-title,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-banner-title,
+body.french-casual-theme:not(.font-size-small) .hometown-banner-title {
+    font-size: 17.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-matchups-banner .matchups-banner-sub,
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-banner-sub,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-banner-sub,
+body.french-casual-theme:not(.font-size-small) .hometown-banner-sub {
+    font-size: 12.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-mu-name {
+    font-size: 14.5px;
+    line-height: 1.35;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-mu-rank,
+body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-mu-div-badge,
+body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-mu-vs {
+    font-size: 11.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-mu-meta {
+    font-size: 12.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-mu-cta,
+body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-matchups-all-btn,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-club-jump-btn,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-toggle-btn {
+    font-size: 12.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-chip,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-chip,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-achieved-chip,
+body.french-casual-theme:not(.font-size-small) .hometown-chip,
+body.french-casual-theme:not(.font-size-small) .alumni-chip {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-achieved-jp {
     font-size: 14px;
 }
 
-body.french-casual-theme.french-casual-theme .career-club-tier-title {
-    font-size: 16.5px;
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-today-ribbon-name {
+    font-size: 16px;
 }
 
-body.french-casual-theme.french-casual-theme .career-club-footnote {
-    font-size: 13px;
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-today-ribbon-team {
+    font-size: 13.5px;
 }
 
-body.french-casual-theme.french-casual-theme .matchup-overview-box,
-body.french-casual-theme.french-casual-theme .matchup-player-card,
-body.french-casual-theme.french-casual-theme .storyline-item,
-body.french-casual-theme.french-casual-theme .similar-player-card {
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-today-ribbon-badge {
+    font-size: 11px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-today-ribbon-script,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-achieved-script {
+    font-size: 18px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-ach-record,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-ach-date,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-achieved-period,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-countdown-divider {
+    font-size: 12.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-chip-team,
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-status-badge,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-chip-team,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-chip-record,
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-status-badge,
+body.french-casual-theme:not(.font-size-small) .hometown-pref-badge {
+    font-size: 12px;
+}
+
+/* HOME ニュース */
+body.french-casual-theme:not(.font-size-small) .home-news-link,
+body.french-casual-theme:not(.font-size-small) .news-item-title {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+body.french-casual-theme:not(.font-size-small) .news-date {
     font-size: 14.5px;
 }
 
-body.french-casual-theme.french-casual-theme .pbp-subtitle {
-    font-size: 16px;
+body.french-casual-theme:not(.font-size-small) .news-source,
+body.french-casual-theme:not(.font-size-small) .news-item-meta,
+body.french-casual-theme:not(.font-size-small) .news-filter-btn,
+body.french-casual-theme:not(.font-size-small) .news-x-pill,
+body.french-casual-theme:not(.font-size-small) .news-updated-pill,
+body.french-casual-theme:not(.font-size-small) .home-news-empty {
+    font-size: 12.5px;
 }
 
-body.french-casual-theme.french-casual-theme .admin-msg-body,
-body.french-casual-theme.french-casual-theme .notice-text,
-body.french-casual-theme.french-casual-theme .notice-list li,
-body.french-casual-theme.french-casual-theme .glossary-item-card p,
-body.french-casual-theme.french-casual-theme .wimpact-lead-box p {
-    font-size: 16px;
-    line-height: 1.95;
+body.french-casual-theme:not(.font-size-small) .news-cat-pill,
+body.french-casual-theme:not(.font-size-small) .news-player-pill,
+body.french-casual-theme:not(.font-size-small) .news-new-badge {
+    font-size: 11.5px;
 }
 
-body.french-casual-theme.french-casual-theme .notice-section-title,
-body.french-casual-theme.french-casual-theme .glossary-cat-title {
+/* HOME ベスト5・絶好調選手 */
+body.french-casual-theme:not(.font-size-small) .best5-name,
+body.french-casual-theme:not(.font-size-small) #fanzone-best5-grid .best5-name {
     font-size: 17px;
 }
 
-body.french-casual-theme.french-casual-theme .glossary-table th,
-body.french-casual-theme.french-casual-theme .glossary-table td {
-    font-size: 14.5px;
+body.french-casual-theme:not(.font-size-small) .best5-team {
+    font-size: 13.5px;
 }
 
-body.french-casual-theme.french-casual-theme select,
-body.french-casual-theme.french-casual-theme .ranking-controls label,
-body.french-casual-theme.french-casual-theme .schedule-filters label {
+body.french-casual-theme:not(.font-size-small) .best5-statline,
+body.french-casual-theme:not(.font-size-small) #fanzone-best5-grid .best5-statline,
+body.french-casual-theme:not(.font-size-small) #fanzone-best5-grid .best5-statline span:last-of-type {
     font-size: 14px;
 }
 
-/* 文字サイズ：L（大きめ＝旧XL相当） */
+body.french-casual-theme:not(.font-size-small) .best5-pts {
+    font-size: 15.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .best5-rank-ribbon,
+body.french-casual-theme:not(.font-size-small) .best5-date-select,
+body.french-casual-theme:not(.font-size-small) .best5-date-picker-label {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .hot-card {
+    font-size: 14px;
+}
+
+body.french-casual-theme:not(.font-size-small) .hot-card-name {
+    font-size: 15.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .hot-card-stat {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .hot-card-sub {
+    font-size: 12.5px;
+}
+
+/* HOME 個人成績リーダーズ・クラッチ／ホットライン TOP5・CTA */
+body.french-casual-theme:not(.font-size-small) .leader-cat-title {
+    font-size: 15px;
+}
+
+body.french-casual-theme:not(.font-size-small) .leader-top1-name,
+body.french-casual-theme:not(.font-size-small) .leaders-hero-name,
+body.french-casual-theme:not(.font-size-small) .leaders-top5-card.is-featured-top5 .leaders-hero-name {
+    font-size: 18px;
+    line-height: 1.25;
+}
+
+body.french-casual-theme:not(.font-size-small) .leader-top1-val,
+body.french-casual-theme:not(.font-size-small) .leaders-hero-val {
+    font-size: 26px;
+}
+
+body.french-casual-theme:not(.font-size-small) .leaders-hero-val small,
+body.french-casual-theme:not(.font-size-small) .leaders-hero-sub {
+    font-size: 12.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .leaders-hero-team,
+body.french-casual-theme:not(.font-size-small) .leader-row-team,
+body.french-casual-theme:not(.font-size-small) .leader-top1-team,
+body.french-casual-theme:not(.font-size-small) .home-top5-sub,
+body.french-casual-theme:not(.font-size-small) .home-top5-team,
+body.french-casual-theme:not(.font-size-small) .home-top5-secondary,
+body.french-casual-theme:not(.font-size-small) .home-top5-more-btn,
+body.french-casual-theme:not(.font-size-small) .leaders-top5-toggle-btn,
+body.french-casual-theme:not(.font-size-small) .leaders-top5-close-btn {
+    font-size: 13px;
+}
+
+body.french-casual-theme:not(.font-size-small) .home-top5-title {
+    font-size: 17px;
+}
+
+body.french-casual-theme:not(.font-size-small) .leader-row-name,
+body.french-casual-theme:not(.font-size-small) .leader-row-val,
+body.french-casual-theme:not(.font-size-small) .home-top5-name,
+body.french-casual-theme:not(.font-size-small) .home-top5-val,
+body.french-casual-theme:not(.font-size-small) #tab-home .home-top5-primary,
+body.french-casual-theme:not(.font-size-small) .home-top5-empty {
+    font-size: 15px;
+}
+
+body.french-casual-theme:not(.font-size-small) .home-stats-cta-kicker {
+    font-size: 12px;
+}
+
+body.french-casual-theme:not(.font-size-small) .home-stats-cta-title {
+    font-size: 19px;
+}
+
+body.french-casual-theme:not(.font-size-small) .home-stats-cta-desc,
+body.french-casual-theme:not(.font-size-small) .home-stats-cta-action {
+    font-size: 14.5px;
+}
+
+/* KPIカード・テーブル・フォームコントロール */
+body.french-casual-theme:not(.font-size-small) .kpi-label,
+body.french-casual-theme:not(.font-size-small) .kpi-sub,
+body.french-casual-theme:not(.font-size-small) .kpi-statline-sub,
+body.french-casual-theme:not(.font-size-small) #kpi-summary-bar .kpi-value small {
+    font-size: 13px;
+}
+
+body.french-casual-theme:not(.font-size-small) .kpi-player-name {
+    font-size: 17.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .kpi-player-team,
+body.french-casual-theme:not(.font-size-small) .kpi-statline,
+body.french-casual-theme:not(.font-size-small) .kpi-stat-item {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .kpi-value {
+    font-size: 26px;
+}
+
+body.french-casual-theme:not(.font-size-small) table th {
+    font-size: 13.5px;
+    line-height: 1.4;
+}
+
+body.french-casual-theme:not(.font-size-small) table td {
+    font-size: 14.5px;
+    line-height: 1.45;
+}
+
+body.french-casual-theme:not(.font-size-small) select,
+body.french-casual-theme:not(.font-size-small) .input-search,
+body.french-casual-theme:not(.font-size-small) .ranking-controls label,
+body.french-casual-theme:not(.font-size-small) .schedule-filters label {
+    font-size: 14px;
+}
+
+/* 選手プロフィール＆通算記録 */
+body.french-casual-theme:not(.font-size-small) .profile-name {
+    font-size: 26px;
+}
+
+body.french-casual-theme:not(.font-size-small) .profile-name-en {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .profile-team {
+    font-size: 15.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .profile-pos-badge,
+body.french-casual-theme:not(.font-size-small) .profile-w-years,
+body.french-casual-theme:not(.font-size-small) .player-meta-pill,
+body.french-casual-theme:not(.font-size-small) .btn-copy-player-url,
+body.french-casual-theme:not(.font-size-small) .sim-score-pill,
+body.french-casual-theme:not(.font-size-small) .team-sub {
+    font-size: 12.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .profile-meta-item,
+body.french-casual-theme:not(.font-size-small) .profile-bio-item,
+body.french-casual-theme:not(.font-size-small) .profile-bio-grid {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .profile-bio-label {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .profile-kpi-label {
+    font-size: 13px;
+}
+
+body.french-casual-theme:not(.font-size-small) .profile-kpi-val {
+    font-size: 24px;
+}
+
+body.french-casual-theme:not(.font-size-small) .pcb-title {
+    font-size: 15px;
+}
+
+body.french-casual-theme:not(.font-size-small) .pcb-kicker,
+body.french-casual-theme:not(.font-size-small) .pcb-note,
+body.french-casual-theme:not(.font-size-small) .career-ms-foot,
+body.french-casual-theme:not(.font-size-small) .career-ms-note-pill {
+    font-size: 12px;
+}
+
+body.french-casual-theme:not(.font-size-small) .career-ticket-badge,
+body.french-casual-theme:not(.font-size-small) .ct-cat,
+body.french-casual-theme:not(.font-size-small) .ct-val {
+    font-size: 13px;
+}
+
+body.french-casual-theme:not(.font-size-small) .career-ms-label {
+    font-size: 13px;
+}
+
+body.french-casual-theme:not(.font-size-small) .career-ms-label small {
+    font-size: 11.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .career-ms-cur,
+body.french-casual-theme:not(.font-size-small) .career-ms-cur b,
+body.french-casual-theme:not(.font-size-small) .career-ms-rem-badge,
+body.french-casual-theme:not(.font-size-small) .career-ms-rem-badge b {
+    font-size: 14.5px;
+}
+
+/* 記録達成クラブ */
+body.french-casual-theme:not(.font-size-small) .career-club-tab,
+body.french-casual-theme:not(.font-size-small) .career-club-scope-btn,
+body.french-casual-theme:not(.font-size-small) .career-club-member-chip,
+body.french-casual-theme:not(.font-size-small) .career-club-empty {
+    font-size: 14px;
+}
+
+body.french-casual-theme:not(.font-size-small) .career-club-tier-title {
+    font-size: 16.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .career-club-footnote,
+body.french-casual-theme:not(.font-size-small) .career-club-legend,
+body.french-casual-theme:not(.font-size-small) .cc-tier-count,
+body.french-casual-theme:not(.font-size-small) .cc-tier-rank,
+body.french-casual-theme:not(.font-size-small) .cct-code,
+body.french-casual-theme:not(.font-size-small) .cct-count {
+    font-size: 13px;
+}
+
+body.french-casual-theme:not(.font-size-small) .career-club-member-chip .cc-m-team,
+body.french-casual-theme:not(.font-size-small) .cc-div-tag,
+body.french-casual-theme:not(.font-size-small) .career-club-member-chip .cc-m-val small {
+    font-size: 11.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .career-club-member-chip .cc-m-val {
+    font-size: 13.5px;
+}
+
+/* 試合日程・対戦カード・ストーリー・バッジ */
+body.french-casual-theme:not(.font-size-small) .matchup-overview-box,
+body.french-casual-theme:not(.font-size-small) .matchup-player-card,
+body.french-casual-theme:not(.font-size-small) .storyline-item,
+body.french-casual-theme:not(.font-size-small) .story-item,
+body.french-casual-theme:not(.font-size-small) .conn-card,
+body.french-casual-theme:not(.font-size-small) .similar-player-card {
+    font-size: 14.5px;
+    line-height: 1.6;
+}
+
+body.french-casual-theme:not(.font-size-small) .matchup-sched-chip,
+body.french-casual-theme:not(.font-size-small) .matchup-more-btn,
+body.french-casual-theme:not(.font-size-small) .btn-matchup-jump,
+body.french-casual-theme:not(.font-size-small) .venue-tag,
+body.french-casual-theme:not(.font-size-small) .tipoff-pill,
+body.french-casual-theme:not(.font-size-small) .wl-badge,
+body.french-casual-theme:not(.font-size-small) .city-pill {
+    font-size: 12.5px;
+}
+
+/* NBAルール・用語集・お知らせ・モーダル */
+body.french-casual-theme:not(.font-size-small) .nba-banner-text,
+body.french-casual-theme:not(.font-size-small) .nba-banner-text p,
+body.french-casual-theme:not(.font-size-small) .nba-caveat-note,
+body.french-casual-theme:not(.font-size-small) .nm-label,
+body.french-casual-theme:not(.font-size-small) .wimpact-lead-sub,
+body.french-casual-theme:not(.font-size-small) .wimpact-rules-list,
+body.french-casual-theme:not(.font-size-small) .wimpact-card-detail-btn {
+    font-size: 14px;
+}
+
+body.french-casual-theme:not(.font-size-small) .nm-val {
+    font-size: 16px;
+}
+
+body.french-casual-theme:not(.font-size-small) .g-card-head {
+    font-size: 15px;
+}
+
+body.french-casual-theme:not(.font-size-small) .g-formula,
+body.french-casual-theme:not(.font-size-small) .g-tag {
+    font-size: 13px;
+}
+
+body.french-casual-theme:not(.font-size-small) .admin-msg-body,
+body.french-casual-theme:not(.font-size-small) .notice-text,
+body.french-casual-theme:not(.font-size-small) .notice-list li,
+body.french-casual-theme:not(.font-size-small) .notice-lead-card,
+body.french-casual-theme:not(.font-size-small) .glossary-item-card p,
+body.french-casual-theme:not(.font-size-small) .wimpact-lead-box p {
+    font-size: 15.5px;
+    line-height: 1.9;
+}
+
+body.french-casual-theme:not(.font-size-small) .notice-section-title,
+body.french-casual-theme:not(.font-size-small) .glossary-cat-title,
+body.french-casual-theme:not(.font-size-small) .modal-header h2 {
+    font-size: 17.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) .notice-ext-link,
+body.french-casual-theme:not(.font-size-small) .notice-x-btn {
+    font-size: 14px;
+}
+
+body.french-casual-theme:not(.font-size-small) .glossary-table th,
+body.french-casual-theme:not(.font-size-small) .glossary-table td {
+    font-size: 14.5px;
+}
+
+/* 分析タブ（PBP・選手比較） */
+body.french-casual-theme:not(.font-size-small) .pbp-subtitle,
+body.french-casual-theme:not(.font-size-small) .pbp-launcher-group-title,
+body.french-casual-theme:not(.font-size-small) .q-winrate-title {
+    font-size: 16px;
+}
+
+body.french-casual-theme:not(.font-size-small) .pbp-hero-text,
+body.french-casual-theme:not(.font-size-small) .pbp-team-btn-sub,
+body.french-casual-theme:not(.font-size-small) .pbp-team-btn-cta,
+body.french-casual-theme:not(.font-size-small) .pbp-back-btn,
+body.french-casual-theme:not(.font-size-small) .pbp-quick-switch,
+body.french-casual-theme:not(.font-size-small) .pbp-respect-note,
+body.french-casual-theme:not(.font-size-small) .player-list,
+body.french-casual-theme:not(.font-size-small) .s-label,
+body.french-casual-theme:not(.font-size-small) .s-val {
+    font-size: 14px;
+}
+
+/* -------------------------------------------------------------------------
+   文字サイズ：L（大きめ）
+   ------------------------------------------------------------------------- */
 body.french-casual-theme.font-size-large {
     font-size: 19px;
     line-height: 1.7;
+}
+
+body.french-casual-theme.font-size-large .tab-btn {
+    font-size: 16.5px;
 }
 
 body.french-casual-theme.font-size-large .subtitle {
     font-size: 16px;
 }
 
-body.french-casual-theme.font-size-large .tab-btn {
-    font-size: 16.5px;
+body.french-casual-theme.font-size-large .header-disclaimer-note {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-large .last-updated-badge,
+body.french-casual-theme.font-size-large .last-updated-label,
+body.french-casual-theme.font-size-large .admin-msg-trigger,
+body.french-casual-theme.font-size-large .btn-glossary-trigger {
+    font-size: 14px;
+}
+
+body.french-casual-theme.font-size-large .breadcrumb-link,
+body.french-casual-theme.font-size-large .breadcrumb-list,
+body.french-casual-theme.font-size-large .app-footer,
+body.french-casual-theme.font-size-large .footer-guide-link {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large .french-kicker {
+    font-size: 13px;
 }
 
 body.french-casual-theme.font-size-large .section-title {
@@ -10345,27 +10739,55 @@ body.french-casual-theme.font-size-large .section-desc {
     line-height: 1.75;
 }
 
+body.french-casual-theme.font-size-large .fanzone-subhead {
+    font-size: 18px;
+}
+
+/* HOME クイック選手検索 */
+body.french-casual-theme.font-size-large .hqs-kicker {
+    font-size: 13px;
+}
+
 body.french-casual-theme.font-size-large .hqs-input {
     font-size: 17px;
 }
 
-body.french-casual-theme.font-size-large .hqs-name {
+body.french-casual-theme.font-size-large .hqs-name,
+body.french-casual-theme.font-size-large .hqs-item-name {
     font-size: 17px;
 }
 
-body.french-casual-theme.font-size-large .hqs-meta {
+body.french-casual-theme.font-size-large .hqs-meta,
+body.french-casual-theme.font-size-large .hqs-item-sub,
+body.french-casual-theme.font-size-large .hqs-empty {
     font-size: 14.5px;
 }
 
+body.french-casual-theme.font-size-large .hqs-item-court,
+body.french-casual-theme.font-size-large .hqs-div-pill {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme.font-size-large .hqs-item-stat {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large .hqs-item-stat small {
+    font-size: 12.5px;
+}
+
+/* HOME バナー */
 body.french-casual-theme.font-size-large #home-matchups-banner .matchups-banner-title,
 body.french-casual-theme.font-size-large #home-birthday-banner .bday-banner-title,
-body.french-casual-theme.font-size-large #home-milestone-banner .ms-banner-title {
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-banner-title,
+body.french-casual-theme.font-size-large .hometown-banner-title {
     font-size: 20px;
 }
 
 body.french-casual-theme.font-size-large #home-matchups-banner .matchups-banner-sub,
 body.french-casual-theme.font-size-large #home-birthday-banner .bday-banner-sub,
-body.french-casual-theme.font-size-large #home-milestone-banner .ms-banner-sub {
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-banner-sub,
+body.french-casual-theme.font-size-large .hometown-banner-sub {
     font-size: 14px;
 }
 
@@ -10373,7 +10795,9 @@ body.french-casual-theme.font-size-large #home-matchups-banner .home-mu-name {
     font-size: 17px;
 }
 
-body.french-casual-theme.font-size-large #home-matchups-banner .home-mu-rank {
+body.french-casual-theme.font-size-large #home-matchups-banner .home-mu-rank,
+body.french-casual-theme.font-size-large #home-matchups-banner .home-mu-div-badge,
+body.french-casual-theme.font-size-large #home-matchups-banner .home-mu-vs {
     font-size: 13px;
 }
 
@@ -10390,7 +10814,9 @@ body.french-casual-theme.font-size-large #home-milestone-banner .ms-toggle-btn {
 
 body.french-casual-theme.font-size-large #home-birthday-banner .bday-chip,
 body.french-casual-theme.font-size-large #home-milestone-banner .ms-chip,
-body.french-casual-theme.font-size-large #home-milestone-banner .ms-achieved-chip {
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-achieved-chip,
+body.french-casual-theme.font-size-large .hometown-chip,
+body.french-casual-theme.font-size-large .alumni-chip {
     font-size: 16px;
 }
 
@@ -10410,7 +10836,13 @@ body.french-casual-theme.font-size-large #home-birthday-banner .bday-today-ribbo
     font-size: 13px;
 }
 
+body.french-casual-theme.font-size-large #home-birthday-banner .bday-today-ribbon-script,
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-achieved-script {
+    font-size: 20px;
+}
+
 body.french-casual-theme.font-size-large #home-milestone-banner .ms-ach-record,
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-ach-date,
 body.french-casual-theme.font-size-large #home-milestone-banner .ms-achieved-period,
 body.french-casual-theme.font-size-large #home-milestone-banner .ms-countdown-divider {
     font-size: 14.5px;
@@ -10420,54 +10852,157 @@ body.french-casual-theme.font-size-large #home-birthday-banner .bday-chip-team,
 body.french-casual-theme.font-size-large #home-birthday-banner .bday-status-badge,
 body.french-casual-theme.font-size-large #home-milestone-banner .ms-chip-team,
 body.french-casual-theme.font-size-large #home-milestone-banner .ms-chip-record,
-body.french-casual-theme.font-size-large #home-milestone-banner .ms-status-badge {
+body.french-casual-theme.font-size-large #home-milestone-banner .ms-status-badge,
+body.french-casual-theme.font-size-large .hometown-pref-badge {
     font-size: 14px;
 }
 
+/* HOME ニュース */
+body.french-casual-theme.font-size-large .home-news-link,
 body.french-casual-theme.font-size-large .news-item-title {
     font-size: 18px;
 }
 
+body.french-casual-theme.font-size-large .news-date {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-large .news-source,
 body.french-casual-theme.font-size-large .news-item-meta,
 body.french-casual-theme.font-size-large .news-filter-btn,
 body.french-casual-theme.font-size-large .news-x-pill,
-body.french-casual-theme.font-size-large .news-updated-pill {
+body.french-casual-theme.font-size-large .news-updated-pill,
+body.french-casual-theme.font-size-large .home-news-empty {
     font-size: 14.5px;
 }
 
+body.french-casual-theme.font-size-large .news-cat-pill,
+body.french-casual-theme.font-size-large .news-player-pill,
+body.french-casual-theme.font-size-large .news-new-badge {
+    font-size: 13px;
+}
+
+/* HOME ベスト5・絶好調選手 */
+body.french-casual-theme.font-size-large .best5-name,
+body.french-casual-theme.font-size-large #fanzone-best5-grid .best5-name {
+    font-size: 19px;
+}
+
+body.french-casual-theme.font-size-large .best5-team {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large .best5-statline,
+body.french-casual-theme.font-size-large #fanzone-best5-grid .best5-statline,
+body.french-casual-theme.font-size-large #fanzone-best5-grid .best5-statline span:last-of-type {
+    font-size: 15.5px;
+}
+
+body.french-casual-theme.font-size-large .best5-pts {
+    font-size: 17.5px;
+}
+
+body.french-casual-theme.font-size-large .best5-rank-ribbon,
+body.french-casual-theme.font-size-large .best5-date-select,
+body.french-casual-theme.font-size-large .best5-date-picker-label {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large .hot-card {
+    font-size: 15.5px;
+}
+
+body.french-casual-theme.font-size-large .hot-card-name {
+    font-size: 17.5px;
+}
+
+body.french-casual-theme.font-size-large .hot-card-stat {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large .hot-card-sub {
+    font-size: 14px;
+}
+
+/* HOME 個人成績リーダーズ・TOP5・CTA */
 body.french-casual-theme.font-size-large .leader-cat-title {
     font-size: 17px;
 }
 
-body.french-casual-theme.font-size-large .leader-top1-name {
+body.french-casual-theme.font-size-large .leader-top1-name,
+body.french-casual-theme.font-size-large .leaders-hero-name,
+body.french-casual-theme.font-size-large .leaders-top5-card.is-featured-top5 .leaders-hero-name {
     font-size: 20px;
 }
 
-body.french-casual-theme.font-size-large .leader-top1-val {
-    font-size: 31px;
+body.french-casual-theme.font-size-large .leader-top1-val,
+body.french-casual-theme.font-size-large .leaders-hero-val {
+    font-size: 30px;
+}
+
+body.french-casual-theme.font-size-large .leaders-hero-val small,
+body.french-casual-theme.font-size-large .leaders-hero-sub {
+    font-size: 14px;
+}
+
+body.french-casual-theme.font-size-large .leaders-hero-team,
+body.french-casual-theme.font-size-large .leader-row-team,
+body.french-casual-theme.font-size-large .leader-top1-team,
+body.french-casual-theme.font-size-large .home-top5-sub,
+body.french-casual-theme.font-size-large .home-top5-team,
+body.french-casual-theme.font-size-large .home-top5-secondary,
+body.french-casual-theme.font-size-large .home-top5-more-btn,
+body.french-casual-theme.font-size-large .leaders-top5-toggle-btn,
+body.french-casual-theme.font-size-large .leaders-top5-close-btn {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large .home-top5-title {
+    font-size: 19px;
 }
 
 body.french-casual-theme.font-size-large .leader-row-name,
 body.french-casual-theme.font-size-large .leader-row-val,
 body.french-casual-theme.font-size-large .home-top5-name,
-body.french-casual-theme.font-size-large .home-top5-val {
+body.french-casual-theme.font-size-large .home-top5-val,
+body.french-casual-theme.font-size-large #tab-home .home-top5-primary,
+body.french-casual-theme.font-size-large .home-top5-empty {
     font-size: 17px;
 }
 
-body.french-casual-theme.font-size-large .leader-row-team,
-body.french-casual-theme.font-size-large .leader-top1-team,
-body.french-casual-theme.font-size-large .home-top5-sub,
-body.french-casual-theme.font-size-large .home-top5-team,
-body.french-casual-theme.font-size-large .home-top5-more-btn {
-    font-size: 14.5px;
+body.french-casual-theme.font-size-large .home-stats-cta-kicker {
+    font-size: 13.5px;
 }
 
 body.french-casual-theme.font-size-large .home-stats-cta-title {
     font-size: 21px;
 }
 
-body.french-casual-theme.font-size-large .home-stats-cta-desc {
+body.french-casual-theme.font-size-large .home-stats-cta-desc,
+body.french-casual-theme.font-size-large .home-stats-cta-action {
     font-size: 16px;
+}
+
+/* KPIカード・テーブル・フォームコントロール */
+body.french-casual-theme.font-size-large .kpi-label,
+body.french-casual-theme.font-size-large .kpi-sub,
+body.french-casual-theme.font-size-large .kpi-statline-sub,
+body.french-casual-theme.font-size-large #kpi-summary-bar .kpi-value small {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large .kpi-player-name {
+    font-size: 19.5px;
+}
+
+body.french-casual-theme.font-size-large .kpi-player-team,
+body.french-casual-theme.font-size-large .kpi-statline,
+body.french-casual-theme.font-size-large .kpi-stat-item {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large .kpi-value {
+    font-size: 29px;
 }
 
 body.french-casual-theme.font-size-large table th {
@@ -10478,18 +11013,43 @@ body.french-casual-theme.font-size-large table td {
     font-size: 16px;
 }
 
+body.french-casual-theme.font-size-large select,
+body.french-casual-theme.font-size-large .input-search,
+body.french-casual-theme.font-size-large .ranking-controls label,
+body.french-casual-theme.font-size-large .schedule-filters label {
+    font-size: 15.5px;
+}
+
+/* 選手プロフィール＆通算記録 */
 body.french-casual-theme.font-size-large .profile-name {
     font-size: 29px;
+}
+
+body.french-casual-theme.font-size-large .profile-name-en {
+    font-size: 15px;
 }
 
 body.french-casual-theme.font-size-large .profile-team {
     font-size: 17.5px;
 }
 
+body.french-casual-theme.font-size-large .profile-pos-badge,
+body.french-casual-theme.font-size-large .profile-w-years,
+body.french-casual-theme.font-size-large .player-meta-pill,
+body.french-casual-theme.font-size-large .btn-copy-player-url,
+body.french-casual-theme.font-size-large .sim-score-pill,
+body.french-casual-theme.font-size-large .team-sub {
+    font-size: 14px;
+}
+
 body.french-casual-theme.font-size-large .profile-meta-item,
 body.french-casual-theme.font-size-large .profile-bio-item,
 body.french-casual-theme.font-size-large .profile-bio-grid {
     font-size: 16px;
+}
+
+body.french-casual-theme.font-size-large .profile-bio-label {
+    font-size: 15px;
 }
 
 body.french-casual-theme.font-size-large .profile-kpi-label {
@@ -10501,16 +11061,42 @@ body.french-casual-theme.font-size-large .profile-kpi-val {
 }
 
 body.french-casual-theme.font-size-large .pcb-title {
-    font-size: 16px;
+    font-size: 16.5px;
 }
 
-body.french-casual-theme.font-size-large .career-ticket-badge {
+body.french-casual-theme.font-size-large .pcb-kicker,
+body.french-casual-theme.font-size-large .pcb-note,
+body.french-casual-theme.font-size-large .career-ms-foot,
+body.french-casual-theme.font-size-large .career-ms-note-pill {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme.font-size-large .career-ticket-badge,
+body.french-casual-theme.font-size-large .ct-cat,
+body.french-casual-theme.font-size-large .ct-val {
     font-size: 14.5px;
 }
 
+body.french-casual-theme.font-size-large .career-ms-label {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large .career-ms-label small {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-large .career-ms-cur,
+body.french-casual-theme.font-size-large .career-ms-cur b,
+body.french-casual-theme.font-size-large .career-ms-rem-badge,
+body.french-casual-theme.font-size-large .career-ms-rem-badge b {
+    font-size: 16px;
+}
+
+/* 記録達成クラブ */
 body.french-casual-theme.font-size-large .career-club-tab,
 body.french-casual-theme.font-size-large .career-club-scope-btn,
-body.french-casual-theme.font-size-large .career-club-member-chip {
+body.french-casual-theme.font-size-large .career-club-member-chip,
+body.french-casual-theme.font-size-large .career-club-empty {
     font-size: 16px;
 }
 
@@ -10518,24 +11104,73 @@ body.french-casual-theme.font-size-large .career-club-tier-title {
     font-size: 18.5px;
 }
 
-body.french-casual-theme.font-size-large .career-club-footnote {
+body.french-casual-theme.font-size-large .career-club-footnote,
+body.french-casual-theme.font-size-large .career-club-legend,
+body.french-casual-theme.font-size-large .cc-tier-count,
+body.french-casual-theme.font-size-large .cc-tier-rank,
+body.french-casual-theme.font-size-large .cct-code,
+body.french-casual-theme.font-size-large .cct-count {
     font-size: 14.5px;
 }
 
+body.french-casual-theme.font-size-large .career-club-member-chip .cc-m-team,
+body.french-casual-theme.font-size-large .cc-div-tag,
+body.french-casual-theme.font-size-large .career-club-member-chip .cc-m-val small {
+    font-size: 13px;
+}
+
+body.french-casual-theme.font-size-large .career-club-member-chip .cc-m-val {
+    font-size: 15px;
+}
+
+/* 試合日程・対戦カード・ストーリー・バッジ */
 body.french-casual-theme.font-size-large .matchup-overview-box,
 body.french-casual-theme.font-size-large .matchup-player-card,
 body.french-casual-theme.font-size-large .storyline-item,
+body.french-casual-theme.font-size-large .story-item,
+body.french-casual-theme.font-size-large .conn-card,
 body.french-casual-theme.font-size-large .similar-player-card {
     font-size: 16px;
 }
 
-body.french-casual-theme.font-size-large .pbp-subtitle {
+body.french-casual-theme.font-size-large .matchup-sched-chip,
+body.french-casual-theme.font-size-large .matchup-more-btn,
+body.french-casual-theme.font-size-large .btn-matchup-jump,
+body.french-casual-theme.font-size-large .venue-tag,
+body.french-casual-theme.font-size-large .tipoff-pill,
+body.french-casual-theme.font-size-large .wl-badge,
+body.french-casual-theme.font-size-large .city-pill {
+    font-size: 14px;
+}
+
+/* NBAルール・用語集・お知らせ・モーダル */
+body.french-casual-theme.font-size-large .nba-banner-text,
+body.french-casual-theme.font-size-large .nba-banner-text p,
+body.french-casual-theme.font-size-large .nba-caveat-note,
+body.french-casual-theme.font-size-large .nm-label,
+body.french-casual-theme.font-size-large .wimpact-lead-sub,
+body.french-casual-theme.font-size-large .wimpact-rules-list,
+body.french-casual-theme.font-size-large .wimpact-card-detail-btn {
+    font-size: 15.5px;
+}
+
+body.french-casual-theme.font-size-large .nm-val {
     font-size: 18px;
+}
+
+body.french-casual-theme.font-size-large .g-card-head {
+    font-size: 17px;
+}
+
+body.french-casual-theme.font-size-large .g-formula,
+body.french-casual-theme.font-size-large .g-tag {
+    font-size: 14.5px;
 }
 
 body.french-casual-theme.font-size-large .admin-msg-body,
 body.french-casual-theme.font-size-large .notice-text,
 body.french-casual-theme.font-size-large .notice-list li,
+body.french-casual-theme.font-size-large .notice-lead-card,
 body.french-casual-theme.font-size-large .glossary-item-card p,
 body.french-casual-theme.font-size-large .wimpact-lead-box p {
     font-size: 18px;
@@ -10543,8 +11178,14 @@ body.french-casual-theme.font-size-large .wimpact-lead-box p {
 }
 
 body.french-casual-theme.font-size-large .notice-section-title,
-body.french-casual-theme.font-size-large .glossary-cat-title {
-    font-size: 19px;
+body.french-casual-theme.font-size-large .glossary-cat-title,
+body.french-casual-theme.font-size-large .modal-header h2 {
+    font-size: 19.5px;
+}
+
+body.french-casual-theme.font-size-large .notice-ext-link,
+body.french-casual-theme.font-size-large .notice-x-btn {
+    font-size: 15.5px;
 }
 
 body.french-casual-theme.font-size-large .glossary-table th,
@@ -10552,246 +11193,23 @@ body.french-casual-theme.font-size-large .glossary-table td {
     font-size: 16px;
 }
 
-body.french-casual-theme.font-size-large select,
-body.french-casual-theme.font-size-large .ranking-controls label,
-body.french-casual-theme.font-size-large .schedule-filters label {
+/* 分析タブ（PBP・選手比較） */
+body.french-casual-theme.font-size-large .pbp-subtitle,
+body.french-casual-theme.font-size-large .pbp-launcher-group-title,
+body.french-casual-theme.font-size-large .q-winrate-title {
+    font-size: 18px;
+}
+
+body.french-casual-theme.font-size-large .pbp-hero-text,
+body.french-casual-theme.font-size-large .pbp-team-btn-sub,
+body.french-casual-theme.font-size-large .pbp-team-btn-cta,
+body.french-casual-theme.font-size-large .pbp-back-btn,
+body.french-casual-theme.font-size-large .pbp-quick-switch,
+body.french-casual-theme.font-size-large .pbp-respect-note,
+body.french-casual-theme.font-size-large .player-list,
+body.french-casual-theme.font-size-large .s-label,
+body.french-casual-theme.font-size-large .s-val {
     font-size: 15.5px;
-}
-
-/* 文字サイズ：XL（特大＝旧XLよりさらに拡大） */
-body.french-casual-theme.font-size-xlarge {
-    font-size: 21px;
-    line-height: 1.75;
-}
-
-body.french-casual-theme.font-size-xlarge .subtitle {
-    font-size: 17.5px;
-}
-
-body.french-casual-theme.font-size-xlarge .tab-btn {
-    font-size: 18px;
-}
-
-body.french-casual-theme.font-size-xlarge .section-title {
-    font-size: 26px;
-}
-
-body.french-casual-theme.font-size-xlarge .section-desc {
-    font-size: 18px;
-    line-height: 1.8;
-}
-
-body.french-casual-theme.font-size-xlarge .hqs-input {
-    font-size: 18.5px;
-}
-
-body.french-casual-theme.font-size-xlarge .hqs-name {
-    font-size: 19px;
-}
-
-body.french-casual-theme.font-size-xlarge .hqs-meta {
-    font-size: 16px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-matchups-banner .matchups-banner-title,
-body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-banner-title,
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-banner-title {
-    font-size: 22px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-matchups-banner .matchups-banner-sub,
-body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-banner-sub,
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-banner-sub {
-    font-size: 15.5px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-matchups-banner .home-mu-name {
-    font-size: 19px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-matchups-banner .home-mu-rank {
-    font-size: 14.5px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-matchups-banner .home-mu-meta {
-    font-size: 16px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-matchups-banner .home-mu-cta,
-body.french-casual-theme.font-size-xlarge #home-matchups-banner .home-matchups-all-btn,
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-club-jump-btn,
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-toggle-btn {
-    font-size: 16px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-chip,
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-chip,
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-achieved-chip {
-    font-size: 18px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-achieved-jp {
-    font-size: 18.5px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-today-ribbon-name {
-    font-size: 20.5px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-today-ribbon-team {
-    font-size: 17px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-today-ribbon-badge {
-    font-size: 14.5px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-ach-record,
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-achieved-period,
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-countdown-divider {
-    font-size: 16px;
-}
-
-body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-chip-team,
-body.french-casual-theme.font-size-xlarge #home-birthday-banner .bday-status-badge,
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-chip-team,
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-chip-record,
-body.french-casual-theme.font-size-xlarge #home-milestone-banner .ms-status-badge {
-    font-size: 15.5px;
-}
-
-body.french-casual-theme.font-size-xlarge .news-item-title {
-    font-size: 20px;
-}
-
-body.french-casual-theme.font-size-xlarge .news-item-meta,
-body.french-casual-theme.font-size-xlarge .news-filter-btn,
-body.french-casual-theme.font-size-xlarge .news-x-pill,
-body.french-casual-theme.font-size-xlarge .news-updated-pill {
-    font-size: 16px;
-}
-
-body.french-casual-theme.font-size-xlarge .leader-cat-title {
-    font-size: 19px;
-}
-
-body.french-casual-theme.font-size-xlarge .leader-top1-name {
-    font-size: 22px;
-}
-
-body.french-casual-theme.font-size-xlarge .leader-top1-val {
-    font-size: 34px;
-}
-
-body.french-casual-theme.font-size-xlarge .leader-row-name,
-body.french-casual-theme.font-size-xlarge .leader-row-val,
-body.french-casual-theme.font-size-xlarge .home-top5-name,
-body.french-casual-theme.font-size-xlarge .home-top5-val {
-    font-size: 19px;
-}
-
-body.french-casual-theme.font-size-xlarge .leader-row-team,
-body.french-casual-theme.font-size-xlarge .leader-top1-team,
-body.french-casual-theme.font-size-xlarge .home-top5-sub,
-body.french-casual-theme.font-size-xlarge .home-top5-team,
-body.french-casual-theme.font-size-xlarge .home-top5-more-btn {
-    font-size: 16px;
-}
-
-body.french-casual-theme.font-size-xlarge .home-stats-cta-title {
-    font-size: 23px;
-}
-
-body.french-casual-theme.font-size-xlarge .home-stats-cta-desc {
-    font-size: 17.5px;
-}
-
-body.french-casual-theme.font-size-xlarge table th {
-    font-size: 16.5px;
-}
-
-body.french-casual-theme.font-size-xlarge table td {
-    font-size: 17.5px;
-}
-
-body.french-casual-theme.font-size-xlarge .profile-name {
-    font-size: 32px;
-}
-
-body.french-casual-theme.font-size-xlarge .profile-team {
-    font-size: 19.5px;
-}
-
-body.french-casual-theme.font-size-xlarge .profile-meta-item,
-body.french-casual-theme.font-size-xlarge .profile-bio-item,
-body.french-casual-theme.font-size-xlarge .profile-bio-grid {
-    font-size: 17.5px;
-}
-
-body.french-casual-theme.font-size-xlarge .profile-kpi-label {
-    font-size: 16px;
-}
-
-body.french-casual-theme.font-size-xlarge .profile-kpi-val {
-    font-size: 30px;
-}
-
-body.french-casual-theme.font-size-xlarge .pcb-title {
-    font-size: 17.5px;
-}
-
-body.french-casual-theme.font-size-xlarge .career-ticket-badge {
-    font-size: 16px;
-}
-
-body.french-casual-theme.font-size-xlarge .career-club-tab,
-body.french-casual-theme.font-size-xlarge .career-club-scope-btn,
-body.french-casual-theme.font-size-xlarge .career-club-member-chip {
-    font-size: 18px;
-}
-
-body.french-casual-theme.font-size-xlarge .career-club-tier-title {
-    font-size: 20.5px;
-}
-
-body.french-casual-theme.font-size-xlarge .career-club-footnote {
-    font-size: 16px;
-}
-
-body.french-casual-theme.font-size-xlarge .matchup-overview-box,
-body.french-casual-theme.font-size-xlarge .matchup-player-card,
-body.french-casual-theme.font-size-xlarge .storyline-item,
-body.french-casual-theme.font-size-xlarge .similar-player-card {
-    font-size: 17.5px;
-}
-
-body.french-casual-theme.font-size-xlarge .pbp-subtitle {
-    font-size: 20px;
-}
-
-body.french-casual-theme.font-size-xlarge .admin-msg-body,
-body.french-casual-theme.font-size-xlarge .notice-text,
-body.french-casual-theme.font-size-xlarge .notice-list li,
-body.french-casual-theme.font-size-xlarge .glossary-item-card p,
-body.french-casual-theme.font-size-xlarge .wimpact-lead-box p {
-    font-size: 20px;
-    line-height: 2.05;
-}
-
-body.french-casual-theme.font-size-xlarge .notice-section-title,
-body.french-casual-theme.font-size-xlarge .glossary-cat-title {
-    font-size: 21px;
-}
-
-body.french-casual-theme.font-size-xlarge .glossary-table th,
-body.french-casual-theme.font-size-xlarge .glossary-table td {
-    font-size: 17.5px;
-}
-
-body.french-casual-theme.font-size-xlarge select,
-body.french-casual-theme.font-size-xlarge .ranking-controls label,
-body.french-casual-theme.font-size-xlarge .schedule-filters label {
-    font-size: 17px;
 }
 
 /* ヘッダー（PC幅のタブ表示時：下スクロールで自動非表示・上スクロールで再表示） */
