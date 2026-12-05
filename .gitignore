@@ -1,5 +1,6 @@
 # OS / Editor
 .DS_Store
+.vscode/
 __pycache__/
 *.py[cod]
 *.bak
@@ -31,6 +32,7 @@ notice-test.html
 css/style-test.css
 js/milestone-test.js
 
-# 一時非表示中の分析データ・未使用旧JSON（ローカルには保持し、サーバー／Gitからは除外）
+# 一時非表示中の分析データ・ローカル専用版HTML・未使用旧JSON（ローカルには保持し、サーバー／Gitからは除外）
+index-local.html
 js/pbp/
 data/w_premire_player_data.json

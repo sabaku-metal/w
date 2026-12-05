@@ -294,17 +294,20 @@ function applyInitialUrlParams() {
                 return;
             }
         }
-        // [一時非表示：後日復活予定] ?pbp= 直リンク
-        // const reqPbp = (params.get('pbp') || '').trim().toLowerCase();
-        // if (reqPbp) {
-        //     switchTab('tab-pbp');
-        //     selectPbpTeam(reqPbp);
-        //     return;
-        // }
+        // 分析タブ（tab-compare / tab-pbp）のボタンが存在する場合（index-local.html 等）のみ直リンクを許可
+        const hasPbpTabBtn = !!document.querySelector('.tab-btn[data-tab="tab-pbp"]');
+        const reqPbp = (params.get('pbp') || '').trim().toLowerCase();
+        if (hasPbpTabBtn && reqPbp) {
+            switchTab('tab-pbp');
+            selectPbpTeam(reqPbp);
+            return;
+        }
         const reqTab = (params.get('tab') || '').trim().toLowerCase();
-        if (reqTab && !['compare', 'tab-compare', 'pbp', 'tab-pbp'].includes(reqTab)) {
+        if (reqTab) {
             const fullId = reqTab.startsWith('tab-') ? reqTab : `tab-${reqTab}`;
-            if (document.getElementById(fullId)) {
+            const isHiddenPublicTab = ['tab-compare', 'tab-pbp'].includes(fullId)
+                && !document.querySelector(`.tab-btn[data-tab="${fullId}"]`);
+            if (!isHiddenPublicTab && document.getElementById(fullId)) {
                 switchTab(fullId);
             }
         }
