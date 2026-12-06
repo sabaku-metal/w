@@ -2986,11 +2986,17 @@ function renderKpiSummaryBar() {
             return Number(b['ポイント'] || 0) - Number(a['ポイント'] || 0);
         });
 
+    const maxTeamGames = Math.max(
+        ...(APP_STATE.teams || []).map(t => Number(t['試合数'] || 0)),
+        ...activePlayers.map(p => Number(p['出場試合数'] || 0)),
+        1
+    );
+    const sixthManMinGames = Math.ceil(maxTeamGames * 0.5);
     const sixthManBenchMap = {};
     const sixthManSorted = [];
     APP_STATE.players.forEach(p => {
         const bs = getBenchStatsForPlayer(p);
-        if (bs && bs.benchGames >= 2 && bs.totPts > 0) {
+        if (bs && bs.isSixthManQualified) {
             sixthManBenchMap[p['選手名']] = bs;
             sixthManSorted.push(p);
         }
@@ -2998,6 +3004,7 @@ function renderKpiSummaryBar() {
     sixthManSorted.sort((a, b) => {
         const ba = sixthManBenchMap[a['選手名']];
         const bb = sixthManBenchMap[b['選手名']];
+        if (bb.avgWImpact !== ba.avgWImpact) return bb.avgWImpact - ba.avgWImpact;
         if (bb.totPts !== ba.totPts) return bb.totPts - ba.totPts;
         return bb.avgPts - ba.avgPts;
     });
@@ -3084,7 +3091,7 @@ function renderKpiSummaryBar() {
     const standardCategories = [
         {
             title: '⚡ 6thマン ランキング TOP5',
-            sub: 'ベンチ出場 平均得点（総得点順）',
+            sub: `平均WIA+（ベンチ率50%超・チーム試合数50%以上/${sixthManMinGames}試合〜）`,
             accent: '#9E7E45',
             isOriginal: true,
             cardTheme: 'warm',
@@ -3095,13 +3102,14 @@ function renderKpiSummaryBar() {
                 return bs ? `ベンチ${bs.benchGames}試合` : `${p['出場試合数']}試合`;
             },
             fmt: (p) => {
-                const bs = sixthManBenchMap[p['選手名']] || { avgPts: 0, totPts: 0, benchGames: 0 };
+                const bs = sixthManBenchMap[p['選手名']] || { avgPts: 0, totPts: 0, benchGames: 0, avgWImpact: 0 };
+                const wiStr = fmtSigned2(bs.avgWImpact);
                 return {
-                    val: bs.avgPts.toFixed(1),
-                    unit: 'PPG',
-                    primary: `${bs.avgPts.toFixed(1)} PPG`,
-                    secondary: `計 ${bs.totPts}点`,
-                    heroSub: `ベンチ通算 ${bs.totPts}点 (${bs.benchGames}試合)`
+                    val: wiStr,
+                    unit: 'WIA+',
+                    primary: `${wiStr} WIA+`,
+                    secondary: `${bs.avgPts.toFixed(1)} PPG / 計${bs.totPts}点`,
+                    heroSub: `ベンチ ${bs.avgPts.toFixed(1)} PPG・計${bs.totPts}点 (${bs.benchGames}試合)`
                 };
             }
         },
@@ -7846,10 +7854,23 @@ function renderLeagueHotlineSection() {
     }), { responsive: true, displayModeBar: false });
 }
 
+function getTeamGamesForPlayer(p) {
+    const team = (APP_STATE.teams || []).find(t => t['チーム名'] === p['チーム名']);
+    const teamGames = Number(team?.['試合数'] || 0);
+    if (teamGames > 0) return teamGames;
+    const played = (p['試合ログ'] || []).filter(g => g['出場フラグ']).length;
+    return Math.max(Number(p['出場試合数'] || played || 1), 1);
+}
+
 function getBenchStatsForPlayer(p) {
-    const benchLogs = (p['試合ログ'] || []).filter(g => g['出場フラグ'] && !g['先発']);
+    const playedLogs = (p['試合ログ'] || []).filter(g => g['出場フラグ']);
+    const benchLogs = playedLogs.filter(g => !g['先発']);
     const bGames = benchLogs.length;
     if (bGames === 0) return null;
+    const playedGames = playedLogs.length;
+    const startGames = playedGames - bGames;
+    const teamGames = getTeamGamesForPlayer(p);
+    const minBenchGames = Math.ceil(teamGames * 0.5);
     const totPts = benchLogs.reduce((s, g) => s + (g['ポイント'] || 0), 0);
     const totMin = benchLogs.reduce((s, g) => s + (g['出場時間_分'] || 0), 0);
     const totWImpact = benchLogs.reduce((s, g) => s + Number(g['W_IMPACT'] ?? p['W_IMPACT'] ?? 0), 0);
@@ -7857,7 +7878,12 @@ function getBenchStatsForPlayer(p) {
     const avgEfg = benchLogs.reduce((s, g) => s + (g[efgKey] || 0), 0) / bGames;
     return {
         player: p,
+        playedGames,
+        startGames,
         benchGames: bGames,
+        teamGames,
+        minBenchGames,
+        isSixthManQualified: bGames > startGames && bGames >= minBenchGames && totPts > 0,
         totPts,
         avgPts: totPts / bGames,
         avgMin: totMin / bGames,
@@ -7873,12 +7899,13 @@ function renderSixthManSection() {
     const benchList = [];
     APP_STATE.players.forEach(p => {
         const bs = getBenchStatsForPlayer(p);
-        if (bs && bs.benchGames >= 2 && bs.totPts > 0) {
+        if (bs && bs.isSixthManQualified) {
             benchList.push(bs);
         }
     });
 
     benchList.sort((a, b) => {
+        if (b.avgWImpact !== a.avgWImpact) return b.avgWImpact - a.avgWImpact;
         if (b.totPts !== a.totPts) return b.totPts - a.totPts;
         return b.avgPts - a.avgPts;
     });
@@ -7928,8 +7955,8 @@ function renderSixthManSection() {
                             <div class="home-top5-team">${escapeHtmlStr(getTeamNickname(p['チーム名']))}・ベンチ${item.benchGames}試合</div>
                         </div>
                         <div class="home-top5-val">
-                            <div class="home-top5-primary">${item.avgPts.toFixed(1)} PPG</div>
-                            <div class="home-top5-secondary">計 ${item.totPts}点</div>
+                            <div class="home-top5-primary">${item.avgWImpact >= 0 ? '+' : ''}${item.avgWImpact.toFixed(2)} WIA+</div>
+                            <div class="home-top5-secondary">${item.avgPts.toFixed(1)} PPG / 計${item.totPts}点</div>
                         </div>
                     </div>
                 `;
