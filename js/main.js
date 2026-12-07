@@ -702,7 +702,7 @@ function updateHeaderLastUpdatedBadge() {
     }
 
     const dowPart = latestDow ? `(${latestDow})` : '';
-    el.innerHTML = `<span class="last-updated-label">最終更新：</span><span class="last-updated-val">${mmdd}${dowPart} 終了時点</span>`;
+    el.innerHTML = `<span class="last-updated-label">試合データ：</span><span class="last-updated-val">${mmdd}${dowPart}迄</span>`;
 }
 
 // -------------------------------------------------------------------------
@@ -797,6 +797,8 @@ function renderBirthdayChipsHtml(items) {
     }).join('');
 }
 
+let BIRTHDAY_EXPANDED = false;
+
 function renderHomeBirthdayBanner() {
     const banner = document.getElementById('home-birthday-banner');
     if (!banner) return;
@@ -819,15 +821,32 @@ function renderHomeBirthdayBanner() {
     banner.hidden = false;
     banner.classList.toggle('has-today-celebration', hasToday);
 
+    // 初期表示は本日〜後4日以内の選手に絞り、残りは展開ボタンで表示
+    const nearItems = items.filter(x => x.diffDays >= 0 && x.diffDays <= 4);
+    const initialItems = nearItems.length > 0 ? nearItems : items.slice(0, 2);
+    const hiddenCount = Math.max(0, items.length - initialItems.length);
+    const visibleItems = BIRTHDAY_EXPANDED ? items : initialItems;
+    const moreBtnHtml = hiddenCount > 0
+        ? `<button type="button" class="bday-toggle-btn" id="bday-toggle-more-btn">${BIRTHDAY_EXPANDED ? '折りたたむ' : `他 ${hiddenCount}名を見る →`}</button>`
+        : '';
+
     banner.innerHTML = `
         <div class="bday-banner-head">
             <span class="bday-banner-title">${hasToday ? '本日お誕生日 ＆ 今週のバースデー' : '今週のバースデー'}</span>
             <span class="bday-banner-sub">全15チーム・前2日〜後7日 (${items.length}名)</span>
+            ${moreBtnHtml}
         </div>
         <div class="bday-chips-row">
-            ${renderBirthdayChipsHtml(items)}
+            ${renderBirthdayChipsHtml(visibleItems)}
         </div>
     `;
+    const toggleBtn = document.getElementById('bday-toggle-more-btn');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+            BIRTHDAY_EXPANDED = !BIRTHDAY_EXPANDED;
+            renderHomeBirthdayBanner();
+        });
+    }
     banner.querySelectorAll('[data-bday-player]').forEach(btn => {
         btn.addEventListener('click', () => jumpToPlayerAcrossDivisions(btn.dataset.bdayPlayer));
     });

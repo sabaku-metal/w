@@ -6911,7 +6911,8 @@ body.french-casual-theme #home-milestone-banner .ms-club-jump-btn:hover {
     transform: translateY(-1px);
 }
 
-body.french-casual-theme #home-milestone-banner .ms-toggle-btn {
+body.french-casual-theme #home-milestone-banner .ms-toggle-btn,
+body.french-casual-theme #home-birthday-banner .bday-toggle-btn {
     margin-left: auto;
     background: #FDFAF6;
     border: 1px solid var(--fc-primary-border);
@@ -6925,7 +6926,8 @@ body.french-casual-theme #home-milestone-banner .ms-toggle-btn {
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-body.french-casual-theme #home-milestone-banner .ms-toggle-btn:hover {
+body.french-casual-theme #home-milestone-banner .ms-toggle-btn:hover,
+body.french-casual-theme #home-birthday-banner .bday-toggle-btn:hover {
     background: var(--fc-primary);
     border-color: var(--fc-primary);
     color: #FFFFFF;
@@ -10372,7 +10374,8 @@ body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-mu-me
 body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-mu-cta,
 body.french-casual-theme:not(.font-size-small) #home-matchups-banner .home-matchups-all-btn,
 body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-club-jump-btn,
-body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-toggle-btn {
+body.french-casual-theme:not(.font-size-small) #home-milestone-banner .ms-toggle-btn,
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner .bday-toggle-btn {
     font-size: 12.5px;
 }
 
