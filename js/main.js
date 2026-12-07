@@ -7225,27 +7225,56 @@ function renderFanZoneMatchup() {
         }
     }
 
+    const teamAColor = TEAM_COLORS[teamA['チーム名']] || '#1B2742';
+    const teamBColor = TEAM_COLORS[teamB['チーム名']] || '#D63649';
+
     overviewBox.innerHTML = `
         <div class="matchup-header-vs">
-            <div class="matchup-team-block">
-                ${getTeamLogoHtml(teamA, 'team-logo-matchup')}
-                <div>
-                    <div style="font-size:16px; font-weight:800;">${teamA['チーム名']}</div>
-                    <div style="font-size:12.5px; color:#475569;">${teamA['勝利']}勝${teamA['敗戦']}敗 (勝率 ${teamA['勝率']}%) | 平均 ${teamA['得点'].toFixed(1)}得点 / ${teamA['失点'].toFixed(1)}失点 | eFG% ${teamA[getRuleKey('eFG%')].toFixed(1)}%</div>
+            <div class="matchup-team-block" style="--team-accent:${teamAColor};">
+                <div class="matchup-team-head">
+                    ${getTeamLogoHtml(teamA, 'team-logo-matchup')}
+                    <div class="matchup-team-titles">
+                        <div class="matchup-team-nick" style="color:${teamAColor};">${escapeHtmlStr(getTeamNickname(teamA['チーム名']))}</div>
+                        <div class="matchup-team-full">${escapeHtmlStr(teamA['チーム名'])}</div>
+                    </div>
+                </div>
+                <div class="matchup-team-kpis">
+                    <span class="matchup-kpi-pill is-record"><strong>${teamA['勝利']}勝${teamA['敗戦']}敗</strong><small>${teamA['勝率']}%</small></span>
+                    <span class="matchup-kpi-pill"><small>得/失</small><strong>${teamA['得点'].toFixed(1)}</strong><span class="kpi-sep">/</span>${teamA['失点'].toFixed(1)}</span>
+                    <span class="matchup-kpi-pill"><small>eFG%</small><strong>${teamA[getRuleKey('eFG%')].toFixed(1)}%</strong></span>
                 </div>
             </div>
-            <div class="vs-badge">VS</div>
-            <div class="matchup-team-block">
-                ${getTeamLogoHtml(teamB, 'team-logo-matchup')}
-                <div>
-                    <div style="font-size:16px; font-weight:800;">${teamB['チーム名']}</div>
-                    <div style="font-size:12.5px; color:#475569;">${teamB['勝利']}勝${teamB['敗戦']}敗 (勝率 ${teamB['勝率']}%) | 平均 ${teamB['得点'].toFixed(1)}得点 / ${teamB['失点'].toFixed(1)}失点 | eFG% ${teamB[getRuleKey('eFG%')].toFixed(1)}%</div>
+            <div class="matchup-vs-medallion" aria-hidden="true"><span>VS</span></div>
+            <div class="matchup-team-block" style="--team-accent:${teamBColor};">
+                <div class="matchup-team-head">
+                    ${getTeamLogoHtml(teamB, 'team-logo-matchup')}
+                    <div class="matchup-team-titles">
+                        <div class="matchup-team-nick" style="color:${teamBColor};">${escapeHtmlStr(getTeamNickname(teamB['チーム名']))}</div>
+                        <div class="matchup-team-full">${escapeHtmlStr(teamB['チーム名'])}</div>
+                    </div>
+                </div>
+                <div class="matchup-team-kpis">
+                    <span class="matchup-kpi-pill is-record"><strong>${teamB['勝利']}勝${teamB['敗戦']}敗</strong><small>${teamB['勝率']}%</small></span>
+                    <span class="matchup-kpi-pill"><small>得/失</small><strong>${teamB['得点'].toFixed(1)}</strong><span class="kpi-sep">/</span>${teamB['失点'].toFixed(1)}</span>
+                    <span class="matchup-kpi-pill"><small>eFG%</small><strong>${teamB[getRuleKey('eFG%')].toFixed(1)}%</strong></span>
                 </div>
             </div>
         </div>
-        <div style="text-align:center; padding-top:10px; border-top:1px dashed #cbd5e1;">
-            <div><strong style="font-size:12.5px;">📊 今季の直接対決結果 ：</strong> ${h2hHtml}</div>
-            <div style="margin-top:10px;"><strong style="font-size:12.5px;">🗓️ 今後の直接対決スケジュール：</strong> ${upcomingHtml}</div>
+        <div class="matchup-sub-sections">
+            <div class="matchup-sub-block">
+                <div class="matchup-sub-heading">
+                    <span class="matchup-sub-kicker">Head-to-Head</span>
+                    <span class="matchup-sub-title">今季の直接対決結果</span>
+                </div>
+                <div class="matchup-sub-content">${h2hHtml}</div>
+            </div>
+            <div class="matchup-sub-block">
+                <div class="matchup-sub-heading">
+                    <span class="matchup-sub-kicker">Upcoming Games</span>
+                    <span class="matchup-sub-title">今後の直接対決スケジュール</span>
+                </div>
+                <div class="matchup-sub-content">${upcomingHtml}</div>
+            </div>
         </div>
     `;
 
