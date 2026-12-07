@@ -78,7 +78,7 @@
     <!-- Plotly.js (非ブロッキングdefer読込) -->
     <script defer src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612071346">
+    <link rel="stylesheet" href="css/style.css?v=202612071543">
     <!-- 動画シアター専用CSS -->
     <link rel="stylesheet" href="css/video-theater.css?v=202612071500">
     <!-- Google Analytics 4 (本番環境のみ自動有効化) -->
@@ -123,7 +123,7 @@
                 <h1><a href="./" id="header-brand-home-link" class="brand-home-link" title="HOMEに戻る"><span
                             class="brand-title-main">Wリーグ 観戦＆データガイド</span> <span
                             class="brand-title-tail">ファンサイト</span></a></h1>
-                <p class="subtitle">最新ニュース・試合日程＆見どころから、チーム順位・選手プロフィール＆公式戦通算 記録達成クラブまでをまとめた Wリーグ 応援ファンポータル</p>
+                <p class="subtitle"><span class="subtitle-desktop">最新ニュース・試合日程＆見どころから、チーム順位・選手プロフィール＆公式戦通算 記録達成クラブまでをまとめた Wリーグ 応援ファンポータル</span><span class="subtitle-mobile">試合日程・個人成績・公式動画で楽しむ Wリーグ応援ポータル</span></p>
             </div>
             <div class="header-actions">
                 <div class="global-rule-toggle league-division-toggle" title="分析対象のディビジョン（Wリーグ プレミア / フューチャー）を切り替えます">
@@ -206,6 +206,9 @@
                 </button>
                 <button class="tab-btn" data-tab="tab-videos">
                     🎬 動画シアター
+                </button>
+                <button class="tab-btn" data-tab="tab-links">
+                    🔗 観戦・公式リンク
                 </button>
                 <!-- [一時非表示：後日復活予定]
                 <button class="tab-btn" data-tab="tab-compare">
@@ -1733,9 +1736,7 @@
                 <div class="section-header">
                     <div>
                         <span class="french-kicker">Matchup Preview</span>
-                        <h2 class="section-title">⚔️ 観戦のお供に「対戦カード・マッチアップ予習（Team A vs Team B）」</h2>
-                        <p class="section-desc">
-                            2チームを選択すると、今後の対戦日程（開始時間・会場名・開催都市）・直接対決スコア・主力選手マッチアップ・古巣や同窓の「因縁ストーリー」を自動抽出します。</p>
+                        <h2 class="section-title">⚔️ 観戦のお供に。対戦カード予習</h2>
                     </div>
                     <div class="matchup-selectors">
                         <select id="matchup-team-a"></select>
@@ -1814,6 +1815,7 @@
                                 <th>AWAY</th>
                                 <th>会場名</th>
                                 <th>開催都市</th>
+                                <th>観戦・配信</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -1965,6 +1967,185 @@
                 <!-- もっと見る -->
                 <div id="vt-more-wrap" class="vt-more-wrap" hidden>
                     <button type="button" id="vt-more-btn" class="vt-more-btn">もっと見る</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 8: 観戦・公式リンク集
+             ========================================================= -->
+        <section id="tab-links" class="tab-panel">
+            <!-- Wリーグ公式・観戦サービス -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <span class="french-kicker">Official Portal &amp; Services</span>
+                        <h2 class="section-title">Wリーグ公式・観戦サービス</h2>
+                    </div>
+                </div>
+                <p class="links-disclaimer-note">
+                    ※当サイトは非公式の応援ファンサイトです。最新の公式発表・試合開催情報・チケット購入・公式記録につきましては、下記の各公式サイトをご確認ください。
+                </p>
+
+                <div class="official-links-grid">
+                    <a href="https://www.wjbl.org/" target="_blank" rel="noopener noreferrer" class="official-link-card is-primary">
+                        <span class="official-link-badge">公式HP</span>
+                        <h3 class="official-link-title">Wリーグ（WJBL）公式サイト <span class="official-link-arrow" aria-hidden="true">↗</span></h3>
+                        <p class="official-link-desc">日程・結果・チケット情報・順位表・選手登録・公式ニュースなど、Wリーグの公式情報全般。</p>
+                        <span class="official-link-host">wjbl.org</span>
+                    </a>
+
+                    <a href="https://basketball.mb.softbank.jp/" target="_blank" rel="noopener noreferrer" class="official-link-card is-accent">
+                        <span class="official-link-badge is-accent">ライブ・見逃し配信</span>
+                        <h3 class="official-link-title">バスケットLIVE <span class="official-link-arrow" aria-hidden="true">↗</span></h3>
+                        <p class="official-link-desc">Wリーグの試合ライブ配信・見逃し配信・応援機能などを視聴できる公式配信サービス。</p>
+                        <span class="official-link-host">basketball.mb.softbank.jp</span>
+                    </a>
+
+                    <a href="https://www.youtube.com/@WLEAGUE_official" target="_blank" rel="noopener noreferrer" class="official-link-card">
+                        <span class="official-link-badge">公式YouTube</span>
+                        <h3 class="official-link-title">Wリーグ公式 YouTube <span class="official-link-arrow" aria-hidden="true">↗</span></h3>
+                        <p class="official-link-desc">試合ハイライト・選手インタビュー・好プレー集・ショート動画などを随時公開。</p>
+                        <span class="official-link-host">youtube.com/@WLEAGUE_official</span>
+                    </a>
+
+                    <a href="https://x.com/wjbl_official" target="_blank" rel="noopener noreferrer" class="official-link-card">
+                        <span class="official-link-badge">公式X</span>
+                        <h3 class="official-link-title">Wリーグ公式 X（旧Twitter） <span class="official-link-arrow" aria-hidden="true">↗</span></h3>
+                        <p class="official-link-desc">試合日の最新情報・結果速報・イベント告知・キャンペーン情報をリアルタイム発信。</p>
+                        <span class="official-link-host">x.com/wjbl_official</span>
+                    </a>
+
+                    <a href="https://www.instagram.com/w_league_official/" target="_blank" rel="noopener noreferrer" class="official-link-card">
+                        <span class="official-link-badge">公式Instagram</span>
+                        <h3 class="official-link-title">Wリーグ公式 Instagram <span class="official-link-arrow" aria-hidden="true">↗</span></h3>
+                        <p class="official-link-desc">試合フォトギャラリー・選手オフショット・リール動画などビジュアル中心の公式アカウント。</p>
+                        <span class="official-link-host">instagram.com/w_league_official</span>
+                    </a>
+
+                    <a href="https://www.japanbasketball.jp/" target="_blank" rel="noopener noreferrer" class="official-link-card">
+                        <span class="official-link-badge is-sage">日本代表・協会</span>
+                        <h3 class="official-link-title">日本バスケットボール協会（JBA） <span class="official-link-arrow" aria-hidden="true">↗</span></h3>
+                        <p class="official-link-desc">AKATSUKI JAPAN（女子日本代表）・皇后杯・国内主要大会の公式情報。</p>
+                        <span class="official-link-host">japanbasketball.jp</span>
+                    </a>
+
+                    <a href="https://www.fiba.basketball/" target="_blank" rel="noopener noreferrer" class="official-link-card">
+                        <span class="official-link-badge is-sage">国際連盟</span>
+                        <h3 class="official-link-title">国際バスケットボール連盟（FIBA） <span class="official-link-arrow" aria-hidden="true">↗</span></h3>
+                        <p class="official-link-desc">世界のバスケットボール競技・国際大会を統括する国際連盟の公式サイト。</p>
+                        <span class="official-link-host">fiba.basketball</span>
+                    </a>
+
+                    <a href="https://jwbf.gr.jp/" target="_blank" rel="noopener noreferrer" class="official-link-card">
+                        <span class="official-link-badge is-sage">車いすバスケ</span>
+                        <h3 class="official-link-title">日本車いすバスケットボール連盟（JWBF） <span class="official-link-arrow" aria-hidden="true">↗</span></h3>
+                        <p class="official-link-desc">国内の車いすバスケットボール競技・日本代表を統括する一般社団法人公式サイト。</p>
+                        <span class="official-link-host">jwbf.gr.jp</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 全15チーム 公式サイト一覧 -->
+            <div class="card-section">
+                <div class="section-header">
+                    <div>
+                        <span class="french-kicker">All 15 Teams Official Sites</span>
+                        <h2 class="section-title">Wリーグ 全15チーム 公式サイト</h2>
+                    </div>
+                </div>
+
+                <div class="team-links-group">
+                    <h3 class="team-links-div-heading is-premier">
+                        <span class="team-links-div-badge">PREMIER</span>
+                        <span>Wリーグ プレミア（8チーム）</span>
+                    </h3>
+                    <div class="team-links-grid">
+                        <a href="https://sports.jp.fujitsu.com/redwave/" target="_blank" rel="noopener noreferrer" class="team-link-card">
+                            <span class="team-link-nick">レッドウェーブ</span>
+                            <span class="team-link-full">富士通 レッドウェーブ</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://iris.denso.com/" target="_blank" rel="noopener noreferrer" class="team-link-card">
+                            <span class="team-link-nick">アイリス</span>
+                            <span class="team-link-full">デンソー アイリス</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://www.eneos.jp/sunflowers/" target="_blank" rel="noopener noreferrer" class="team-link-card">
+                            <span class="team-link-nick">サンフラワーズ</span>
+                            <span class="team-link-full">ENEOSサンフラワーズ</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://antelopes.toyotatimes-sports.toyota/" target="_blank" rel="noopener noreferrer" class="team-link-card">
+                            <span class="team-link-nick">アンテロープス</span>
+                            <span class="team-link-full">トヨタ自動車 アンテロープス</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://chansoncosmetics.jp/vmagic/" target="_blank" rel="noopener noreferrer" class="team-link-card">
+                            <span class="team-link-nick">Vマジック</span>
+                            <span class="team-link-full">シャンソン化粧品 シャンソンVマジック</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://www.tb-athlete.jp/basket/" target="_blank" rel="noopener noreferrer" class="team-link-card">
+                            <span class="team-link-nick">サンシャインラビッツ</span>
+                            <span class="team-link-full">トヨタ紡織 サンシャインラビッツ</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://www.aisin.com/jp/sports/wings/" target="_blank" rel="noopener noreferrer" class="team-link-card">
+                            <span class="team-link-nick">ウィングス</span>
+                            <span class="team-link-full">アイシン ウィングス</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://cougars.hitachi-hightech.com/" target="_blank" rel="noopener noreferrer" class="team-link-card">
+                            <span class="team-link-nick">クーガーズ</span>
+                            <span class="team-link-full">日立ハイテク クーガーズ</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="team-links-group">
+                    <h3 class="team-links-div-heading is-future">
+                        <span class="team-links-div-badge is-future">FUTURE</span>
+                        <span>Wリーグ フューチャー（7チーム）</span>
+                    </h3>
+                    <div class="team-links-grid">
+                        <a href="https://www.mitsubishielectric.co.jp/basket/koalas/" target="_blank" rel="noopener noreferrer" class="team-link-card is-future">
+                            <span class="team-link-nick">コアラーズ</span>
+                            <span class="team-link-full">三菱電機 コアラーズ</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://vickies.jp/" target="_blank" rel="noopener noreferrer" class="team-link-card is-future">
+                            <span class="team-link-nick">ヴィッキーズ</span>
+                            <span class="team-link-full">東京羽田ヴィッキーズ</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://www.yamanashi-queenbees.com/" target="_blank" rel="noopener noreferrer" class="team-link-card is-future">
+                            <span class="team-link-nick">クィーンビーズ</span>
+                            <span class="team-link-full">山梨クィーンビーズ</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://www.aranmare.jp/akita/" target="_blank" rel="noopener noreferrer" class="team-link-card is-future">
+                            <span class="team-link-nick">アランマーレ</span>
+                            <span class="team-link-full">プレステージインターナショナル アランマーレ</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://www.albirexbb-rabbits.com/" target="_blank" rel="noopener noreferrer" class="team-link-card is-future">
+                            <span class="team-link-nick">BBラビッツ</span>
+                            <span class="team-link-full">新潟アルビレックスBBラビッツ</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://egrets.jp/" target="_blank" rel="noopener noreferrer" class="team-link-card is-future">
+                            <span class="team-link-nick">イーグレッツ</span>
+                            <span class="team-link-full">広島イーグレッツ</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                        <a href="https://solua.smbc.co.jp/" target="_blank" rel="noopener noreferrer" class="team-link-card is-future">
+                            <span class="team-link-nick">SOLUA</span>
+                            <span class="team-link-full">SMBC TOKYO SOLUA</span>
+                            <span class="team-link-go">公式サイト ↗</span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </section>
@@ -2540,11 +2721,11 @@
     </button>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
-    <script src="js/data.js?v=202612061839"></script>
+    <script src="js/data.js?v=202612071537"></script>
     <!-- Google翻訳用非表示コンテナ (EN選択時のみオンデマンド初期化) -->
     <div id="google_translate_element" class="gt-hidden-host" aria-hidden="true"></div>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612071346"></script>
+    <script src="js/main.js?v=202612071543"></script>
     <!-- 動画シアター専用JS (タブ表示時に遅延フェッチ) -->
     <script src="js/video-theater.js?v=202612071346"></script>
 </body>

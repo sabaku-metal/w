@@ -23,6 +23,7 @@ org_data/*.txt
 org_data/**/*.txt
 org_data/pbp_eneos/
 org_data/pbp_data/
+org_data/schedule_links.json
 org_data/*.md
 org_data/player_images/
 org_data/player_images_orig_backup/

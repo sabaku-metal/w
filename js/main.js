@@ -960,9 +960,18 @@ function renderHomeMatchupsBanner() {
             ? venues[0].replace(/（.*?）$/, '')
             : (cities.length > 0 ? cities.join(' / ') : (venues[0] || ''));
 
+        const ticketUrl = (gList.find(g => g['チケットURL']) || {})['チケットURL'] || '';
+        const liveUrl = (gList.find(g => g['ライブ配信URL']) || {})['ライブ配信URL'] || '';
+        const extLinksHtml = (ticketUrl || liveUrl) ? `
+            <div class="home-mu-ext-links">
+                ${ticketUrl ? `<a href="${escapeHtmlStr(ticketUrl)}" target="_blank" rel="noopener noreferrer" class="home-mu-ext-btn is-ticket" title="この試合のチケット販売ページを開く">観戦チケットはこちら ↗</a>` : ''}
+                ${liveUrl ? `<a href="${escapeHtmlStr(liveUrl)}" target="_blank" rel="noopener noreferrer" class="home-mu-ext-btn is-live" title="バスケットLIVEでライブ配信を見る">バスケットLIVEで観る ↗</a>` : ''}
+            </div>
+        ` : '';
+
         const tip = `[${s.leagueJp}] ${homeNick} vs ${awayNick}（${dateTimeText}）の対戦予習を見る`;
         return `
-            <button type="button" class="home-matchup-card${isFut ? ' is-future' : ''}" data-mu-div="${s.divKey}" data-mu-home="${escapeHtmlStr(s.homeFull)}" data-mu-away="${escapeHtmlStr(s.awayFull)}" title="${escapeHtmlStr(tip)}">
+            <div class="home-matchup-card${isFut ? ' is-future' : ''}" role="button" tabindex="0" data-mu-div="${s.divKey}" data-mu-home="${escapeHtmlStr(s.homeFull)}" data-mu-away="${escapeHtmlStr(s.awayFull)}" title="${escapeHtmlStr(tip)}">
                 <div class="home-mu-main">
                     <span class="home-mu-div-badge ${isFut ? 'is-future' : 'is-premier'}">${escapeHtmlStr(s.leagueJp)}</span>
                     <span class="home-mu-team">
@@ -984,7 +993,8 @@ function renderHomeMatchupsBanner() {
                     </div>
                     <span class="home-mu-cta" aria-hidden="true">予習 →</span>
                 </div>
-            </button>
+                ${extLinksHtml}
+            </div>
         `;
     }).join('');
 
@@ -1001,7 +1011,7 @@ function renderHomeMatchupsBanner() {
     `;
 
     banner.querySelectorAll('.home-matchup-card').forEach(btn => {
-        btn.addEventListener('click', () => {
+        const openMatchup = () => {
             const targetDiv = btn.dataset.muDiv;
             const h = btn.dataset.muHome;
             const a = btn.dataset.muAway;
@@ -1026,6 +1036,17 @@ function renderHomeMatchupsBanner() {
                 const sec = document.getElementById('fanzone-matchup-section');
                 if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 60);
+        };
+        btn.addEventListener('click', (e) => {
+            if (e.target.closest('a.home-mu-ext-btn')) return;
+            openMatchup();
+        });
+        btn.addEventListener('keydown', (e) => {
+            if (e.target.closest('a.home-mu-ext-btn')) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openMatchup();
+            }
         });
     });
 
@@ -2814,6 +2835,7 @@ function getStatVal(player, key, modeOverride = null) {
 // -------------------------------------------------------------------------
 function renderAll() {
     renderHomeMatchupsBanner();
+    injectOfficialLinksTeamLogos();
     renderHomeBirthdayBanner();
     renderHomeMilestoneBanner();
     renderKpiSummaryBar();
@@ -6845,6 +6867,29 @@ function initFanZoneSelects() {
         }
     }
     populateFanZoneSchedTeamSelect();
+
+    // デフォルトの対戦カード予習を、スケジュール一覧の1番上に表示される試合に合わせる
+    if (teamA && teamB && Array.isArray(APP_STATE.schedule) && APP_STATE.schedule.length > 0) {
+        const currentTeams = APP_STATE.teams.map(t => t['チーム名']);
+        const leagueVal = document.getElementById('fanzone-sched-league')?.value || (APP_STATE.league === 'future' ? 'フューチャー' : 'プレミア');
+        const weekVal = document.getElementById('fanzone-sched-week')?.value || 'all';
+        const teamVal = document.getElementById('fanzone-sched-team')?.value || 'all';
+        const statusVal = document.getElementById('fanzone-sched-status')?.value || 'all';
+
+        const topRow = APP_STATE.schedule.find(s => {
+            if (leagueVal !== 'all' && s['リーグ'] !== leagueVal) return false;
+            if (weekVal !== 'all' && s['週'] !== weekVal) return false;
+            if (teamVal !== 'all' && s['HOME正式名'] !== teamVal && s['AWAY正式名'] !== teamVal) return false;
+            if (statusVal === 'upcoming' && s['実施済']) return false;
+            if (statusVal === 'played' && !s['実施済']) return false;
+            return currentTeams.includes(s['HOME正式名']) && currentTeams.includes(s['AWAY正式名']);
+        });
+
+        if (topRow) {
+            teamA.value = topRow['HOME正式名'];
+            teamB.value = topRow['AWAY正式名'];
+        }
+    }
 }
 
 function populateFanZoneSchedTeamSelect() {
@@ -7044,6 +7089,41 @@ function renderFanZoneBest5AndHot() {
     });
 }
 
+function injectOfficialLinksTeamLogos() {
+    const cards = document.querySelectorAll('#tab-links .team-link-card');
+    if (!cards || cards.length === 0) return;
+
+    const allTeams = [
+        ...(APP_STATE.bundle?.premier?.teams || []),
+        ...(APP_STATE.bundle?.future?.teams || []),
+        ...(APP_STATE.teams || [])
+    ];
+    const teamMap = {};
+    allTeams.forEach(t => { if (t && t['チーム名']) teamMap[t['チーム名']] = t; });
+
+    cards.forEach(card => {
+        if (card.dataset.logoInjected === '1') return;
+        const nickEl = card.querySelector('.team-link-nick');
+        const fullEl = card.querySelector('.team-link-full');
+        if (!nickEl || !fullEl) return;
+
+        const fullName = fullEl.textContent.trim();
+        const teamColor = TEAM_COLORS[fullName];
+        if (teamColor) {
+            nickEl.style.color = teamColor;
+        }
+        const logoHtml = getTeamLogoHtml(teamMap[fullName] || fullName, 'team-logo-inline team-link-logo');
+        if (!logoHtml) return;
+
+        const head = document.createElement('div');
+        head.className = 'team-link-head';
+        head.innerHTML = logoHtml;
+        nickEl.parentNode.insertBefore(head, nickEl);
+        head.appendChild(nickEl);
+        card.dataset.logoInjected = '1';
+    });
+}
+
 function renderFanZoneMatchup() {
     const selA = document.getElementById('matchup-team-a');
     const selB = document.getElementById('matchup-team-b');
@@ -7079,7 +7159,14 @@ function renderFanZoneMatchup() {
         )
         .sort((a, b) => String(a['試合日'] || '').localeCompare(String(b['試合日'] || '')));
 
-    const renderUpcomingChip = (s) => `
+    const renderUpcomingChip = (s) => {
+        const extLinks = (s['チケットURL'] || s['ライブ配信URL']) ? `
+            <span class="matchup-sched-ext-links">
+                ${s['チケットURL'] ? `<a href="${escapeHtmlStr(s['チケットURL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-ticket">チケット購入 ↗</a>` : ''}
+                ${s['ライブ配信URL'] ? `<a href="${escapeHtmlStr(s['ライブ配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-live">バスケットLIVE ↗</a>` : ''}
+            </span>
+        ` : '';
+        return `
         <div class="matchup-sched-chip">
             <span class="matchup-sched-datetime">
                 <strong>${s['週']} ${s['試合日'].slice(5)}(${s['曜日'] === '日' ? '<span class="dow-sun">日</span>' : s['曜日']})</strong>
@@ -7088,8 +7175,10 @@ function renderFanZoneMatchup() {
             <span>[HOME] <b>${getTeamNickname(s['HOME正式名'] || s['HOME'])}</b> vs <b>${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</b></span>
             <span class="venue-tag">📍${s['会場名']} <span class="city-pill">${s['開催都市']}</span></span>
             ${s['備考'] ? `<small style="color:#b45309;">(${s['備考']})</small>` : ''}
+            ${extLinks}
         </div>
     `;
+    };
 
     let upcomingHtml = `<span style="color:#64748b; font-size:12.5px;">今後の予定カードはありません</span>`;
     let hiddenUpcomingCount = 0;
@@ -7137,8 +7226,8 @@ function renderFanZoneMatchup() {
             </div>
         </div>
         <div style="text-align:center; padding-top:10px; border-top:1px dashed #cbd5e1;">
-            <div><strong style="font-size:12.5px;">📊 今季の直接対決結果 (会場付き):</strong> ${h2hHtml}</div>
-            <div style="margin-top:10px;"><strong style="font-size:12.5px;">🗓️ 今後の直接対決スケジュール (開始時間・会場・開催都市):</strong> ${upcomingHtml}</div>
+            <div><strong style="font-size:12.5px;">📊 今季の直接対決結果 ：</strong> ${h2hHtml}</div>
+            <div style="margin-top:10px;"><strong style="font-size:12.5px;">🗓️ 今後の直接対決スケジュール：</strong> ${upcomingHtml}</div>
         </div>
     `;
 
@@ -7443,7 +7532,7 @@ function renderFanZoneSchedule() {
     });
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:#64748b;">条件に一致する試合スケジュールがありません。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">条件に一致する試合スケジュールがありません。</td></tr>`;
         return;
     }
 
@@ -7467,6 +7556,21 @@ function renderFanZoneSchedule() {
 
         const shortDate = String(s['試合日'] || '').replace(/^\d{4}[\/\-]/, '');
 
+        const extBtns = [];
+        if (!s['実施済']) {
+            if (s['チケットURL']) {
+                extBtns.push(`<a href="${escapeHtmlStr(s['チケットURL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-ticket">チケット購入 ↗</a>`);
+            }
+            if (s['ライブ配信URL']) {
+                extBtns.push(`<a href="${escapeHtmlStr(s['ライブ配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-live">バスケットLIVE ↗</a>`);
+            }
+        } else if (s['見逃し配信URL']) {
+            extBtns.push(`<a href="${escapeHtmlStr(s['見逃し配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-vod">見逃し配信 ↗</a>`);
+        }
+        const watchCellHtml = extBtns.length > 0
+            ? `<div class="sched-ext-wrap">${extBtns.join('')}</div>`
+            : `<span style="color:#94a3b8; font-size:11px;">-</span>`;
+
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td style="text-align:center;">${previewBtnHtml}</td>
@@ -7482,6 +7586,7 @@ function renderFanZoneSchedule() {
             <td style="text-align:left; font-weight:800;">${awayLogo}${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</td>
             <td style="text-align:left;"><span class="venue-tag">📍 ${s['会場名']}</span></td>
             <td style="text-align:center;"><span class="city-pill">${s['開催都市']}</span></td>
+            <td style="text-align:center;">${watchCellHtml}</td>
         `;
 
         const btn = tr.querySelector('.btn-matchup-jump');
