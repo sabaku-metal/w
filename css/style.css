@@ -11740,3 +11740,34 @@ body.french-casual-theme.font-size-large .home-mu-ext-btn {
 body.french-casual-theme.font-size-large .sched-ext-btn {
     font-size: 13.5px;
 }
+
+/* WIA+ モーダル下部：数字に表れない献身プレー補足コールアウト */
+.wimpact-respect-note {
+    margin: 10px 0 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #FFF6F7;
+    border: 1px solid var(--fc-accent-border, #FECDD3);
+    border-left: 4px solid var(--fc-accent, #D63649);
+    box-shadow: 0 2px 8px rgba(214, 54, 73, 0.06);
+}
+
+.wimpact-respect-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--fc-accent, #D63649);
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+.wimpact-respect-text {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.68;
+    color: var(--fc-ink, #151F33);
+}
+
+body.french-casual-theme:not(.font-size-small) .wimpact-respect-title { font-size: 14.5px; }
+body.french-casual-theme:not(.font-size-small) .wimpact-respect-text { font-size: 13.5px; }
+body.french-casual-theme.font-size-large .wimpact-respect-title { font-size: 16.5px; }
+body.french-casual-theme.font-size-large .wimpact-respect-text { font-size: 15px; }
