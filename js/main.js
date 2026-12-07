@@ -2970,11 +2970,8 @@ function renderKpiSummaryBar() {
     });
 
     const rookieWImpactSorted = activePlayers
-        .filter(p => p['ルーキー'] && p['W_IMPACT'] !== null && p['W_IMPACT'] !== undefined && !Number.isNaN(Number(p['W_IMPACT'])))
+        .filter(p => p['ルーキー'] && p['W_IMPACT_対象'] && p['W_IMPACT'] !== null && p['W_IMPACT'] !== undefined && !Number.isNaN(Number(p['W_IMPACT'])))
         .sort((a, b) => {
-            const qa = a['W_IMPACT_対象'] ? 1 : 0;
-            const qb = b['W_IMPACT_対象'] ? 1 : 0;
-            if (qa !== qb) return qb - qa;
             const diff = Number(b['W_IMPACT']) - Number(a['W_IMPACT']);
             if (diff !== 0) return diff;
             return Number(b['ポイント'] || 0) - Number(a['ポイント'] || 0);
@@ -3055,7 +3052,7 @@ function renderKpiSummaryBar() {
         },
         {
             title: '🌱 ルーキー WIA+ TOP5',
-            sub: '26-27 新人選手（規定優先 / ※参考＝規定出場時間未満）',
+            sub: '26-27 新人選手（規定出場時間到達）',
             tagline: '🌱 新人選手の注目株',
             taglineCls: ' is-rookie',
             accent: '#2E5E4E',
@@ -3067,16 +3064,14 @@ function renderKpiSummaryBar() {
             list: rookieWImpactSorted.slice(0, 5),
             fmt: (p) => {
                 const wi = Number(p['W_IMPACT'] || 0);
-                const isQual = Boolean(p['W_IMPACT_対象']);
                 const wiStr = wi.toFixed(1);
-                const refSuffix = isQual ? '' : '<small style="font-size:10px; font-weight:700; margin-left:2px;">※参考</small>';
                 return {
-                    val: `${wiStr}${refSuffix}`,
+                    val: wiStr,
                     unit: 'WIA+',
-                    primary: `${wiStr}${refSuffix}`,
+                    primary: wiStr,
                     secondary: '',
                     heroSub: '',
-                    muted: !isQual
+                    muted: false
                 };
             }
         }
@@ -3101,7 +3096,7 @@ function renderKpiSummaryBar() {
                 return {
                     val: wiStr,
                     unit: 'WIA+',
-                    primary: `${wiStr} WIA+`,
+                    primary: wiStr,
                     secondary: `${bs.avgPts.toFixed(1)} PPG / 計${bs.totPts}点`,
                     heroSub: `ベンチ ${bs.avgPts.toFixed(1)} PPG・計${bs.totPts}点 (${bs.benchGames}試合)`
                 };
@@ -3115,7 +3110,7 @@ function renderKpiSummaryBar() {
             fmt: (p) => ({
                 val: Number(p['ポイント'] || 0).toFixed(1),
                 unit: 'PPG',
-                primary: `${Number(p['ポイント'] || 0).toFixed(1)} PPG`,
+                primary: `${Number(p['ポイント'] || 0).toFixed(1)}<small class="top5-unit">PPG</small>`,
                 secondary: `計 ${p['通算']?.['ポイント'] || 0}点`,
                 heroSub: `通算 ${p['通算']?.['ポイント'] || 0}点 / WIA+ ${fmtSigned2(p['W_IMPACT'])}`
             })
@@ -3128,7 +3123,7 @@ function renderKpiSummaryBar() {
             fmt: (p) => ({
                 val: Number(p['トータルリバウンド数'] || 0).toFixed(1),
                 unit: 'RPG',
-                primary: `${Number(p['トータルリバウンド数'] || 0).toFixed(1)} RPG`,
+                primary: `${Number(p['トータルリバウンド数'] || 0).toFixed(1)}<small class="top5-unit">RPG</small>`,
                 secondary: `計 ${p['通算']?.['トータルリバウンド数'] || 0}本`,
                 heroSub: `通算 ${p['通算']?.['トータルリバウンド数'] || 0}本 / WIA+ ${fmtSigned2(p['W_IMPACT'])}`
             })
@@ -3141,7 +3136,7 @@ function renderKpiSummaryBar() {
             fmt: (p) => ({
                 val: Number(p['アシスト数'] || 0).toFixed(1),
                 unit: 'APG',
-                primary: `${Number(p['アシスト数'] || 0).toFixed(1)} APG`,
+                primary: `${Number(p['アシスト数'] || 0).toFixed(1)}<small class="top5-unit">APG</small>`,
                 secondary: `計 ${p['通算']?.['アシスト数'] || 0}本`,
                 heroSub: `通算 ${p['通算']?.['アシスト数'] || 0}本 / WIA+ ${fmtSigned2(p['W_IMPACT'])}`
             })
@@ -3154,7 +3149,7 @@ function renderKpiSummaryBar() {
             fmt: (p) => ({
                 val: Number(p['スティール数'] || 0).toFixed(1),
                 unit: 'SPG',
-                primary: `${Number(p['スティール数'] || 0).toFixed(1)} SPG`,
+                primary: `${Number(p['スティール数'] || 0).toFixed(1)}<small class="top5-unit">SPG</small>`,
                 secondary: `計 ${p['通算']?.['スティール数'] || 0}本`,
                 heroSub: `通算 ${p['通算']?.['スティール数'] || 0}本 / WIA+ ${fmtSigned2(p['W_IMPACT'])}`
             })
@@ -3167,7 +3162,7 @@ function renderKpiSummaryBar() {
             fmt: (p) => ({
                 val: Number(p['ブロック数'] || 0).toFixed(1),
                 unit: 'BPG',
-                primary: `${Number(p['ブロック数'] || 0).toFixed(1)} BPG`,
+                primary: `${Number(p['ブロック数'] || 0).toFixed(1)}<small class="top5-unit">BPG</small>`,
                 secondary: `計 ${p['通算']?.['ブロック数'] || 0}本`,
                 heroSub: `通算 ${p['通算']?.['ブロック数'] || 0}本 / WIA+ ${fmtSigned2(p['W_IMPACT'])}`
             })
@@ -3230,7 +3225,9 @@ function renderKpiSummaryBar() {
             ? `<div class="leader-top5-tagline leader-mvp-badge${cat.taglineCls || ''}">${cat.tagline}</div>`
             : '';
 
-        let listHtml = `<div class="home-top5-empty">データがありません</div>`;
+        let listHtml = cat.isRookie
+            ? `<div class="home-top5-empty">現在、規定出場時間に達した選手はまだいません</div>`
+            : `<div class="home-top5-empty">データがありません</div>`;
         if (cat.list.length > 0) {
             const hero = cat.list[0];
             const heroVal = cat.fmt(hero);
@@ -3285,7 +3282,11 @@ function renderKpiSummaryBar() {
                 `;
             }).join('');
 
-            listHtml = `${heroHtml}<div class="leaders-rest-list">${restHtml}</div>`;
+            const missingSlotsHtml = (cat.isRookie && cat.list.length < 5)
+                ? `<div class="leaders-empty-slots-note">${cat.list.length + 1}位以降：現在、規定出場時間に達した選手はまだいません</div>`
+                : '';
+
+            listHtml = `${heroHtml}<div class="leaders-rest-list">${restHtml}${missingSlotsHtml}</div>`;
         }
 
         return `
