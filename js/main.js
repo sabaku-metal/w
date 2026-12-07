@@ -3007,7 +3007,7 @@ function renderKpiSummaryBar() {
     const originalBadgeMarkup = `<span class="leader-original-wrap" aria-label="ここだけのオリジナルRanking"><span class="leader-original-badge"><span class="orig-sub">ここだけの</span><span class="orig-main">オリジナル</span><span class="orig-main">Ranking</span></span></span>`;
     const originalMetricBadgeMarkup = `<span class="leader-original-wrap is-metric-badge" aria-label="ここだけのオリジナル指標"><span class="leader-original-badge"><span class="orig-sub">ここだけの</span><span class="orig-main">オリジナル</span><span class="orig-main">指標</span></span></span>`;
     const fmtSigned1 = (v) => `${Number(v || 0) >= 0 ? '+' : ''}${Number(v || 0).toFixed(1)}`;
-    const fmtSigned2 = (v) => `${Number(v || 0) >= 0 ? '+' : ''}${Number(v || 0).toFixed(2)}`;
+    const fmtSigned2 = (v) => Number(v || 0).toFixed(1);
 
     const featuredCategories = [
         {
@@ -3023,9 +3023,9 @@ function renderKpiSummaryBar() {
             fmt: (p) => {
                 const wi = Number(p['W_IMPACT'] || 0);
                 return {
-                    val: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
+                    val: wi.toFixed(1),
                     unit: 'WIA+',
-                    primary: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
+                    primary: wi.toFixed(1),
                     secondary: '',
                     heroSub: ''
                 };
@@ -3045,9 +3045,9 @@ function renderKpiSummaryBar() {
             fmt: (p) => {
                 const wi = Number(p['W_IMPACT'] || 0);
                 return {
-                    val: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
+                    val: wi.toFixed(1),
                     unit: 'WIA+',
-                    primary: `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`,
+                    primary: wi.toFixed(1),
                     secondary: '',
                     heroSub: ''
                 };
@@ -3068,7 +3068,7 @@ function renderKpiSummaryBar() {
             fmt: (p) => {
                 const wi = Number(p['W_IMPACT'] || 0);
                 const isQual = Boolean(p['W_IMPACT_対象']);
-                const wiStr = `${wi >= 0 ? '+' : ''}${wi.toFixed(2)}`;
+                const wiStr = wi.toFixed(1);
                 const refSuffix = isQual ? '' : '<small style="font-size:10px; font-weight:700; margin-left:2px;">※参考</small>';
                 return {
                     val: `${wiStr}${refSuffix}`,
@@ -3413,7 +3413,7 @@ function renderComparisonTable() {
             <td>${getStatVal(player, '攻撃権創出').toFixed(digits)}</td>
             <td>${getStatVal(player, '守備的圧力').toFixed(digits)}</td>
             <td>${player['堅実性'].toFixed(2)}</td>
-            <td style="font-weight:700;">${(() => { const w = Number(player['W_IMPACT']); return Number.isFinite(w) ? `${w >= 0 ? '+' : ''}${w.toFixed(2)}` : '-'; })()}</td>
+            <td style="font-weight:700;">${(() => { const w = Number(player['W_IMPACT']); return Number.isFinite(w) ? w.toFixed(1) : '-'; })()}</td>
         `;
 
         tr.querySelector('.player-link').addEventListener('click', () => {
@@ -3653,7 +3653,6 @@ function formatWImpactTableCell(p, isHighlight) {
         return `<td${cls} style="color:#94a3b8;" title="出場データなし">-</td>`;
     }
     const val = Number(raw);
-    const sign = val >= 0 ? '+' : '';
     const qualified = Boolean(p['W_IMPACT_対象']);
     const parts = [];
     if (!qualified) parts.push('規定出場時間未満（参考値）');
@@ -3672,12 +3671,12 @@ function formatWImpactTableCell(p, isHighlight) {
     let style = 'font-weight:600; color:#475569;';
     if (!qualified) {
         style = 'color:#94a3b8;';
-    } else if (val > 0) {
+    } else if (val >= 100) {
         style = 'font-weight:700; color:#9E7E45;';
-    } else if (val < 0) {
+    } else {
         style = 'font-weight:600; color:#64748b;';
     }
-    return `<td${cls} style="${style}"${titleAttr}>${sign}${val.toFixed(2)}</td>`;
+    return `<td${cls} style="${style}"${titleAttr}>${val.toFixed(1)}</td>`;
 }
 
 function renderLeagueRankingTable() {
@@ -3857,7 +3856,7 @@ function renderPlayerProfileCard(player) {
 
     const wiaVal = Number(player['W_IMPACT']);
     const hasWia = Number.isFinite(wiaVal);
-    const wiaText = hasWia ? `${wiaVal >= 0 ? '+' : ''}${wiaVal.toFixed(2)}` : '-';
+    const wiaText = hasWia ? wiaVal.toFixed(1) : '-';
     const wiaPool = APP_STATE.players
         .filter(p => p['W_IMPACT_対象'])
         .sort((a, b) => (Number(b['W_IMPACT']) || 0) - (Number(a['W_IMPACT']) || 0));
@@ -6976,8 +6975,7 @@ function renderFanZoneBest5AndHot() {
 
     const fmtSignedWi = (v) => {
         if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';
-        const num = Number(v);
-        return `${num >= 0 ? '+' : ''}${num.toFixed(2)}`;
+        return Number(v).toFixed(1);
     };
 
     dayPerformances.sort((a, b) => {
@@ -7051,9 +7049,9 @@ function renderFanZoneBest5AndHot() {
                 diffPts,
                 diffWi
             };
-            if (last2Wi > 0 && diffWi > 0.3 && last2Min >= 8) {
+            if (last2Wi >= 100 && diffWi > 3.0 && last2Min >= 8) {
                 hotStrict.push(rec);
-            } else if (diffWi > 0.3 && last2Min >= 8) {
+            } else if (diffWi > 3.0 && last2Min >= 8) {
                 hotFallback.push(rec);
             }
         }
@@ -7071,7 +7069,7 @@ function renderFanZoneBest5AndHot() {
                     <div class="hot-card-name">#${p['背番号']} ${p['選手名']} <small class="hot-card-team">(${getTeamNickname(p['チーム名'])})</small></div>
                     <div class="hot-card-stat">
                         直近2試合 WIA+: <b style="color:#9E7E45;">${fmtSignedWi(item.last2Wi)}</b>
-                        <span class="diff-pos">(+${item.diffWi.toFixed(2)} UP!)</span>
+                        <span class="diff-pos">(+${item.diffWi.toFixed(1)} UP!)</span>
                     </div>
                     <div class="hot-card-sub">
                         通算 WIA+: ${fmtSignedWi(item.seasonWi)} / 直近平均: ${item.last2Pts.toFixed(1)} PPG
@@ -8004,7 +8002,7 @@ function renderSixthManSection() {
             <td>${item.avgMin.toFixed(1)}分</td>
             <td style="font-weight:800; color:#D63649;">${item.avgPts.toFixed(1)} PPG</td>
             <td style="font-weight:800;">${item.totPts}点</td>
-            <td style="font-weight:700; color:${item.avgWImpact >= 0 ? '#9E7E45' : '#64748b'};">${item.avgWImpact >= 0 ? '+' : ''}${item.avgWImpact.toFixed(2)}</td>
+            <td style="font-weight:700; color:${item.avgWImpact >= 100 ? '#9E7E45' : '#64748b'};">${item.avgWImpact.toFixed(1)}</td>
             <td>${item.avgEfg.toFixed(1)}%</td>
         `;
         tr.querySelectorAll('[data-jump]').forEach(el => {
@@ -8032,7 +8030,7 @@ function renderSixthManSection() {
                             <div class="home-top5-team">${escapeHtmlStr(getTeamNickname(p['チーム名']))}・ベンチ${item.benchGames}試合</div>
                         </div>
                         <div class="home-top5-val">
-                            <div class="home-top5-primary">${item.avgWImpact >= 0 ? '+' : ''}${item.avgWImpact.toFixed(2)} WIA+</div>
+                            <div class="home-top5-primary">${item.avgWImpact.toFixed(1)} WIA+</div>
                             <div class="home-top5-secondary">${item.avgPts.toFixed(1)} PPG / 計${item.totPts}点</div>
                         </div>
                     </div>
@@ -8074,9 +8072,9 @@ function renderPositionAndSizeSection() {
         const wiNum = hasWi ? Number(wiVal) : 0;
         const isQual = Boolean(p['W_IMPACT_対象']);
         const wiText = hasWi
-            ? `${wiNum >= 0 ? '+' : ''}${wiNum.toFixed(2)}${isQual ? '' : '<small style="font-size:10px; font-weight:700; color:#64748b; margin-left:2px;">※参考</small>'}`
+            ? `${wiNum.toFixed(1)}${isQual ? '' : '<small style="font-size:10px; font-weight:700; color:#64748b; margin-left:2px;">※参考</small>'}`
             : '-';
-        const wiColor = !hasWi ? '#94a3b8' : (!isQual ? '#64748b' : (wiNum >= 0 ? '#9E7E45' : '#475569'));
+        const wiColor = !hasWi ? '#94a3b8' : (!isQual ? '#64748b' : (wiNum >= 100 ? '#9E7E45' : '#475569'));
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td style="text-align:center; font-weight:800;">${idx + 1}</td>

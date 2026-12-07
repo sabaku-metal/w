@@ -2315,7 +2315,7 @@
                     <p><strong>W</strong>-League <strong>I</strong>mpact <strong>A</strong>nalytics（Wリーグ影響力解析指標）の略。従来の
                         EFF がディフェンスリバウンドの多い長身選手に偏りやすい課題や、チーム勝敗への過度な偏りを解消するため、NBA最新のハイブリッド指標（EPM / LEBRON
                         系）を参考に開発した本サイト独自の総合貢献度指標です。<strong>個人BPM 2.0（50%）＋ PBP 得点関与（25%）＋ PBP On/Off得失点差（20%・Net重視）＋ PBP
-                            クラッチ貢献（5%）</strong>を小標本補正のうえ合成し、リーグ平均を <code>0.00</code> として算出しています。</p>
+                            クラッチ貢献（5%）</strong>を小標本補正のうえ合成し、リーグ平均を <code>100.0</code> として算出しています（野球のOPS+と同様の100基準）。</p>
                     <div class="g-formula">
                         <code>0.50×個人BPM(補正) + 0.25×PBP得点関与 + 0.20×PBP On/Off(Net重視) + 0.05×PBPクラッチ</code>
                     </div>
@@ -2444,7 +2444,7 @@
                         <li><strong>小標本シュリンケージ補正</strong>: 出場時間が短い選手の極端なプラスマイナス（外れ値）を防ぐため、NBA EPM
                             と同様に出場分数に応じた収縮補正（<code>出場分 ÷ (出場分 + 定数)</code>）を BPM・On/Off それぞれに適用しています。</li>
                         <li><strong>標準化とスケール</strong>: 4要素それぞれをディビジョン内の規定到達選手で標準化（zスコア化）して加重平均し、直感的に読みやすいよう
-                            <strong>リーグ平均 = <code>0.00</code></strong> のスコアへスケーリングしています。
+                            <strong>リーグ平均 = <code>100.0</code></strong>（野球の OPS+ 等と同じ100基準・マイナス値なし）のスコアへスケーリングしています。
                         </li>
                     </ul>
                 </div>
@@ -2461,22 +2461,22 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td><strong>+5.0 以上</strong></td>
+                                <td><strong>150.0 以上</strong></td>
                                 <td>👑 リーグ最強クラス</td>
                                 <td>個人効率・オンコート得失点差ともに圧倒的なMVP級インパクト</td>
                             </tr>
                             <tr>
-                                <td><strong>+3.0 〜 +4.9</strong></td>
+                                <td><strong>130.0 〜 149.9</strong></td>
                                 <td>⭐ オールスター主力級</td>
                                 <td>チームの勝敗を大きく左右するエース・司令塔・守備の要</td>
                             </tr>
                             <tr>
-                                <td><strong>+1.0 〜 +2.9</strong></td>
+                                <td><strong>110.0 〜 129.9</strong></td>
                                 <td>💪 優秀なプラス戦力</td>
                                 <td>攻守いずれか、あるいはバランス面で確実にチームを押し上げる存在</td>
                             </tr>
                             <tr>
-                                <td><strong>0.0 前後</strong></td>
+                                <td><strong>100.0 前後</strong></td>
                                 <td>⚖️ リーグ平均水準</td>
                                 <td>ディビジョン内の規定出場選手の平均的な貢献度</td>
                             </tr>
@@ -2721,7 +2721,7 @@
     </button>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
-    <script src="js/data.js?v=202612071537"></script>
+    <script src="js/data.js?v=202612071616"></script>
     <!-- Google翻訳用非表示コンテナ (EN選択時のみオンデマンド初期化) -->
     <div id="google_translate_element" class="gt-hidden-host" aria-hidden="true"></div>
     <!-- 外部JS (メインロジック) -->
