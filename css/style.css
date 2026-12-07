@@ -11629,8 +11629,8 @@ body.french-casual-theme.font-size-large .team-link-go { font-size: 14.5px; }
    ========================================================================= */
 .home-mu-ext-links {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-wrap: nowrap;
+    gap: 5px;
     padding-top: 7px;
     margin-top: 2px;
     border-top: 1px dashed var(--fc-border, #DCE2EC);
@@ -11712,7 +11712,11 @@ body.french-casual-theme:not(.font-size-small) .sched-ext-btn {
     font-size: 12px;
 }
 
-body.french-casual-theme.font-size-large .home-mu-ext-btn,
+body.french-casual-theme.font-size-large .home-mu-ext-btn {
+    font-size: clamp(11px, 3.1vw, 13px);
+    padding: 3px 7px;
+}
+
 body.french-casual-theme.font-size-large .sched-ext-btn {
     font-size: 13.5px;
 }
