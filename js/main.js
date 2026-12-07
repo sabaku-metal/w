@@ -778,15 +778,16 @@ function getNearbyBirthdayPlayers(playersList, minDays = -2, maxDays = 7, refDat
     return results;
 }
 
-function renderBirthdayChipsHtml(items) {
+function renderBirthdayChipsHtml(items, extraSet) {
     return items.map(item => {
         const p = item.player;
         const nick = getTeamNickname(p['チーム名']);
         const badgeCls = item.isToday
             ? 'bday-status-badge is-today'
             : (item.diffDays > 0 ? 'bday-status-badge is-upcoming' : 'bday-status-badge is-recent');
+        const extraCls = extraSet && extraSet.has(item) ? ' is-bday-extra' : '';
         return `
-            <button type="button" class="bday-chip ${item.isToday ? 'is-today' : ''}" data-bday-player="${escapeHtmlStr(p['選手名'])}" title="${escapeHtmlStr(p['選手名'])} (${escapeHtmlStr(p['チーム名'])}) の個人詳細を見る">
+            <button type="button" class="bday-chip ${item.isToday ? 'is-today' : ''}${extraCls}" data-bday-player="${escapeHtmlStr(p['選手名'])}" title="${escapeHtmlStr(p['選手名'])} (${escapeHtmlStr(p['チーム名'])}) の個人詳細を見る">
                 ${item.isToday ? '<span class="bday-today-mini-ribbon notranslate" translate="no">Happy Birthday</span>' : ''}
                 ${getPlayerPhotoHtml(p, 'birthday-avatar')}
                 <span class="bday-chip-name">${escapeHtmlStr(p['選手名'])}</span>
@@ -821,11 +822,11 @@ function renderHomeBirthdayBanner() {
     banner.hidden = false;
     banner.classList.toggle('has-today-celebration', hasToday);
 
-    // 初期表示は本日〜後4日以内の選手に絞り、残りは展開ボタンで表示
+    // 縦積み表示（1120px以下）では本日〜後4日以内を初期表示、PC横並び時はCSSで全員表示
     const nearItems = items.filter(x => x.diffDays >= 0 && x.diffDays <= 4);
-    const initialItems = nearItems.length > 0 ? nearItems : items.slice(0, 2);
-    const hiddenCount = Math.max(0, items.length - initialItems.length);
-    const visibleItems = BIRTHDAY_EXPANDED ? items : initialItems;
+    const initialSet = new Set(nearItems.length > 0 ? nearItems : items.slice(0, 2));
+    const extraSet = new Set(items.filter(x => !initialSet.has(x)));
+    const hiddenCount = extraSet.size;
     const moreBtnHtml = hiddenCount > 0
         ? `<button type="button" class="bday-toggle-btn" id="bday-toggle-more-btn">${BIRTHDAY_EXPANDED ? '折りたたむ' : `他 ${hiddenCount}名を見る →`}</button>`
         : '';
@@ -836,8 +837,8 @@ function renderHomeBirthdayBanner() {
             <span class="bday-banner-sub">全15チーム・前2日〜後7日 (${items.length}名)</span>
             ${moreBtnHtml}
         </div>
-        <div class="bday-chips-row">
-            ${renderBirthdayChipsHtml(visibleItems)}
+        <div class="bday-chips-row${BIRTHDAY_EXPANDED ? ' is-expanded' : ''}">
+            ${renderBirthdayChipsHtml(items, extraSet)}
         </div>
     `;
     const toggleBtn = document.getElementById('bday-toggle-more-btn');
@@ -984,7 +985,7 @@ function renderHomeMatchupsBanner() {
         const extLinksHtml = (ticketUrl || liveUrl) ? `
             <div class="home-mu-ext-links">
                 ${ticketUrl ? `<a href="${escapeHtmlStr(ticketUrl)}" target="_blank" rel="noopener noreferrer" class="home-mu-ext-btn is-ticket" title="この試合のチケット販売ページを開く">観戦チケットはこちら ↗</a>` : ''}
-                ${liveUrl ? `<a href="${escapeHtmlStr(liveUrl)}" target="_blank" rel="noopener noreferrer" class="home-mu-ext-btn is-live" title="バスケットLIVEでライブ配信を見る">バスケットLIVEで観る ↗</a>` : ''}
+                ${liveUrl ? `<a href="${escapeHtmlStr(liveUrl)}" target="_blank" rel="noopener noreferrer" class="home-mu-ext-btn is-live" title="バスケットLIVEでライブ配信を見る">バスケLIVEで観る ↗</a>` : ''}
             </div>
         ` : '';
 
@@ -3885,7 +3886,7 @@ function renderPlayerProfileCard(player) {
 
     const heaveBanner = heaves > 0
         ? `<span class="heave-tag">⚡ NBA「ヒーブ・ルール」補正対象: ヒーブ除外 ${heaves}本 (3P%: ${player['3P%'].toFixed(1)}% → ${player['3P%_NBA'].toFixed(1)}% / eFG%: +${player['eFG%_diff'].toFixed(1)}%)</span>`
-        : `<span class="wl-badge wl-w">ヒーブ試投なし (公式 = NBA ヒーブ・ルール)</span>`;
+        : `<span class="wl-badge heave-none-badge">ヒーブ試投なし (公式 = NBA ヒーブ・ルール)</span>`;
 
     const avatarHtml = `<div class="profile-avatar-wrap">
         ${getPlayerPhotoHtml(player, 'profile-photo')}
@@ -7180,8 +7181,8 @@ function renderFanZoneMatchup() {
     const renderUpcomingChip = (s) => {
         const extLinks = (s['チケットURL'] || s['ライブ配信URL']) ? `
             <span class="matchup-sched-ext-links">
-                ${s['チケットURL'] ? `<a href="${escapeHtmlStr(s['チケットURL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-ticket">チケット購入 ↗</a>` : ''}
-                ${s['ライブ配信URL'] ? `<a href="${escapeHtmlStr(s['ライブ配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-live">バスケットLIVE ↗</a>` : ''}
+                ${s['チケットURL'] ? `<a href="${escapeHtmlStr(s['チケットURL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-ticket">観戦チケットはこちら ↗</a>` : ''}
+                ${s['ライブ配信URL'] ? `<a href="${escapeHtmlStr(s['ライブ配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-live">バスケットLIVEで観る ↗</a>` : ''}
             </span>
         ` : '';
         return `
@@ -7606,10 +7607,10 @@ function renderFanZoneSchedule() {
         const extBtns = [];
         if (!s['実施済']) {
             if (s['チケットURL']) {
-                extBtns.push(`<a href="${escapeHtmlStr(s['チケットURL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-ticket">チケット購入 ↗</a>`);
+                extBtns.push(`<a href="${escapeHtmlStr(s['チケットURL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-ticket">観戦チケットはこちら ↗</a>`);
             }
             if (s['ライブ配信URL']) {
-                extBtns.push(`<a href="${escapeHtmlStr(s['ライブ配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-live">バスケットLIVE ↗</a>`);
+                extBtns.push(`<a href="${escapeHtmlStr(s['ライブ配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-live">バスケットLIVEで観る ↗</a>`);
             }
         } else if (s['見逃し配信URL']) {
             extBtns.push(`<a href="${escapeHtmlStr(s['見逃し配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-vod">見逃し配信 ↗</a>`);

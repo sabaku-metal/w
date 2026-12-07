@@ -38,8 +38,7 @@ body {
     border-top: 4px solid #2563eb;
     border-bottom: 1px solid #cbd5e1;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 100;
 }
 
@@ -2928,6 +2927,13 @@ tr:hover {
     color: #065f46;
 }
 
+.heave-none-badge {
+    background: transparent;
+    color: #065f46;
+    border: none;
+    padding-left: 0;
+}
+
 .wl-l {
     background: #ffe4e6;
     color: #9f1239;
@@ -3247,8 +3253,9 @@ tr:hover {
     font-weight: 700;
     color: var(--primary);
     font-size: 12.5px;
-    background: #dbeafe;
-    padding: 1px 6px;
+    background: var(--fc-primary-soft, #EFECE6);
+    border: 1px solid var(--fc-primary-border, #D2C9BE);
+    padding: 1px 7px;
     border-radius: 4px;
     white-space: nowrap;
 }
@@ -4799,8 +4806,8 @@ tr:hover {
 }
 
 .matchup-more-btn:hover {
-    background: #dbeafe;
-    border-color: #93c5fd;
+    background: var(--fc-primary-soft, #EFECE6);
+    border-color: var(--fc-primary, #1B2742);
 }
 
 /* Footer */
@@ -5647,8 +5654,8 @@ tr:hover {
     --fc-ink-muted: #728099;
     --fc-primary: #1B2742;
     /* マリンネイビー */
-    --fc-primary-soft: #EEF2F8;
-    --fc-primary-border: #C4CFE0;
+    --fc-primary-soft: #EFECE6;
+    --fc-primary-border: #D2C9BE;
     --fc-accent: #D63649;
     /* トリコロール・ルージュ */
     --fc-accent-soft: #FFF1F2;
@@ -6931,6 +6938,20 @@ body.french-casual-theme #home-birthday-banner .bday-toggle-btn:hover {
     background: var(--fc-primary);
     border-color: var(--fc-primary);
     color: #FFFFFF;
+}
+
+/* PC横並び（1121px以上）時は誕生日を全員表示し、展開ボタンを隠す */
+@media (min-width: 1121px) {
+    body.french-casual-theme #home-bday-video-row #home-birthday-banner .bday-toggle-btn {
+        display: none;
+    }
+}
+
+/* 縦積み（1120px以下）時は本日〜後4日以外の選手を折りたたみ */
+@media (max-width: 1120px) {
+    body.french-casual-theme #home-birthday-banner .bday-chips-row:not(.is-expanded) .bday-chip.is-bday-extra {
+        display: none;
+    }
 }
 
 @media (max-width: 640px) {
@@ -11304,18 +11325,12 @@ body.french-casual-theme.font-size-large .s-val {
     font-size: 15.5px;
 }
 
-/* ヘッダー（PC幅のタブ表示時：下スクロールで自動非表示・上スクロールで再表示） */
-@media (min-width: 961px) {
-    body.french-casual-theme .app-header {
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
-        will-change: transform;
-    }
-
-    body.french-casual-theme .app-header.is-header-hidden {
-        transform: translateY(-100%);
-        box-shadow: none;
-        pointer-events: none;
-    }
+/* ヘッダーはPC・スマホともに通常フロー配置（固定しない） */
+body.french-casual-theme .app-header,
+body.french-casual-theme .app-header.is-header-hidden {
+    position: relative;
+    transform: none;
+    pointer-events: auto;
 }
 
 /* =========================================================================
