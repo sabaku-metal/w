@@ -787,10 +787,11 @@ function renderBirthdayChipsHtml(items) {
             : (item.diffDays > 0 ? 'bday-status-badge is-upcoming' : 'bday-status-badge is-recent');
         return `
             <button type="button" class="bday-chip ${item.isToday ? 'is-today' : ''}" data-bday-player="${escapeHtmlStr(p['選手名'])}" title="${escapeHtmlStr(p['選手名'])} (${escapeHtmlStr(p['チーム名'])}) の個人詳細を見る">
+                ${item.isToday ? '<span class="bday-today-mini-ribbon notranslate" translate="no">Happy Birthday</span>' : ''}
                 ${getPlayerPhotoHtml(p, 'birthday-avatar')}
                 <span class="bday-chip-name">${escapeHtmlStr(p['選手名'])}</span>
                 <span class="bday-chip-team">${escapeHtmlStr(nick)}</span>
-                <span class="${badgeCls}">${item.isToday ? item.statusLabel : `${item.dateLabel} (${item.statusLabel})`}</span>
+                <span class="${badgeCls}">${item.isToday ? `${item.dateLabel} TODAY` : `${item.dateLabel} (${item.statusLabel})`}</span>
             </button>
         `;
     }).join('');
@@ -814,47 +815,18 @@ function renderHomeBirthdayBanner() {
         return;
     }
 
-    const todayItems = items.filter(x => x.isToday);
-    const otherItems = items.filter(x => !x.isToday);
-    const hasToday = todayItems.length > 0;
+    const hasToday = items.some(x => x.isToday);
     banner.hidden = false;
     banner.classList.toggle('has-today-celebration', hasToday);
-
-    const todayRibbonsHtml = hasToday ? `
-        <div class="bday-today-ribbons">
-            ${todayItems.map(item => {
-        const p = item.player;
-        const posText = p['ポジション'] ? ` / ${p['ポジション']}` : '';
-        return `
-                    <button type="button" class="bday-today-ribbon" data-bday-player="${escapeHtmlStr(p['選手名'])}" title="${escapeHtmlStr(p['選手名'])} (${escapeHtmlStr(p['チーム名'])}) の個人詳細を見る">
-                        ${getPlayerPhotoHtml(p, 'birthday-avatar bday-ribbon-avatar')}
-                        <span class="bday-today-ribbon-player">
-                            <span class="bday-today-ribbon-name">${escapeHtmlStr(p['選手名'])}</span>
-                            <span class="bday-today-ribbon-team">${escapeHtmlStr(p['チーム名'])}${escapeHtmlStr(posText)}</span>
-                        </span>
-                        <span class="bday-today-ribbon-right">
-                            <span class="bday-today-ribbon-badge notranslate" translate="no">${escapeHtmlStr(item.dateLabel)} TODAY</span>
-                            <span class="bday-today-ribbon-script notranslate" translate="no">Happy Birthday</span>
-                        </span>
-                    </button>
-                `;
-    }).join('')}
-        </div>
-    ` : '';
-
-    const otherChipsHtml = otherItems.length > 0 ? `
-        <div class="bday-chips-row">
-            ${renderBirthdayChipsHtml(otherItems)}
-        </div>
-    ` : '';
 
     banner.innerHTML = `
         <div class="bday-banner-head">
             <span class="bday-banner-title">${hasToday ? '本日お誕生日 ＆ 今週のバースデー' : '今週のバースデー'}</span>
             <span class="bday-banner-sub">全15チーム・前2日〜後7日 (${items.length}名)</span>
         </div>
-        ${todayRibbonsHtml}
-        ${otherChipsHtml}
+        <div class="bday-chips-row">
+            ${renderBirthdayChipsHtml(items)}
+        </div>
     `;
     banner.querySelectorAll('[data-bday-player]').forEach(btn => {
         btn.addEventListener('click', () => jumpToPlayerAcrossDivisions(btn.dataset.bdayPlayer));

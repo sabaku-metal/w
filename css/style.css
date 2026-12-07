@@ -7090,9 +7090,35 @@ body.french-casual-theme #home-birthday-banner .bday-chip:hover {
 }
 
 body.french-casual-theme #home-birthday-banner .bday-chip.is-today {
-    background: linear-gradient(135deg, #FDFAF6 0%, var(--fc-accent-soft) 100%);
-    border: 1.5px solid var(--fc-accent);
-    box-shadow: 0 2px 8px rgba(214, 54, 73, 0.14);
+    position: relative;
+    background: #FDFAF6;
+    border: 1px solid #E5C2A3;
+    box-shadow: 0 2px 6px rgba(27, 39, 66, 0.07);
+}
+
+body.french-casual-theme #home-birthday-banner .bday-chip.is-today:hover {
+    background: var(--fc-bg-subtle);
+    border-color: var(--fc-accent);
+    box-shadow: 0 4px 10px rgba(214, 54, 73, 0.14);
+}
+
+body.french-casual-theme #home-birthday-banner .bday-today-mini-ribbon {
+    position: absolute;
+    top: -12px;
+    left: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: var(--fc-font-en-script);
+    font-style: italic;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+    color: #FFFFFF;
+    background: linear-gradient(135deg, var(--fc-accent) 0%, #B8873B 100%);
+    box-shadow: 0 2px 5px rgba(214, 54, 73, 0.25);
+    pointer-events: none;
+    white-space: nowrap;
 }
 
 body.french-casual-theme #home-birthday-banner .bday-chip-name {

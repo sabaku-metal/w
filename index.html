@@ -78,7 +78,9 @@
     <!-- Plotly.js (非ブロッキングdefer読込) -->
     <script defer src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612061839">
+    <link rel="stylesheet" href="css/style.css?v=202612071346">
+    <!-- 動画シアター専用CSS -->
+    <link rel="stylesheet" href="css/video-theater.css?v=202612071346">
     <!-- Google Analytics 4 (本番環境のみ自動有効化) -->
     <script src="js/analytics.js?v=202612041003"></script>
 </head>
@@ -202,6 +204,9 @@
                 <button class="tab-btn" data-tab="tab-club">
                     記録達成クラブ
                 </button>
+                <button class="tab-btn" data-tab="tab-videos">
+                    🎬 動画シアター
+                </button>
                 <!-- [一時非表示：後日復活予定]
                 <button class="tab-btn" data-tab="tab-compare">
                     📊 分析：選手比較
@@ -255,8 +260,24 @@
                 <div id="home-quick-search-results" class="hqs-dropdown" role="listbox" hidden></div>
             </form>
 
-            <!-- 今週のバースデー（1行1列・全幅） -->
-            <section id="home-birthday-banner" class="home-birthday-banner" aria-label="今週のバースデー" hidden></section>
+            <!-- 今週のバースデー ＆ 公式動画ピックアップ (1行2列) -->
+            <div id="home-bday-video-row" class="home-bday-video-row">
+                <section id="home-birthday-banner" class="home-birthday-banner" aria-label="今週のバースデー" hidden></section>
+
+                <!-- HOME ミニ動画シアター (注目1本＋サブ3本・雑誌特集風レイアウト) -->
+                <section id="home-video-section" class="card-section home-video-section" aria-label="Wリーグ 公式動画ピックアップ">
+                    <div class="home-video-header">
+                        <div>
+                            <span class="french-kicker">Video Theater</span>
+                            <h2 class="section-title">Wリーグ 公式動画ピックアップ</h2>
+                        </div>
+                        <button type="button" id="home-video-more-btn" class="home-video-more-btn">
+                            動画シアターですべて見る →
+                        </button>
+                    </div>
+                    <div id="home-video-feature-grid" class="home-video-feature-grid" aria-live="polite"></div>
+                </section>
+            </div>
 
             <!-- おすすめの対戦カード（全15チーム）＆ 記録達成カウントダウン (1行2列) -->
             <div id="home-top-highlights-row" class="home-top-highlights-row">
@@ -1837,6 +1858,116 @@
                 </div>
             </div>
         </section>
+
+        <!-- =========================================================
+             TAB 7: 動画シアター (YouTube公式チャンネル連携・遅延読込)
+             ========================================================= -->
+        <section id="tab-videos" class="tab-panel">
+            <!-- ヘッダー＆特集ピックアップ棚 -->
+            <div class="card-section vt-hero-section">
+                <div class="section-header vt-section-header">
+                    <div>
+                        <span class="french-kicker">Official Video Theater</span>
+                        <h2 class="section-title">Wリーグ 公式動画シアター</h2>
+                    </div>
+                    <div class="vt-header-meta">
+                        <span id="vt-updated-badge" class="vt-meta-pill is-subtle" hidden></span>
+                        <a href="https://www.youtube.com/@WLEAGUE_official" target="_blank" rel="noopener noreferrer"
+                            class="vt-channel-link">公式チャンネル ↗</a>
+                    </div>
+                </div>
+
+                <!-- 特集ピックアップ棚 -->
+                <div id="vt-spotlight-wrap" class="vt-spotlight-wrap" hidden>
+                    <div class="vt-spotlight-head">
+                        <span class="vt-spotlight-label">ピックアップ特集</span>
+                        <div id="vt-spotlight-tabs" class="vt-spotlight-tabs" role="tablist" aria-label="特集切り替え">
+                            <button type="button" class="vt-spot-tab active" data-spot="latest_highlights">最新ハイライト</button>
+                            <button type="button" class="vt-spot-tab" data-spot="close_games">劇的シーン＆名勝負</button>
+                            <button type="button" class="vt-spot-tab" data-spot="popular">殿堂入り人気TOP10</button>
+                            <button type="button" class="vt-spot-tab" data-spot="shorts">1分サク見ショート</button>
+                        </div>
+                    </div>
+                    <div id="vt-popular-subtabs" class="vt-popular-subtabs" role="tablist" aria-label="人気TOP10の種別" hidden>
+                        <button type="button" class="vt-pop-subtab active" data-pop-type="regular">本編動画</button>
+                        <button type="button" class="vt-pop-subtab" data-pop-type="short">ショート</button>
+                    </div>
+                    <div class="vt-scroll-hint" aria-hidden="true">
+                        <span class="vt-scroll-hint-pill">⇄ 横にスクロールできます →</span>
+                    </div>
+                    <div id="vt-spotlight-rail" class="vt-spotlight-rail" aria-live="polite"></div>
+                </div>
+            </div>
+
+            <!-- 検索・フィルター＆一覧 -->
+            <div class="card-section vt-library-section">
+                <div class="vt-controls">
+                    <!-- カテゴリピル -->
+                    <div id="vt-category-pills" class="vt-category-pills" role="tablist" aria-label="動画カテゴリ">
+                        <button type="button" class="vt-cat-pill active" data-cat="all">すべて</button>
+                        <button type="button" class="vt-cat-pill" data-cat="highlight">ハイライト</button>
+                        <button type="button" class="vt-cat-pill" data-cat="interview">インタビュー</button>
+                        <button type="button" class="vt-cat-pill" data-cat="play_pickup">好プレー</button>
+                        <button type="button" class="vt-cat-pill" data-cat="short">1分ショート</button>
+                        <button type="button" class="vt-cat-pill" data-cat="other">企画・その他</button>
+                    </div>
+
+                    <!-- 詳細フィルター行 -->
+                    <div class="vt-filter-row">
+                        <div class="vt-search-box">
+                            <input type="search" id="vt-search-input" class="vt-search-input"
+                                placeholder="選手名・チーム名・キーワードで検索（例：町田、ルーキー）" aria-label="動画検索">
+                            <button type="button" id="vt-search-clear" class="vt-search-clear" aria-label="検索をクリア"
+                                hidden>×</button>
+                        </div>
+                        <select id="vt-team-select" class="vt-select" aria-label="チーム絞り込み">
+                            <option value="all">すべてのチーム</option>
+                        </select>
+                        <select id="vt-year-select" class="vt-select" aria-label="公開年絞り込み">
+                            <option value="all">全期間（アーカイブ含む）</option>
+                        </select>
+                        <select id="vt-sort-select" class="vt-select" aria-label="並び替え">
+                            <option value="newest">新着順</option>
+                            <option value="views">再生回数が多い順</option>
+                            <option value="shortest">再生時間が短い順</option>
+                            <option value="longest">再生時間が長い順</option>
+                        </select>
+                    </div>
+
+                    <!-- クイックトグル＆人気選手ショートカット -->
+                    <div class="vt-subfilter-row">
+                        <div class="vt-toggles">
+                            <label class="vt-toggle-chip">
+                                <input type="checkbox" id="vt-close-only">
+                                <span>劇的シーン＆名勝負のみ</span>
+                            </label>
+                            <label class="vt-toggle-chip">
+                                <input type="checkbox" id="vt-player-only">
+                                <span>選手タグありのみ</span>
+                            </label>
+                        </div>
+                        <div id="vt-hot-players" class="vt-hot-players" aria-label="登場数が多い選手"></div>
+                    </div>
+
+                    <!-- 結果サマリー＆リセット -->
+                    <div class="vt-status-bar">
+                        <span id="vt-result-count" class="vt-result-count">動画データを読み込みます...</span>
+                        <button type="button" id="vt-reset-btn" class="vt-reset-btn" hidden>条件をリセット</button>
+                    </div>
+                </div>
+
+                <!-- ローディング／エラー状態 -->
+                <div id="vt-state-box" class="vt-state-box" hidden></div>
+
+                <!-- 動画カードグリッド -->
+                <div id="vt-video-grid" class="vt-video-grid"></div>
+
+                <!-- もっと見る -->
+                <div id="vt-more-wrap" class="vt-more-wrap" hidden>
+                    <button type="button" id="vt-more-btn" class="vt-more-btn">もっと見る</button>
+                </div>
+            </div>
+        </section>
         <noscript>
             <section class="card-section" style="margin-top: 20px;">
                 <h2>Wリーグ 観戦＆データガイド｜ファンサイト（2026-27シーズン）</h2>
@@ -2375,6 +2506,31 @@
         </div>
     </div>
 
+    <!-- 動画シアター サイト内再生モーダル -->
+    <div id="vt-player-modal" class="vt-modal" role="dialog" aria-modal="true" aria-labelledby="vt-modal-title" hidden>
+        <div class="vt-modal-backdrop" data-vt-close="true"></div>
+        <div class="vt-modal-dialog">
+            <div class="vt-modal-header">
+                <div class="vt-modal-badges" id="vt-modal-badges"></div>
+                <button type="button" id="vt-modal-close" class="vt-modal-close" aria-label="閉じる">×</button>
+            </div>
+            <div class="vt-modal-player-wrap">
+                <iframe id="vt-modal-iframe" class="vt-modal-iframe" src="" title="YouTube 動画プレーヤー"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            <div class="vt-modal-body">
+                <h3 id="vt-modal-title" class="vt-modal-title"></h3>
+                <div id="vt-modal-meta" class="vt-modal-meta"></div>
+                <div id="vt-modal-tags" class="vt-modal-tags"></div>
+                <div class="vt-modal-actions">
+                    <a id="vt-modal-yt-link" href="#" target="_blank" rel="noopener noreferrer"
+                        class="vt-modal-yt-link">YouTubeで直接開く ↗</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ページトップへ戻るフローティングボタン (レスポンシブ用) -->
     <button type="button" id="back-to-top-btn" class="back-to-top-btn" aria-label="ページトップへ戻る" title="ページトップへ戻る">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6"
@@ -2388,7 +2544,9 @@
     <!-- Google翻訳用非表示コンテナ (EN選択時のみオンデマンド初期化) -->
     <div id="google_translate_element" class="gt-hidden-host" aria-hidden="true"></div>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612061839"></script>
+    <script src="js/main.js?v=202612071346"></script>
+    <!-- 動画シアター専用JS (タブ表示時に遅延フェッチ) -->
+    <script src="js/video-theater.js?v=202612071346"></script>
 </body>
 
 </html>
