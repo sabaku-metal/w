@@ -607,7 +607,7 @@
         }
 
         const embedBase = v.embed_url || `https://www.youtube.com/embed/${encodeURIComponent(v.video_id)}`;
-        iframe.src = `${embedBase}?autoplay=1&rel=0`;
+        iframe.src = `${embedBase}?autoplay=1&rel=0&cc_load_policy=0&hl=ja`;
         modal.hidden = false;
         document.body.classList.add('vt-modal-open');
     }

@@ -8,6 +8,7 @@ __pycache__/
 # ローカル集計用Pythonスクリプト・自動更新スクリプト・レポート・未使用画像（Web公開不要）
 *.py
 !.github/scripts/fetch_w_news.py
+!.github/scripts/fetch_youtube_videos.py
 update_and_push.sh
 update_and_push.log
 pbp_reports/
