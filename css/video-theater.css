@@ -1220,3 +1220,130 @@ body.french-casual-theme #home-video-section .home-video-header .section-title::
         padding: 10px;
     }
 }
+
+/* -------------------------------------------------------------------------
+   文字サイズ変更機能（S / M / L）との連動
+   - S (.font-size-small): ベースCSS（コンパクト）
+   - M (:not(.font-size-small)): 標準サイズ
+   - L (.font-size-large): 大きめサイズ
+   ------------------------------------------------------------------------- */
+body.french-casual-theme:not(.font-size-small) #home-video-section .home-video-header .french-kicker {
+    font-size: 18.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-video-section .home-video-header .section-title {
+    font-size: 17.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-video-section .home-video-more-btn {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-video-section .hv-main-title {
+    font-size: 15px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-video-section .hv-main-meta {
+    font-size: 13px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-video-section .hv-sub-title {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-video-section .hv-sub-meta {
+    font-size: 12.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-video-section .vt-chip-team,
+body.french-casual-theme:not(.font-size-small) #home-video-section .vt-chip-player,
+body.french-casual-theme:not(.font-size-small) #tab-videos .vt-chip-team,
+body.french-casual-theme:not(.font-size-small) #tab-videos .vt-chip-player {
+    font-size: 12.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #home-video-section .vt-badge-cat,
+body.french-casual-theme:not(.font-size-small) #home-video-section .hv-pick-badge,
+body.french-casual-theme:not(.font-size-small) #home-video-section .vt-thumb-dur {
+    font-size: 11.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #tab-videos .vt-card-title {
+    font-size: 15.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #tab-videos .vt-spot-title {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme:not(.font-size-small) #tab-videos .vt-card-meta,
+body.french-casual-theme:not(.font-size-small) #tab-videos .vt-spot-meta {
+    font-size: 13px;
+}
+
+body.french-casual-theme:not(.font-size-small) #tab-videos .vt-cat-pill,
+body.french-casual-theme:not(.font-size-small) #tab-videos .vt-spot-tab,
+body.french-casual-theme:not(.font-size-small) #tab-videos .vt-channel-link {
+    font-size: 13.5px;
+}
+
+/* Lサイズ (.font-size-large) */
+body.french-casual-theme.font-size-large #home-video-section .home-video-header .french-kicker {
+    font-size: 21px;
+}
+
+body.french-casual-theme.font-size-large #home-video-section .home-video-header .section-title {
+    font-size: 20px;
+}
+
+body.french-casual-theme.font-size-large #home-video-section .home-video-more-btn {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large #home-video-section .hv-main-title {
+    font-size: 17px;
+}
+
+body.french-casual-theme.font-size-large #home-video-section .hv-main-meta {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large #home-video-section .hv-sub-title {
+    font-size: 15px;
+}
+
+body.french-casual-theme.font-size-large #home-video-section .hv-sub-meta {
+    font-size: 13.5px;
+}
+
+body.french-casual-theme.font-size-large #home-video-section .vt-chip-team,
+body.french-casual-theme.font-size-large #home-video-section .vt-chip-player,
+body.french-casual-theme.font-size-large #tab-videos .vt-chip-team,
+body.french-casual-theme.font-size-large #tab-videos .vt-chip-player {
+    font-size: 14px;
+}
+
+body.french-casual-theme.font-size-large #home-video-section .vt-badge-cat,
+body.french-casual-theme.font-size-large #home-video-section .hv-pick-badge,
+body.french-casual-theme.font-size-large #home-video-section .vt-thumb-dur {
+    font-size: 12.5px;
+}
+
+body.french-casual-theme.font-size-large #tab-videos .vt-card-title {
+    font-size: 17.5px;
+}
+
+body.french-casual-theme.font-size-large #tab-videos .vt-spot-title {
+    font-size: 16px;
+}
+
+body.french-casual-theme.font-size-large #tab-videos .vt-card-meta,
+body.french-casual-theme.font-size-large #tab-videos .vt-spot-meta {
+    font-size: 14.5px;
+}
+
+body.french-casual-theme.font-size-large #tab-videos .vt-cat-pill,
+body.french-casual-theme.font-size-large #tab-videos .vt-spot-tab,
+body.french-casual-theme.font-size-large #tab-videos .vt-channel-link {
+    font-size: 15px;
+}
