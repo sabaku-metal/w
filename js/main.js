@@ -787,7 +787,8 @@ function getNearbyBirthdayPlayers(playersList, minDays = -2, maxDays = 7, refDat
     return results;
 }
 
-function renderBirthdayChipsHtml(items, extraSet) {
+function renderBirthdayChipsHtml(items, extraSet, opts = {}) {
+    const isCompact = Boolean(opts && opts.compact);
     return items.map(item => {
         const p = item.player;
         const nick = getTeamNickname(p['チーム名']);
@@ -795,23 +796,128 @@ function renderBirthdayChipsHtml(items, extraSet) {
             ? 'bday-status-badge is-today'
             : (item.diffDays > 0 ? 'bday-status-badge is-upcoming' : 'bday-status-badge is-recent');
         const extraCls = extraSet && extraSet.has(item) ? ' is-bday-extra' : '';
+        const miniRibbon = (!isCompact && item.isToday)
+            ? '<span class="bday-today-mini-ribbon notranslate" translate="no">Happy Birthday</span>'
+            : '';
+        const statusText = item.isToday
+            ? `${isCompact ? '★ ' : ''}${item.dateLabel} TODAY`
+            : `${item.dateLabel}<span class="bday-status-sub"> (${item.statusLabel})</span>`;
         return `
             <button type="button" class="bday-chip ${item.isToday ? 'is-today' : ''}${extraCls}" data-bday-player="${escapeHtmlStr(p['選手名'])}" title="${escapeHtmlStr(p['選手名'])} (${escapeHtmlStr(p['チーム名'])}) の個人詳細を見る">
-                ${item.isToday ? '<span class="bday-today-mini-ribbon notranslate" translate="no">Happy Birthday</span>' : ''}
+                ${miniRibbon}
                 ${getPlayerPhotoHtml(p, 'birthday-avatar')}
                 <span class="bday-chip-name">${escapeHtmlStr(p['選手名'])}</span>
                 <span class="bday-chip-team">${escapeHtmlStr(nick)}</span>
-                <span class="${badgeCls}">${item.isToday ? `${item.dateLabel} TODAY` : `${item.dateLabel} (${item.statusLabel})`}</span>
+                <span class="${badgeCls}">${statusText}</span>
             </button>
         `;
     }).join('');
 }
 
 let BIRTHDAY_EXPANDED = false;
+let BIRTHDAY_TICKER_TIMER = null;
+let BIRTHDAY_TICKER_PAUSED = false;
+let BIRTHDAY_TICKER_HOVER_WIRED = false;
+let BIRTHDAY_ALL_ITEMS = [];
+let BIRTHDAY_MODAL_WIRED = false;
+
+function closeBirthdayListModal() {
+    const modal = document.getElementById('birthday-list-modal');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+}
+
+function wireBirthdayListModalOnce() {
+    if (BIRTHDAY_MODAL_WIRED) return;
+    const modal = document.getElementById('birthday-list-modal');
+    const closeBtn = document.getElementById('close-bday-modal-btn');
+    if (!modal) return;
+    BIRTHDAY_MODAL_WIRED = true;
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeBirthdayListModal);
+    }
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeBirthdayListModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) {
+            closeBirthdayListModal();
+        }
+    });
+}
+
+function openBirthdayListModal(items) {
+    wireBirthdayListModalOnce();
+    const modal = document.getElementById('birthday-list-modal');
+    const body = document.getElementById('bday-modal-body');
+    if (!modal || !body) return;
+
+    const list = Array.isArray(items) && items.length > 0 ? items : BIRTHDAY_ALL_ITEMS;
+    const todayItems = list.filter(x => x.isToday);
+    const nearItems = list.filter(x => !x.isToday && Math.abs(x.diffDays) <= 3);
+    const otherItems = list.filter(x => Math.abs(x.diffDays) > 3);
+
+    const renderGroup = (title, groupItems, isTodayGroup = false) => {
+        if (!groupItems.length) return '';
+        const cards = groupItems.map(item => {
+            const p = item.player;
+            const nick = getTeamNickname(p['チーム名']);
+            const badgeCls = item.isToday
+                ? 'bday-status-badge is-today'
+                : (item.diffDays > 0 ? 'bday-status-badge is-upcoming' : 'bday-status-badge is-recent');
+            const statusText = item.isToday
+                ? `★ ${item.dateLabel} TODAY`
+                : `${item.dateLabel} (${item.statusLabel})`;
+            return `
+                <button type="button" class="bday-modal-card${item.isToday ? ' is-today' : ''}" data-bday-player="${escapeHtmlStr(p['選手名'])}">
+                    ${getPlayerPhotoHtml(p, 'birthday-avatar')}
+                    <span class="bday-modal-card-info">
+                        <span class="bday-modal-card-name">${escapeHtmlStr(p['選手名'])}</span>
+                        <span class="bday-modal-card-team">${escapeHtmlStr(nick)}</span>
+                    </span>
+                    <span class="${badgeCls}">${statusText}</span>
+                </button>
+            `;
+        }).join('');
+        return `
+            <div class="bday-modal-group${isTodayGroup ? ' is-today-group' : ''}">
+                <div class="bday-modal-group-head">
+                    <span class="bday-modal-group-title">${title}</span>
+                    <span class="bday-modal-group-count">${groupItems.length}名</span>
+                </div>
+                <div class="bday-modal-grid">${cards}</div>
+            </div>
+        `;
+    };
+
+    body.innerHTML = `
+        ${renderGroup('本日お誕生日', todayItems, true)}
+        ${renderGroup('直近3日以内', nearItems)}
+        ${renderGroup('今週のバースデー（4〜7日後）', otherItems)}
+    `;
+
+    body.querySelectorAll('[data-bday-player]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            closeBirthdayListModal();
+            jumpToPlayerAcrossDivisions(btn.dataset.bdayPlayer);
+        });
+    });
+
+    closeMobileNavAccordion();
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+}
 
 function renderHomeBirthdayBanner() {
     const banner = document.getElementById('home-birthday-banner');
     if (!banner) return;
+
+    if (BIRTHDAY_TICKER_TIMER) {
+        clearInterval(BIRTHDAY_TICKER_TIMER);
+        BIRTHDAY_TICKER_TIMER = null;
+    }
 
     const allPlayers = [
         ...(APP_STATE.bundle?.premier?.players || []),
@@ -819,6 +925,8 @@ function renderHomeBirthdayBanner() {
         ...APP_STATE.players
     ];
     const items = getNearbyBirthdayPlayers(allPlayers, -2, 7);
+    BIRTHDAY_ALL_ITEMS = items;
+
     if (items.length === 0) {
         banner.hidden = true;
         banner.classList.remove('has-today-celebration');
@@ -831,35 +939,78 @@ function renderHomeBirthdayBanner() {
     banner.hidden = false;
     banner.classList.toggle('has-today-celebration', hasToday);
 
-    // 縦積み表示（1120px以下）では本日〜後4日以内を初期表示、PC横並び時はCSSで全員表示
-    const nearItems = items.filter(x => x.diffDays >= 0 && x.diffDays <= 4);
-    const initialSet = new Set(nearItems.length > 0 ? nearItems : items.slice(0, 2));
-    const extraSet = new Set(items.filter(x => !initialSet.has(x)));
-    const hiddenCount = extraSet.size;
-    const moreBtnHtml = hiddenCount > 0
-        ? `<button type="button" class="bday-toggle-btn" id="bday-toggle-more-btn">${BIRTHDAY_EXPANDED ? '折りたたむ' : `他 ${hiddenCount}名を見る →`}</button>`
+    // アニメーションティッカー対象：直近3日以内（前2日〜当日〜後3日）。該当0名時は最も近い1名を表示
+    const near3Days = items.filter(x => Math.abs(x.diffDays) <= 3);
+    const tickerItems = near3Days.length > 0 ? near3Days : items.slice(0, 1);
+
+    // モーダルボタン（「一覧(○)」）：対象が2名以上いる場合に全対象人数を表示
+    const moreBtnHtml = items.length > 1
+        ? `<button type="button" id="bday-open-modal-btn" class="bday-more-modal-btn" aria-haspopup="dialog" aria-controls="birthday-list-modal">一覧(${items.length})</button>`
         : '';
 
     banner.innerHTML = `
-        <div class="bday-banner-head">
-            <span class="bday-banner-title">${hasToday ? '本日お誕生日 ＆ 今週のバースデー' : '今週のバースデー'}</span>
-            <span class="bday-banner-sub">全15チーム・前2日〜後7日 (${items.length}名)</span>
-            ${moreBtnHtml}
+        <div class="bday-bar-label">
+            <span class="bday-bar-kicker notranslate" translate="no"><span class="bday-kicker-prefix">Happy </span>Birthday</span>
+            <span class="bday-bar-sep" aria-hidden="true"></span>
         </div>
-        <div class="bday-chips-row${BIRTHDAY_EXPANDED ? ' is-expanded' : ''}">
-            ${renderBirthdayChipsHtml(items, extraSet)}
-        </div>
+        <div class="bday-ticker-stage" aria-live="polite"></div>
+        ${moreBtnHtml}
     `;
-    const toggleBtn = document.getElementById('bday-toggle-more-btn');
-    if (toggleBtn) {
-        toggleBtn.addEventListener('click', () => {
-            BIRTHDAY_EXPANDED = !BIRTHDAY_EXPANDED;
-            renderHomeBirthdayBanner();
-        });
+
+    const stage = banner.querySelector('.bday-ticker-stage');
+    const buildTickerChip = (item) => {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = renderBirthdayChipsHtml([item], null, { compact: true }).trim();
+        const chip = wrap.firstElementChild;
+        if (chip) {
+            chip.classList.add('bday-ticker-item', 'is-entering');
+            chip.addEventListener('click', () => jumpToPlayerAcrossDivisions(item.player['選手名']));
+        }
+        return chip;
+    };
+
+    let currentIdx = 0;
+    const mountItem = (idx) => {
+        if (!stage) return;
+        const item = tickerItems[idx];
+        if (!item) return;
+        const chip = buildTickerChip(item);
+        if (!chip) return;
+        stage.innerHTML = '';
+        stage.appendChild(chip);
+    };
+
+    mountItem(0);
+
+    if (tickerItems.length > 1 && stage) {
+        if (!BIRTHDAY_TICKER_HOVER_WIRED) {
+            BIRTHDAY_TICKER_HOVER_WIRED = true;
+            banner.addEventListener('mouseenter', () => { BIRTHDAY_TICKER_PAUSED = true; });
+            banner.addEventListener('mouseleave', () => { BIRTHDAY_TICKER_PAUSED = false; });
+            banner.addEventListener('focusin', () => { BIRTHDAY_TICKER_PAUSED = true; });
+            banner.addEventListener('focusout', () => { BIRTHDAY_TICKER_PAUSED = false; });
+        }
+
+        BIRTHDAY_TICKER_TIMER = setInterval(() => {
+            if (BIRTHDAY_TICKER_PAUSED || document.hidden || !stage.isConnected) return;
+            const currentEl = stage.querySelector('.bday-ticker-item');
+            if (currentEl) {
+                currentEl.classList.remove('is-entering');
+                currentEl.classList.add('is-leaving');
+            }
+            setTimeout(() => {
+                if (!stage.isConnected) return;
+                currentIdx = (currentIdx + 1) % tickerItems.length;
+                mountItem(currentIdx);
+            }, 580);
+        }, 4800);
     }
-    banner.querySelectorAll('[data-bday-player]').forEach(btn => {
-        btn.addEventListener('click', () => jumpToPlayerAcrossDivisions(btn.dataset.bdayPlayer));
-    });
+
+    const openModalBtn = document.getElementById('bday-open-modal-btn');
+    if (openModalBtn) {
+        openModalBtn.addEventListener('click', () => openBirthdayListModal(items));
+    }
+
     syncHomeTopHighlightsLayout();
 }
 

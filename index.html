@@ -78,11 +78,11 @@
     <!-- Plotly.js (非ブロッキングdefer読込) -->
     <script defer src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612090730">
+    <link rel="stylesheet" href="css/style.css?v=202612090822">
     <!-- 動画シアター専用CSS -->
     <link rel="stylesheet" href="css/video-theater.css?v=202612081442">
     <!-- 今日のバスケ1分ルール専用CSS -->
-    <link rel="stylesheet" href="css/rule-quiz.css?v=202612082116">
+    <link rel="stylesheet" href="css/rule-quiz.css?v=202612090740">
     <!-- Google Analytics 4 (本番環境のみ自動有効化) -->
     <script src="js/analytics.js?v=202612041003"></script>
 </head>
@@ -243,33 +243,34 @@
              TAB 0: HOME ダッシュボード
              ========================================================= -->
         <section id="tab-home" class="tab-panel active">
-            <!-- HOME クイック選手検索バー（プレミア＆フューチャー全208選手対応） -->
-            <form id="home-quick-search" class="home-quick-search" role="search" autocomplete="off">
-                <div class="hqs-box">
-                    <span class="hqs-kicker">Quick Search</span>
-                    <div class="hqs-input-wrap">
-                        <svg class="hqs-icon" viewBox="0 0 24 24" width="16" height="16" fill="none"
-                            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
-                            aria-hidden="true">
-                            <circle cx="11" cy="11" r="7"></circle>
-                            <path d="m20 20-3.5-3.5"></path>
-                        </svg>
-                        <input type="text" id="home-quick-search-input" class="hqs-input"
-                            placeholder="気になる選手をすぐ検索（選手名・コートネーム・チーム・出身校… 例: 町田 / 富士通 / 桜花）" aria-label="選手をクイック検索"
-                            aria-autocomplete="list" aria-controls="home-quick-search-results">
-                        <button type="button" id="home-quick-search-clear" class="hqs-clear" aria-label="検索語をクリア"
-                            hidden>&times;</button>
+            <!-- 今週のバースデー ＆ HOME クイック選手検索バー (スマホ以外: 3:2 横並び / スマホ: 縦並び) -->
+            <div id="home-top-utility-row" class="home-top-utility-row">
+                <!-- 今週のバースデー (1行アニメーションティッカー) -->
+                <section id="home-birthday-banner" class="home-birthday-banner bday-ticker-bar" aria-label="今週のバースデー" hidden></section>
+
+                <form id="home-quick-search" class="home-quick-search" role="search" autocomplete="off">
+                    <div class="hqs-box">
+                        <span class="hqs-kicker">Quick Search</span>
+                        <div class="hqs-input-wrap">
+                            <svg class="hqs-icon" viewBox="0 0 24 24" width="16" height="16" fill="none"
+                                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                                aria-hidden="true">
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <path d="m20 20-3.5-3.5"></path>
+                            </svg>
+                            <input type="text" id="home-quick-search-input" class="hqs-input"
+                                placeholder="気になる選手をすぐ検索" aria-label="選手をクイック検索"
+                                aria-autocomplete="list" aria-controls="home-quick-search-results">
+                            <button type="button" id="home-quick-search-clear" class="hqs-clear" aria-label="検索語をクリア"
+                                hidden>&times;</button>
+                        </div>
                     </div>
-                </div>
-                <div id="home-quick-search-results" class="hqs-dropdown" role="listbox" hidden></div>
-            </form>
+                    <div id="home-quick-search-results" class="hqs-dropdown" role="listbox" hidden></div>
+                </form>
+            </div>
 
-            <!-- 今週のバースデー ＆ 今日のバスケ1分ルール (PC: 1行2列) -->
-            <div id="home-bday-video-row" class="home-bday-video-row">
-                <section id="home-birthday-banner" class="home-birthday-banner" aria-label="今週のバースデー" hidden></section>
-
-                <!-- 今日のバスケ1分ルール（省スペース・ティーザー2.5D） -->
-                <section id="home-rule-teaser" class="home-rule-teaser" aria-label="今日のバスケ1分ルール" hidden>
+            <!-- 今日のバスケ1分ルール（省スペース・ティーザー2.5D） -->
+            <section id="home-rule-teaser" class="home-rule-teaser" aria-label="今日のバスケ1分ルール" hidden>
                     <div class="rt-head">
                         <div class="rt-head-left">
                             <span class="french-kicker">Daily Rule · 3 Picks</span>
@@ -322,7 +323,6 @@
 
                     <p class="rt-credit-note">※ JBA（日本バスケットボール協会）「バスケットボール競技規則」を参考に作成しています。</p>
                 </section>
-            </div>
 
             <!-- HOME ミニ動画シアター (全幅) -->
             <section id="home-video-section" class="card-section home-video-section" aria-label="Wリーグ 公式動画ピックアップ">
@@ -2553,6 +2553,23 @@
     </div>
 
     <!-- =========================================================
+         今週のバースデー 一覧モーダル
+         ========================================================= -->
+    <div id="birthday-list-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content bday-modal-content" role="dialog" aria-modal="true"
+            aria-labelledby="bday-modal-title">
+            <div class="modal-header">
+                <div class="modal-title-stack">
+                    <span class="french-kicker">Happy Birthday</span>
+                    <h2 id="bday-modal-title">今週のバースデー選手一覧</h2>
+                </div>
+                <button type="button" id="close-bday-modal-btn" class="modal-close-btn" aria-label="閉じる">&times;</button>
+            </div>
+            <div id="bday-modal-body" class="modal-body bday-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================
          管理人からのメッセージモーダル
          ========================================================= -->
     <div id="admin-msg-modal" class="modal-overlay" aria-hidden="true">
@@ -2993,7 +3010,7 @@
     <!-- Google翻訳用非表示コンテナ (EN選択時のみオンデマンド初期化) -->
     <div id="google_translate_element" class="gt-hidden-host" aria-hidden="true"></div>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612090730"></script>
+    <script src="js/main.js?v=202612090822"></script>
     <!-- 動画シアター専用JS (タブ表示時に遅延フェッチ) -->
     <script src="js/video-theater.js?v=202612081410"></script>
     <!-- 今日のバスケ1分ルール専用JS -->

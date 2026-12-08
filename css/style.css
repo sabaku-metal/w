@@ -12195,3 +12195,571 @@ body.french-casual-theme.font-size-large #matchup-overview-box .matchup-team-nic
 body.french-casual-theme.font-size-large #matchup-overview-box .matchup-kpi-pill { font-size: 14.5px; }
 body.french-casual-theme.font-size-large #matchup-overview-box .matchup-sub-title { font-size: 15.5px; }
 body.french-casual-theme.font-size-large #matchup-overview-box .matchup-sched-chip { font-size: 15px; }
+
+/* =========================================================================
+   HOME 今週のバースデー ＆ クイック選手検索（スマホ以外: 3:2 横並び / スマホ: 縦並び）
+   ========================================================================= */
+body.french-casual-theme .home-top-utility-row {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 14px;
+}
+
+body.french-casual-theme .home-top-utility-row:has(> #home-birthday-banner[hidden]) {
+    grid-template-columns: 1fr;
+}
+
+body.french-casual-theme .home-top-utility-row .home-quick-search {
+    margin-bottom: 0;
+    display: flex;
+    min-width: 0;
+}
+
+body.french-casual-theme .home-top-utility-row .hqs-box {
+    width: 100%;
+    height: 100%;
+}
+
+/* =========================================================================
+   HOME 今週のバースデー：1行スタイリッシュ・フレンチカジュアル・ティッカーバー
+   ========================================================================= */
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 15px;
+    margin-bottom: 0;
+    min-width: 0;
+    height: 100%;
+    background: #FDFAF6;
+    border: 1px solid var(--fc-border);
+    border-top: 1px solid var(--fc-border);
+    border-left: 1px solid var(--fc-border);
+    border-radius: 10px;
+    box-shadow: var(--fc-shadow-card);
+    position: relative;
+    overflow: hidden;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    width: 6px;
+    height: auto;
+    border-bottom: none;
+    background: linear-gradient(90deg,
+            var(--fc-primary) 0px,
+            var(--fc-primary) 3px,
+            #FDFAF6 3px,
+            #FDFAF6 4px,
+            var(--fc-accent) 4px,
+            var(--fc-accent) 6px);
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar.has-today-celebration {
+    padding: 6px 12px 6px 15px;
+    background: linear-gradient(90deg, #FFF3F4 0%, #FDFAF6 40%, #FDFAF6 100%);
+    border: 1px solid #EBC4CA;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar.has-today-celebration::before {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    width: 6px;
+    height: auto;
+    border-bottom: none;
+    background: repeating-linear-gradient(-45deg,
+            var(--fc-accent) 0px,
+            var(--fc-accent) 4px,
+            #FAF5EB 4px,
+            #FAF5EB 8px);
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-bar-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-bar-kicker {
+    font-family: var(--fc-font-en-script);
+    font-style: italic;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--fc-accent);
+    line-height: 1;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-bar-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--fc-primary-border);
+    flex-shrink: 0;
+}
+
+/* 1人分アニメーション表示ステージ */
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-ticker-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    min-height: 34px;
+}
+
+/* 案1：横シルク・リビール（シャンパン光沢シマーは誕生日当日のカードのみ） */
+@keyframes bdayTickerIn {
+    0% {
+        opacity: 0;
+        transform: translateX(12px);
+        clip-path: inset(0 100% 0 0 round 999px);
+    }
+    35% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+        clip-path: inset(0 0% 0 0 round 999px);
+    }
+}
+
+@keyframes bdayTickerOut {
+    0% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+}
+
+@keyframes bdaySilkSheen {
+    0% {
+        transform: translateX(-140%) skewX(-22deg);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.78;
+    }
+    100% {
+        transform: translateX(240%) skewX(-22deg);
+        opacity: 0;
+    }
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+    padding: 3px 9px 3px 4px;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 1.25;
+    background: #FAF7F2;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-ink);
+    box-shadow: 0 1px 2px rgba(27, 39, 66, 0.04);
+    touch-action: manipulation;
+    will-change: opacity, transform, clip-path;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item.is-today::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 44%;
+    background: linear-gradient(90deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 250, 240, 0.78) 50%,
+            rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+    opacity: 0;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item.is-entering {
+    animation: bdayTickerIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item.is-today.is-entering::after {
+    animation: bdaySilkSheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item.is-leaving {
+    animation: bdayTickerOut 0.62s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item:hover {
+    background: #FFFFFF;
+    border-color: var(--fc-primary);
+    box-shadow: 0 3px 8px rgba(27, 39, 66, 0.1);
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item.is-today {
+    background: linear-gradient(90deg, #FFF1F2 0%, #FDFAF6 100%);
+    border-color: #E7A8B1;
+    box-shadow: 0 1px 4px rgba(214, 54, 73, 0.1);
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item.is-today:hover {
+    border-color: var(--fc-accent);
+    box-shadow: 0 3px 9px rgba(214, 54, 73, 0.18);
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip-team {
+    flex-shrink: 0;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .birthday-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--fc-primary-border);
+    flex-shrink: 0;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.is-today .birthday-avatar {
+    border-color: var(--fc-accent);
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-status-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    line-height: 1.35;
+    flex-shrink: 0;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-status-badge.is-today {
+    background: linear-gradient(135deg, var(--fc-accent) 0%, #B02537 100%);
+    color: #FFFFFF;
+    font-family: var(--fc-font-en-ui);
+    letter-spacing: 0.05em;
+    padding: 2px 8px 1px;
+}
+
+/* 「他(○人)を見る」モーダル起動ボタン */
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-more-modal-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+    background: #FDFAF6;
+    border: 1px solid var(--fc-primary-border);
+    color: var(--fc-primary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-more-modal-btn:hover {
+    background: var(--fc-primary);
+    border-color: var(--fc-primary);
+    color: #FFFFFF;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar.has-today-celebration .bday-more-modal-btn {
+    border-color: #E7A8B1;
+    color: #B02537;
+}
+
+body.french-casual-theme #home-birthday-banner.bday-ticker-bar.has-today-celebration .bday-more-modal-btn:hover {
+    background: var(--fc-accent);
+    border-color: var(--fc-accent);
+    color: #FFFFFF;
+}
+
+/* 今週のバースデー 一覧モーダル（フレンチカジュアル） */
+body.french-casual-theme .bday-modal-content {
+    max-width: 680px;
+}
+
+body.french-casual-theme .bday-modal-content .modal-close-btn {
+    flex-shrink: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+}
+
+body.french-casual-theme .bday-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+body.french-casual-theme .bday-modal-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+body.french-casual-theme .bday-modal-group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--fc-border);
+}
+
+body.french-casual-theme .bday-modal-group-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--fc-ink);
+}
+
+body.french-casual-theme .bday-modal-group-title::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 14px;
+    background: linear-gradient(90deg,
+            var(--fc-primary) 0px,
+            var(--fc-primary) 2.5px,
+            transparent 2.5px,
+            transparent 4px,
+            var(--fc-accent) 4px,
+            var(--fc-accent) 6px);
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .bday-modal-group.is-today-group .bday-modal-group-title {
+    color: #B02537;
+}
+
+body.french-casual-theme .bday-modal-group-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--fc-primary);
+    background: var(--fc-primary-soft);
+    border: 1px solid var(--fc-primary-border);
+    padding: 1px 8px;
+    border-radius: 999px;
+}
+
+body.french-casual-theme .bday-modal-group.is-today-group .bday-modal-group-count {
+    color: #B02537;
+    background: #FFF1F2;
+    border-color: #F2BCC3;
+}
+
+body.french-casual-theme .bday-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 8px;
+}
+
+body.french-casual-theme .bday-modal-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: #FDFAF6;
+    border: 1px solid var(--fc-primary-border);
+    font-family: inherit;
+    color: var(--fc-ink);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+body.french-casual-theme .bday-modal-card:hover {
+    background: var(--fc-bg-subtle);
+    border-color: var(--fc-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(27, 39, 66, 0.1);
+}
+
+body.french-casual-theme .bday-modal-card.is-today {
+    background: linear-gradient(90deg, #FFF1F2 0%, #FDFAF6 100%);
+    border-color: #E7A8B1;
+}
+
+body.french-casual-theme .bday-modal-card.is-today:hover {
+    border-color: var(--fc-accent);
+    box-shadow: 0 4px 10px rgba(214, 54, 73, 0.16);
+}
+
+body.french-casual-theme .bday-modal-card .birthday-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--fc-primary-border);
+    flex-shrink: 0;
+}
+
+body.french-casual-theme .bday-modal-card.is-today .birthday-avatar {
+    border-color: var(--fc-accent);
+}
+
+body.french-casual-theme .bday-modal-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1;
+}
+
+body.french-casual-theme .bday-modal-card-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--fc-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.french-casual-theme .bday-modal-card-team {
+    font-size: 11.5px;
+    color: var(--fc-ink-muted);
+}
+
+body.french-casual-theme .bday-modal-card .bday-status-badge {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+body.french-casual-theme .bday-modal-card .bday-status-badge.is-today {
+    background: linear-gradient(135deg, var(--fc-accent) 0%, #B02537 100%);
+    color: #FFFFFF;
+    font-family: var(--fc-font-en-ui);
+    letter-spacing: 0.05em;
+}
+
+body.french-casual-theme .bday-modal-card .bday-status-badge.is-upcoming {
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+    border: 1px solid var(--fc-primary-border);
+}
+
+body.french-casual-theme .bday-modal-card .bday-status-badge.is-recent {
+    background: var(--fc-bg-subtle);
+    color: var(--fc-ink-muted);
+    border: 1px solid var(--fc-border);
+}
+
+/* 文字サイズ M / L 連動（1行ティッカーバーの比率を保つ） */
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner.bday-ticker-bar .bday-bar-kicker { font-size: 16.5px; }
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item { font-size: 12.5px; }
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner.bday-ticker-bar .bday-chip-team,
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner.bday-ticker-bar .bday-status-badge,
+body.french-casual-theme:not(.font-size-small) #home-birthday-banner.bday-ticker-bar .bday-more-modal-btn { font-size: 11px; }
+
+body.french-casual-theme.font-size-large #home-birthday-banner.bday-ticker-bar .bday-bar-kicker { font-size: 18px; }
+body.french-casual-theme.font-size-large #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item { font-size: 13.5px; padding: 3px 10px 3px 4px; }
+body.french-casual-theme.font-size-large #home-birthday-banner.bday-ticker-bar .bday-chip-team,
+body.french-casual-theme.font-size-large #home-birthday-banner.bday-ticker-bar .bday-status-badge,
+body.french-casual-theme.font-size-large #home-birthday-banner.bday-ticker-bar .bday-more-modal-btn { font-size: 12px; }
+
+@media (max-width: 960px) and (min-width: 641px) {
+    body.french-casual-theme .home-top-utility-row {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 10px;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-bar-kicker {
+        font-size: 14.5px;
+    }
+}
+
+@media (max-width: 860px) {
+    body.french-casual-theme .home-rule-teaser {
+        margin-bottom: 12px;
+    }
+}
+
+/* スマホ幅（640px以下）: Quick Search を上、誕生日を下に縦並び */
+@media (max-width: 640px) {
+    body.french-casual-theme .home-top-utility-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    body.french-casual-theme .home-top-utility-row .home-quick-search {
+        order: 1;
+    }
+
+    body.french-casual-theme .home-top-utility-row #home-birthday-banner.bday-ticker-bar {
+        order: 2;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar,
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar.has-today-celebration {
+        padding: 6px 10px 6px 13px;
+        gap: 7px;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-bar-sep,
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip-team,
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-status-sub,
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar.has-today-celebration .bday-kicker-prefix {
+        display: none;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-bar-kicker {
+        font-size: 14px;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item {
+        padding: 3px 8px 3px 4px;
+        gap: 5px;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .birthday-avatar {
+        width: 22px;
+        height: 22px;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-more-modal-btn {
+        padding: 3px 8px;
+        font-size: 10.5px;
+    }
+
+    body.french-casual-theme .bday-modal-grid {
+        grid-template-columns: 1fr;
+    }
+}
