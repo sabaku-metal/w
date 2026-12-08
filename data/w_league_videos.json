@@ -1,7 +1,26 @@
 {
-  "updated_at": "2026-12-08T16:46:05+09:00",
-  "total_count": 1883,
+  "updated_at": "2026-12-08T19:15:34+09:00",
+  "total_count": 1884,
   "videos": [
+    {
+      "video_id": "V6DIbjmm03U",
+      "url": "https://www.youtube.com/watch?v=V6DIbjmm03U",
+      "embed_url": "https://www.youtube.com/embed/V6DIbjmm03U",
+      "published_at": "2026-12-08T10:13:20Z",
+      "duration": "01:09",
+      "view_count": 1,
+      "title": "新天地で欠かせない存在に😤今季活躍の場を移した #今野紀花 が攻守にわたり躍動🔥 #大樹生命Wリーグ #Wリーグ",
+      "category": "other",
+      "teams": [],
+      "scores": null,
+      "is_close_game": false,
+      "featured_players": [
+        {
+          "id": "ENEOSサンフラワーズ_10",
+          "name": "今野 紀花"
+        }
+      ]
+    },
     {
       "video_id": "QSnsFJBP9K4",
       "url": "https://www.youtube.com/watch?v=QSnsFJBP9K4",
