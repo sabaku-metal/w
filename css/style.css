@@ -4850,6 +4850,12 @@ tr:hover {
     cursor: pointer;
     transition: transform 0.12s, box-shadow 0.12s;
     white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(27, 39, 66, 0.18);
+}
+
+#fanzone-matchup-section {
+    scroll-margin-top: 12px;
 }
 
 .btn-matchup-jump:hover {
@@ -6443,14 +6449,14 @@ body.french-casual-theme #tab-home .section-title:not(.best5-title-bar)::before 
 
 /* HOMEの主要オリジナルセクション上端に統一の6px斜めマリンボーダー帯（誕生日・最新ニュース・クラッチ・ホットライン除く） */
 body.french-casual-theme #tab-home .home-original-section,
-body.french-casual-theme #tab-home>.card-section:nth-of-type(3) {
+body.french-casual-theme #tab-home .home-leaders-section {
     position: relative;
     overflow: hidden;
     padding-top: 22px;
 }
 
 body.french-casual-theme #tab-home .home-original-section::before,
-body.french-casual-theme #tab-home>.card-section:nth-of-type(3)::before {
+body.french-casual-theme #tab-home .home-leaders-section::before {
     content: "";
     display: block;
     position: absolute;

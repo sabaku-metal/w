@@ -7681,19 +7681,47 @@ function renderFanZoneSchedule() {
 
         const btn = tr.querySelector('.btn-matchup-jump');
         if (btn) {
-            btn.addEventListener('click', () => {
-                if (btn.dataset.div && btn.dataset.div !== APP_STATE.league) {
-                    applyLeagueDivision(btn.dataset.div);
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetDiv = btn.dataset.div;
+                const homeTeam = btn.dataset.home;
+                const awayTeam = btn.dataset.away;
+
+                // スマホ閲覧時、スクロール可能テーブル内のボタンにフォーカスが残ると
+                // 遷移スクロールがキャンセル・引き戻されるのを防ぐため解除する
+                if (typeof btn.blur === 'function') btn.blur();
+                if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                    document.activeElement.blur();
+                }
+
+                if (targetDiv && targetDiv !== APP_STATE.league) {
+                    applyLeagueDivision(targetDiv);
                 }
                 const selA = document.getElementById('matchup-team-a');
                 const selB = document.getElementById('matchup-team-b');
                 if (selA && selB) {
-                    selA.value = btn.dataset.home;
-                    selB.value = btn.dataset.away;
+                    selA.value = homeTeam;
+                    selB.value = awayTeam;
                     renderFanZoneMatchup();
-                    const sec = document.getElementById('fanzone-matchup-section');
-                    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
+
+                // renderFanZoneMatchup による上部DOMの高さ変化・再描画完了後に
+                // window.scrollTo で確実に「観戦のお供に。対戦カード予習」へ遷移させる
+                // (スマホSafari/Chrome では overflow コンテナ内からの同期 scrollIntoView が効かない場合がある)
+                setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        const sec = document.getElementById('fanzone-matchup-section');
+                        if (!sec) return;
+                        const rect = sec.getBoundingClientRect();
+                        const currentY = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+                        const targetY = Math.max(0, Math.round(rect.top + currentY - 12));
+                        try {
+                            window.scrollTo({ top: targetY, behavior: 'smooth' });
+                        } catch (_) {
+                            window.scrollTo(0, targetY);
+                        }
+                    });
+                }, 60);
             });
         }
         tbody.appendChild(tr);
