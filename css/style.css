@@ -12400,15 +12400,15 @@ body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-t
 }
 
 body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item.is-entering {
-    animation: bdayTickerIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: bdayTickerIn 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item.is-today.is-entering::after {
-    animation: bdaySilkSheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+    animation: bdaySilkSheen 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards;
 }
 
 body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item.is-leaving {
-    animation: bdayTickerOut 0.62s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+    animation: bdayTickerOut 0.8s cubic-bezier(0.37, 0, 0.63, 1) forwards;
 }
 
 body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item:hover {
@@ -12694,7 +12694,7 @@ body.french-casual-theme.font-size-large #home-birthday-banner.bday-ticker-bar .
 body.french-casual-theme.font-size-large #home-birthday-banner.bday-ticker-bar .bday-status-badge,
 body.french-casual-theme.font-size-large #home-birthday-banner.bday-ticker-bar .bday-more-modal-btn { font-size: 12px; }
 
-@media (max-width: 960px) and (min-width: 641px) {
+@media (max-width: 960px) and (min-width: 881px) {
     body.french-casual-theme .home-top-utility-row {
         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
         gap: 10px;
@@ -12705,14 +12705,8 @@ body.french-casual-theme.font-size-large #home-birthday-banner.bday-ticker-bar .
     }
 }
 
-@media (max-width: 860px) {
-    body.french-casual-theme .home-rule-teaser {
-        margin-bottom: 12px;
-    }
-}
-
-/* スマホ幅（640px以下）: Quick Search を上、誕生日を下に縦並び */
-@media (max-width: 640px) {
+/* iPad mini・スマホ幅（880px以下）: Quick Search を上段、Happy Birthday を下段に縦並び */
+@media (max-width: 880px) {
     body.french-casual-theme .home-top-utility-row {
         grid-template-columns: 1fr;
         gap: 10px;
@@ -12727,6 +12721,13 @@ body.french-casual-theme.font-size-large #home-birthday-banner.bday-ticker-bar .
         order: 2;
     }
 
+    body.french-casual-theme .home-rule-teaser {
+        margin-bottom: 12px;
+    }
+}
+
+/* スマホ幅（640px以下）: コンパクト表示調整 */
+@media (max-width: 640px) {
     body.french-casual-theme #home-birthday-banner.bday-ticker-bar,
     body.french-casual-theme #home-birthday-banner.bday-ticker-bar.has-today-celebration {
         padding: 6px 10px 6px 13px;

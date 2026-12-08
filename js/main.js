@@ -1002,8 +1002,8 @@ function renderHomeBirthdayBanner() {
                 if (!stage.isConnected) return;
                 currentIdx = (currentIdx + 1) % tickerItems.length;
                 mountItem(currentIdx);
-            }, 580);
-        }, 4800);
+            }, 760);
+        }, 5200);
     }
 
     const openModalBtn = document.getElementById('bday-open-modal-btn');
