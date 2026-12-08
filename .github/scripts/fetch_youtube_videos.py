@@ -9,6 +9,7 @@ YouTube Data API v3 のみを使用して Wリーグ公式チャンネル (@WLEA
   python3 fetch_youtube_videos.py
 """
 
+import argparse
 from datetime import datetime, timedelta, timezone
 import json
 import os
@@ -25,6 +26,7 @@ CHANNEL_HANDLE = "@WLEAGUE_official"
 YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3"
 REQUEST_TIMEOUT = 20
 MAX_RESULTS_PER_PAGE = 50
+DEFAULT_RECENT_REFRESH_LIMIT = 100
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 PLAYER_DATA_PATH = os.path.join(BASE_DIR, "data", "w_premire_player_data.json")
@@ -290,9 +292,9 @@ def load_player_and_team_masters():
 
 
 def load_existing_videos():
-    """既存の data/w_league_videos.json を読み込み、(既存動画リスト, video_idセット) を返す"""
+    """既存の data/w_league_videos.json を読み込み、(既存動画リスト, video_idセット, views_updated_at) を返す"""
     if not os.path.isfile(OUTPUT_JSON_PATH):
-        return [], set()
+        return [], set(), ""
 
     try:
         with open(OUTPUT_JSON_PATH, "r", encoding="utf-8") as f:
@@ -302,16 +304,20 @@ def load_existing_videos():
             f"[WARN] 既存JSONの読み込みに失敗したため新規作成扱いにします: {exc}",
             file=sys.stderr,
         )
-        return [], set()
+        return [], set(), ""
 
     videos = data.get("videos", []) if isinstance(data, dict) else []
     if not isinstance(videos, list):
         videos = []
 
+    views_updated_at = (
+        str(data.get("views_updated_at", "") or "") if isinstance(data, dict) else ""
+    )
+
     existing_ids = {
         str(v["video_id"]) for v in videos if isinstance(v, dict) and v.get("video_id")
     }
-    return videos, existing_ids
+    return videos, existing_ids, views_updated_at
 
 
 # =============================================================================
@@ -610,12 +616,13 @@ def build_video_record(raw_item, detail_info, player_master, team_aliases):
     }
 
 
-def save_videos_json(videos):
+def save_videos_json(videos, views_updated_at=""):
     """data/w_league_videos.json と HOME表示用の超軽量JSONを保存する"""
     os.makedirs(os.path.dirname(OUTPUT_JSON_PATH), exist_ok=True)
     updated_at = datetime.now(JST).isoformat(timespec="seconds")
     payload = {
         "updated_at": updated_at,
+        "views_updated_at": views_updated_at or "",
         "total_count": len(videos),
         "videos": videos,
     }
@@ -632,7 +639,31 @@ def save_videos_json(videos):
         json.dump(home_payload, f, ensure_ascii=False, separators=(",", ":"))
 
 
-def main():
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Wリーグ公式YouTube動画一覧の差分取得および再生回数更新スクリプト"
+    )
+    parser.add_argument(
+        "--refresh-views",
+        choices=("auto", "all", "recent", "none"),
+        default="auto",
+        help=(
+            "既存動画の再生回数更新モード: "
+            "auto=1日1回全件＋同日2回目以降は直近N件 (デフォルト), "
+            "all=全件更新, recent=直近N件のみ更新, none=既存動画は更新しない"
+        ),
+    )
+    parser.add_argument(
+        "--recent-limit",
+        type=int,
+        default=DEFAULT_RECENT_REFRESH_LIMIT,
+        help=f"recentモード時に再生回数を更新する直近動画件数 (デフォルト: {DEFAULT_RECENT_REFRESH_LIMIT})",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
     api_key = os.environ.get("YOUTUBE_API_KEY", "").strip()
     if not api_key:
         print(
@@ -647,12 +678,36 @@ def main():
 
     # 1. マスターデータおよび既存JSONの読み込み
     player_master, team_aliases = load_player_and_team_masters()
-    existing_videos, existing_ids = load_existing_videos()
+    existing_videos, existing_ids, prev_views_updated_at = load_existing_videos()
     print(
         f"[INFO] 選手マスター: {len(player_master)}名 / "
         f"チームマスター: {len(team_aliases)}チーム / "
         f"既存動画: {len(existing_videos)}件"
     )
+
+    now_jst = datetime.now(JST)
+    today_jst = now_jst.strftime("%Y-%m-%d")
+    last_full_refresh_date = prev_views_updated_at[:10]
+
+    # 既存動画の再生回数更新対象を決定
+    refresh_mode = args.refresh_views
+    did_full_refresh = False
+    if refresh_mode == "all":
+        refresh_targets = existing_videos
+        did_full_refresh = bool(existing_videos)
+    elif refresh_mode == "recent":
+        limit = max(0, args.recent_limit)
+        refresh_targets = existing_videos[:limit]
+    elif refresh_mode == "none":
+        refresh_targets = []
+    else:
+        # auto: 当日初回は全件、当日2回目以降は直近N件を更新
+        if existing_videos and last_full_refresh_date != today_jst:
+            refresh_targets = existing_videos
+            did_full_refresh = True
+        else:
+            limit = max(0, args.recent_limit)
+            refresh_targets = existing_videos[:limit]
 
     client = YouTubeClient(api_key)
 
@@ -666,19 +721,38 @@ def main():
             uploads_playlist_id, existing_ids
         )
 
-        if not new_raw_items:
-            print(
-                f"[INFO] 新規動画はありませんでした。"
-                f"（既存: {len(existing_videos)}件 / 推定消費クォータ: {client.quota_used} units）"
-            )
-            # 初回で既存ファイルが未作成の場合のみ空ファイルを作成
-            if not os.path.isfile(OUTPUT_JSON_PATH):
-                save_videos_json([])
-            return 0
+        # 4. 新規動画の詳細（再生時間・再生回数）をバッチ補完 (1 unit / 50件)
+        details_map = {}
+        if new_raw_items:
+            new_video_ids = [item["video_id"] for item in new_raw_items]
+            details_map = client.fetch_video_details(new_video_ids)
 
-        # 4. 新規動画のみ詳細（再生時間・再生回数）をバッチ補完 (1 unit / 50件)
-        new_video_ids = [item["video_id"] for item in new_raw_items]
-        details_map = client.fetch_video_details(new_video_ids)
+        # 5. 既存動画の再生回数をバッチ更新 (1 unit / 50件)
+        updated_existing_count = 0
+        if refresh_targets:
+            target_ids = [
+                v["video_id"]
+                for v in refresh_targets
+                if isinstance(v, dict) and v.get("video_id")
+            ]
+            refreshed_map = client.fetch_video_details(target_ids)
+            for v in refresh_targets:
+                if not isinstance(v, dict):
+                    continue
+                vid = v.get("video_id")
+                info = refreshed_map.get(vid)
+                if not info:
+                    continue
+                changed = False
+                new_vc = info.get("view_count")
+                if new_vc is not None and v.get("view_count") != new_vc:
+                    v["view_count"] = new_vc
+                    changed = True
+                if not v.get("duration") and info.get("duration"):
+                    v["duration"] = info["duration"]
+                    changed = True
+                if changed:
+                    updated_existing_count += 1
 
     except YouTubeAPIError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
@@ -688,7 +762,17 @@ def main():
         )
         return 1
 
-    # 5. 自動解析・タグ付けして先頭に追加
+    if not new_raw_items and updated_existing_count == 0 and not did_full_refresh:
+        print(
+            f"[INFO] 新規動画・再生回数の変更はありませんでした。"
+            f"（既存: {len(existing_videos)}件 / 推定消費クォータ: {client.quota_used} units）"
+        )
+        # 初回で既存ファイルが未作成の場合のみ空ファイルを作成
+        if not os.path.isfile(OUTPUT_JSON_PATH):
+            save_videos_json([], views_updated_at="")
+        return 0
+
+    # 6. 新規動画を自動解析・タグ付けして先頭に追加
     new_records = [
         build_video_record(
             item,
@@ -700,12 +784,27 @@ def main():
     ]
     merged_videos = new_records + existing_videos
 
-    # 6. JSON保存
-    save_videos_json(merged_videos)
+    views_updated_at = (
+        now_jst.isoformat(timespec="seconds")
+        if did_full_refresh
+        else prev_views_updated_at
+    )
 
+    # 7. JSON保存
+    save_videos_json(merged_videos, views_updated_at=views_updated_at)
+
+    refresh_scope = (
+        f"全件 ({len(refresh_targets)}件)"
+        if did_full_refresh
+        else f"直近 ({len(refresh_targets)}件)"
+    )
     print("--------------------------------------------------")
     print(f"[DONE] 保存先: {OUTPUT_JSON_PATH}")
     print(f"[DONE] 新規追加件数: {len(new_records)}件")
+    print(
+        f"[DONE] 既存再生回数更新: {updated_existing_count}件 "
+        f"(対象: {refresh_scope})"
+    )
     print(f"[DONE] 合計保存件数: {len(merged_videos)}件")
     print(f"[DONE] 推定消費クォータ: {client.quota_used} units")
     print("--------------------------------------------------")

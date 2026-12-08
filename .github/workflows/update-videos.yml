@@ -7,6 +7,17 @@ on:
     - cron: '13 9 * * *'
     - cron: '23 11 * * *'
   workflow_dispatch:
+    inputs:
+      refresh_views:
+        description: '再生回数の更新範囲 (auto: 1日1回全件+同日2回目以降は直近100件 / all: 全件 / recent: 直近100件 / none: 更新なし)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - all
+          - recent
+          - none
 
 permissions:
   contents: write
@@ -33,7 +44,7 @@ jobs:
       - name: Fetch latest W-League YouTube videos
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: python3 .github/scripts/fetch_youtube_videos.py
+        run: python3 .github/scripts/fetch_youtube_videos.py --refresh-views "${{ inputs.refresh_views || 'auto' }}"
 
       - name: Commit and push updated video JSON files
         run: |
