@@ -985,7 +985,7 @@ function renderHomeMatchupsBanner() {
         const extLinksHtml = (ticketUrl || liveUrl) ? `
             <div class="home-mu-ext-links">
                 ${ticketUrl ? `<a href="${escapeHtmlStr(ticketUrl)}" target="_blank" rel="noopener noreferrer" class="home-mu-ext-btn is-ticket" title="この試合のチケット販売ページを開く">観戦チケットはこちら ↗</a>` : ''}
-                ${liveUrl ? `<a href="${escapeHtmlStr(liveUrl)}" target="_blank" rel="noopener noreferrer" class="home-mu-ext-btn is-live" title="バスケットLIVEでライブ配信を見る">バスケLIVEで観る ↗</a>` : ''}
+                ${liveUrl ? `<a href="${escapeHtmlStr(liveUrl)}" target="_blank" rel="noopener noreferrer" class="home-mu-ext-btn is-live" title="バスケットLIVEでライブ配信を見る">バスケットLIVEで観る ↗</a>` : ''}
             </div>
         ` : '';
 

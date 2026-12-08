@@ -11667,11 +11667,29 @@ body.french-casual-theme.font-size-large .team-link-go { font-size: 14.5px; }
    ========================================================================= */
 .home-mu-ext-links {
     display: flex;
+    flex-direction: row;
     flex-wrap: nowrap;
     gap: 5px;
     padding-top: 7px;
     margin-top: 2px;
     border-top: 1px dashed var(--fc-border, #DCE2EC);
+}
+
+.home-mu-ext-links .home-mu-ext-btn {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+@media (min-width: 1040px) and (max-width: 1350px) {
+    .home-mu-ext-links {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .home-mu-ext-links .home-mu-ext-btn {
+        flex: 0 0 auto;
+        width: 100%;
+    }
 }
 
 .home-mu-ext-btn,
