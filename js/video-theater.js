@@ -962,21 +962,137 @@
 
             STATE.homeVideos = raw.map(enrichVideo);
 
-            // 注目1本：最新ハイライト（本編）→ 最新本編動画 → 先頭動画の優先順で選出
-            const featured =
-                STATE.homeVideos.find(v => v.category === 'highlight' && !v._isShort) ||
-                STATE.homeVideos.find(v => !v._isShort) ||
-                STATE.homeVideos[0];
-
-            const subs = STATE.homeVideos
-                .filter(v => v.video_id !== featured.video_id)
-                .slice(0, 3);
-
+            const { featured, subs } = selectHomePickupVideos(STATE.homeVideos);
             renderHomeFeatureGrid(grid, featured, subs);
         } catch (err) {
             console.warn('[VideoTheater] HOMEミニ動画の読み込みをスキップしました:', err);
             section.hidden = true;
         }
+    }
+
+    // 案2拡張：注目1本＋サブ6本（2×3・計7本）スロット制＋選手/チーム/同一カード被り回避＋日替わり枠
+    function selectHomePickupVideos(videos) {
+        const usedIds = new Set();
+        const usedTeams = new Set();
+        const usedPlayers = new Set();
+        const usedMatchups = new Set();
+
+        const getMatchupKey = v => {
+            if (!Array.isArray(v.teams) || v.teams.length < 2) return '';
+            return v.teams.slice().sort().join('__');
+        };
+
+        const getPlayerNames = v =>
+            Array.isArray(v.featured_players)
+                ? v.featured_players.map(p => (p && p.name ? String(p.name).trim() : '')).filter(Boolean)
+                : [];
+
+        const hasPlayerOverlap = v =>
+            getPlayerNames(v).some(name => usedPlayers.has(name));
+
+        const hasTeamOverlap = v =>
+            Array.isArray(v.teams) && v.teams.length > 0 && v.teams.some(t => usedTeams.has(t));
+
+        const hasMatchupOverlap = v => {
+            const key = getMatchupKey(v);
+            return Boolean(key && usedMatchups.has(key));
+        };
+
+        const register = v => {
+            if (!v) return;
+            usedIds.add(v.video_id);
+            (v.teams || []).forEach(t => usedTeams.add(t));
+            getPlayerNames(v).forEach(name => usedPlayers.add(name));
+            const mKey = getMatchupKey(v);
+            if (mKey) usedMatchups.add(mKey);
+        };
+
+        // 優先度：①選手・チーム・同一カードすべて未出 → ②選手・同一カード未出 → ③選手未出 → ④残り
+        const filterByDiversity = candidates => {
+            const t1 = candidates.filter(v => !hasPlayerOverlap(v) && !hasTeamOverlap(v) && !hasMatchupOverlap(v));
+            if (t1.length > 0) return t1;
+            const t2 = candidates.filter(v => !hasPlayerOverlap(v) && !hasMatchupOverlap(v));
+            if (t2.length > 0) return t2;
+            const t3 = candidates.filter(v => !hasPlayerOverlap(v));
+            if (t3.length > 0) return t3;
+            return candidates;
+        };
+
+        const pickFrom = (predicate, sortFn) => {
+            let candidates = videos.filter(v => !usedIds.has(v.video_id) && predicate(v));
+            if (sortFn) candidates = candidates.slice().sort(sortFn);
+            const ranked = filterByDiversity(candidates);
+            return ranked[0] || null;
+        };
+
+        // 枠1（注目）：最新ハイライト（本編）→ 最新本編 → 先頭
+        const featured =
+            videos.find(v => v.category === 'highlight' && !v._isShort) ||
+            videos.find(v => !v._isShort) ||
+            videos[0];
+        register(featured);
+
+        const subs = [];
+        const addSub = (v, slotLabel) => {
+            if (!v || usedIds.has(v.video_id)) return false;
+            register(v);
+            subs.push({ video: v, slotLabel: slotLabel || '' });
+            return true;
+        };
+
+        // 枠2（別カードの試合動画）：別チーム・別選手優先でハイライト or 好プレー
+        addSub(
+            pickFrom(v => (v.category === 'highlight' || v.category === 'play_pickup') && !v._isShort),
+            ''
+        );
+
+        // 枠3（選手・企画枠）：インタビュー or 企画・その他（本編）
+        addSub(
+            pickFrom(v => (v.category === 'interview' || v.category === 'other') && !v._isShort),
+            ''
+        );
+
+        // 枠4（話題・再生数トップ枠）：直近30日以内の再生数トップ（なければ全体から再生数トップ）
+        const nowMs = Date.now();
+        const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+        const byViewsDesc = (a, b) => (b.view_count || 0) - (a.view_count || 0);
+        const popularRecent = pickFrom(
+            v => (v.view_count || 0) > 0 && v._ts && (nowMs - v._ts) <= THIRTY_DAYS_MS,
+            byViewsDesc
+        );
+        const popularAny = popularRecent || pickFrom(v => (v.view_count || 0) > 0, byViewsDesc);
+        addSub(popularAny, popularAny && (popularAny.view_count || 0) >= 1000 ? '話題' : '');
+
+        // 枠5（追加ハイライト・好プレー）：未出のカード・選手優先
+        addSub(
+            pickFrom(v => (v.category === 'highlight' || v.category === 'play_pickup') && !v._isShort),
+            ''
+        );
+
+        // 枠6（ショート or 企画・インタビュー枠）：未出の選手優先
+        addSub(
+            pickFrom(v => v._isShort || v.category === 'interview' || v.category === 'other'),
+            ''
+        );
+
+        // 枠7（日替わりおすすめ枠）：既出の選手・同一対戦カードを除外した候補から日付シードで毎日ランダム1本
+        const remaining = videos.filter(v => !usedIds.has(v.video_id));
+        if (remaining.length > 0) {
+            const pool = filterByDiversity(remaining);
+            const d = new Date();
+            const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+            const dailyPick = pool[seed % pool.length];
+            addSub(dailyPick, '今日のおすすめ');
+        }
+
+        // 不足分があれば未出選手・未出チーム優先で6本まで自動補完
+        while (subs.length < 6) {
+            const next = pickFrom(() => true);
+            if (!next) break;
+            addSub(next, '');
+        }
+
+        return { featured, subs };
     }
 
     function renderHomeFeatureGrid(grid, featured, subs) {
@@ -1014,7 +1130,9 @@
         `;
 
         const subHtml = subs
-            .map(v => {
+            .map(entry => {
+                const v = entry.video || entry;
+                const slotLabel = entry.slotLabel || '';
                 const cat = getDisplayCategory(v);
                 const viewsStr = formatViews(v.view_count);
                 return `
@@ -1027,6 +1145,7 @@
                         <div class="hv-sub-body">
                             <div class="hv-sub-badges">
                                 <span class="vt-badge-cat ${cat.cls}">${escapeHtml(cat.label)}</span>
+                                ${slotLabel ? `<span class="hv-slot-pill">${escapeHtml(slotLabel)}</span>` : ''}
                                 ${v.is_close_game ? '<span class="vt-badge-close">劇的</span>' : ''}
                             </div>
                             <h3 class="hv-sub-title">${escapeHtml(v.title)}</h3>

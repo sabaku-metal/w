@@ -330,6 +330,7 @@ function applyInitialUrlParams() {
                 }
             }, 60);
         }
+        updateSeoMetadata();
     } catch (_) { }
 }
 
@@ -346,7 +347,7 @@ function buildPlayerShareUrl(playerName) {
 
 const SEO_SITE_ORIGIN = 'https://sabaku-metal.github.io/w/';
 const SEO_BASE_TITLE = 'Wリーグ 観戦＆データガイド｜ファンサイト';
-const SEO_BASE_DESC = 'Wリーグ（プレミア・フューチャー）2026-27シーズンの最新ニュース・試合日程＆見どころ・チーム順位・選手プロフィール＆公式戦通算 記録達成クラブをまとめた Wリーグ 応援ファンポータル。';
+const SEO_BASE_DESC = 'Wリーグ（プレミア・フューチャー）2026-27シーズンの最新ニュース・試合日程＆見どころ・チーム順位・選手プロフィール＆公式戦通算 記録達成クラブをまとめた Wリーグ 応援ファンサイト。';
 
 function updateSeoMetadata() {
     const tab = APP_STATE.activeTab || 'tab-home';
@@ -363,7 +364,7 @@ function updateSeoMetadata() {
         const pts = p ? Number(p['ポイント'] || 0).toFixed(1) : '';
         const reb = p ? Number(p['トータルリバウンド数'] || 0).toFixed(1) : '';
         const ast = p ? Number(p['アシスト数'] || 0).toFixed(1) : '';
-        title = `${pName}${teamName ? `（${getTeamNickname(teamName)}）` : ''} スタッツ＆通算記録｜${SEO_BASE_TITLE}`;
+        title = `${pName}｜スタッツ・分析｜Wリーグ 観戦＆データガイド`;
         desc = p
             ? `${pName}（${teamName}${pos ? `・${pos}` : ''}）の2026-27シーズン成績（平均${pts}得点・${reb}リバウンド・${ast}アシスト）、公式戦通算 記録達成クラブ、試合別ログ、類似タイプ選手を掲載。`
             : `${pName}のWリーグ 2026-27シーズン個人成績・プロフィール・通算記録。`;
@@ -397,6 +398,14 @@ function updateSeoMetadata() {
         title = `Wリーグ 公式戦通算 記録達成クラブ一覧｜${SEO_BASE_TITLE}`;
         desc = `公式戦通算（プレーオフ含む）で得点・アシスト・リバウンド・出場試合・3P・スティール・ブロックの各マイルストーンを達成したWリーグ現役選手の記録達成クラブ一覧。`;
         canonical = `${SEO_SITE_ORIGIN}?tab=club`;
+    } else if (tab === 'tab-videos') {
+        title = `Wリーグ 動画シアター（ハイライト・公式動画）｜${SEO_BASE_TITLE}`;
+        desc = `Wリーグ（プレミア・フューチャー）の公式ハイライト動画・注目プレー・関連チャンネル動画をまとめて視聴できる動画シアター。`;
+        canonical = `${SEO_SITE_ORIGIN}?tab=videos`;
+    } else if (tab === 'tab-links') {
+        title = `Wリーグ 観戦・公式リンク集｜${SEO_BASE_TITLE}`;
+        desc = `Wリーグ公式サイト・全15チーム公式サイト・SNS・チケット購入・配信視聴など、Wリーグ観戦に役立つ公式リンク集。`;
+        canonical = `${SEO_SITE_ORIGIN}?tab=links`;
     } else if (tab === 'tab-nba') {
         title = `Wリーグ NBAヒーブ・ルール補正分析｜${SEO_BASE_TITLE}`;
         desc = `クォーター終了間際のロングシュート（ヒーブ）試投を除外した場合のWリーグ選手・チーム別3P%・eFG%・TS%の変化を可視化。`;
@@ -1403,6 +1412,7 @@ function renderHomeNewsSection() {
 
     const bundle = NEWS_STATE.bundle;
     const allItems = bundle?.items || [];
+    const officialItems = bundle?.official_items || [];
 
     if (updatedEl) {
         updatedEl.textContent = bundle?.updated_short
@@ -1411,15 +1421,23 @@ function renderHomeNewsSection() {
     }
 
     const cat = NEWS_STATE.category || 'all';
-    const filtered = allItems.filter(it => {
-        if (cat === 'all') return true;
-        if (cat === 'players') return (it.players || []).length > 0;
-        return it.category === cat;
-    });
+    const isOfficialTab = cat === 'wjbl_official';
+    const filtered = isOfficialTab
+        ? officialItems
+        : allItems.filter(it => {
+            if (cat === 'all') return true;
+            if (cat === 'players') return (it.players || []).length > 0;
+            return it.category === cat;
+        });
 
     if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="home-news-empty">${allItems.length === 0 ? '最新ニュースを取得中です。しばらくお待ちください。' : '該当カテゴリのニュースはありません。'}</div>`;
-        if (moreWrap) moreWrap.innerHTML = '';
+        const hasAny = allItems.length > 0 || officialItems.length > 0;
+        listEl.innerHTML = `<div class="home-news-empty">${!hasAny ? '最新ニュースを取得中です。しばらくお待ちください。' : '該当カテゴリのニュースはありません。'}</div>`;
+        if (moreWrap) {
+            moreWrap.innerHTML = isOfficialTab
+                ? `<a href="https://www.wjbl.org/topics/" target="_blank" rel="noopener noreferrer" class="news-official-all-link">Wリーグ公式トピックス一覧 ↗</a>`
+                : '';
+        }
         return;
     }
 
@@ -1431,13 +1449,31 @@ function renderHomeNewsSection() {
     const catLabelMap = {
         wleague: { text: 'Wリーグ', cls: 'cat-wleague' },
         fiba: { text: '代表・FIBA', cls: 'cat-fiba' },
-        women_bball: { text: '女子バスケ', cls: 'cat-women' }
+        women_bball: { text: '女子バスケ', cls: 'cat-women' },
+        wjbl_official: { text: '公式', cls: 'cat-official' }
+    };
+
+    const officialCatClassMap = {
+        press: 'cat-official-press',
+        game: 'cat-official-game',
+        feature: 'cat-official-feature',
+        event: 'cat-official-event',
+        news: 'cat-official-news'
     };
 
     listEl.innerHTML = visible.map(it => {
         const isNew = it.published_ts && (nowSec - it.published_ts) < 86400;
         const newBadge = isNew ? `<span class="news-new-badge">NEW</span>` : '';
-        const cInfo = catLabelMap[it.category] || catLabelMap.women_bball;
+        let cInfo;
+        if (it.category === 'wjbl_official') {
+            const slug = (it.official_cat || 'news').toLowerCase();
+            cInfo = {
+                text: it.official_cat_label || '公式',
+                cls: officialCatClassMap[slug] || 'cat-official'
+            };
+        } else {
+            cInfo = catLabelMap[it.category] || catLabelMap.women_bball;
+        }
         const teamBadges = (it.teams || []).slice(0, 2).map(tn => getTeamLogoHtml(tn, 'team-logo-inline')).join('');
         const playerPills = (it.players || []).slice(0, 2).map(pn =>
             `<button type="button" class="news-player-pill" data-news-player="${escapeHtmlStr(pn)}" title="${escapeHtmlStr(pn)} 選手の個人詳細スタッツを開く">⛹️‍♀️ ${escapeHtmlStr(pn)}</button>`
@@ -1448,7 +1484,7 @@ function renderHomeNewsSection() {
                 <div class="home-news-meta">
                     <span class="news-date">${escapeHtmlStr(it.published_short || it.published_at || '')}</span>
                     ${newBadge}
-                    <span class="news-cat-pill ${cInfo.cls}">${cInfo.text}</span>
+                    <span class="news-cat-pill ${cInfo.cls}">${escapeHtmlStr(cInfo.text)}</span>
                 </div>
                 <div class="home-news-body">
                     <a href="${escapeHtmlStr(it.url)}" target="_blank" rel="noopener noreferrer" class="home-news-link">
@@ -1469,12 +1505,17 @@ function renderHomeNewsSection() {
 
     if (moreWrap) {
         const remaining = Math.min(filtered.length, 20) - initialCount;
-        if (remaining > 0) {
-            moreWrap.innerHTML = `
-                <button type="button" id="home-news-toggle-more" class="matchup-more-btn">
+        const moreBtnHtml = remaining > 0
+            ? `<button type="button" id="home-news-toggle-more" class="matchup-more-btn">
                     ${NEWS_STATE.expanded ? '折りたたむ ▲' : `さらに表示（残り${remaining}件） ▼`}
-                </button>
-            `;
+               </button>`
+            : '';
+        const officialLinkHtml = isOfficialTab
+            ? `<a href="https://www.wjbl.org/topics/" target="_blank" rel="noopener noreferrer" class="news-official-all-link">Wリーグ公式トピックス一覧 ↗</a>`
+            : '';
+
+        if (moreBtnHtml || officialLinkHtml) {
+            moreWrap.innerHTML = `<div class="home-news-more-actions">${moreBtnHtml}${officialLinkHtml}</div>`;
             const btn = document.getElementById('home-news-toggle-more');
             if (btn) {
                 btn.addEventListener('click', () => {
@@ -2912,26 +2953,27 @@ function renderKpiSummaryBar() {
         return (p['通算']?.[madeKey] || 0) / Math.max(p['出場試合数'], 1);
     };
 
-    const scorerSorted = [...activePlayers].sort((a, b) => {
-        if (b['ポイント'] !== a['ポイント']) return b['ポイント'] - a['ポイント'];
-        return (b['通算']?.['ポイント'] || 0) - (a['通算']?.['ポイント'] || 0);
-    });
-    const rebSorted = [...activePlayers].sort((a, b) => {
-        if (b['トータルリバウンド数'] !== a['トータルリバウンド数']) return b['トータルリバウンド数'] - a['トータルリバウンド数'];
-        return (b['通算']?.['トータルリバウンド数'] || 0) - (a['通算']?.['トータルリバウンド数'] || 0);
-    });
-    const astSorted = [...activePlayers].sort((a, b) => {
-        if (b['アシスト数'] !== a['アシスト数']) return b['アシスト数'] - a['アシスト数'];
-        return (b['通算']?.['アシスト数'] || 0) - (a['通算']?.['アシスト数'] || 0);
-    });
-    const stlSorted = [...activePlayers].sort((a, b) => {
-        if (b['スティール数'] !== a['スティール数']) return b['スティール数'] - a['スティール数'];
-        return (b['通算']?.['スティール数'] || 0) - (a['通算']?.['スティール数'] || 0);
-    });
-    const blkSorted = [...activePlayers].sort((a, b) => {
-        if (b['ブロック数'] !== a['ブロック数']) return b['ブロック数'] - a['ブロック数'];
-        return (b['通算']?.['ブロック数'] || 0) - (a['通算']?.['ブロック数'] || 0);
-    });
+    // Wリーグ公式リーダーズ エントリー最低条件準拠
+    // 平均5部門: チーム試合数 × (得点 10.0 / リバウンド 5.0 / アシスト 2.0 / スティール 1.5 / ブロック 0.5) 以上
+    const getAvgRankedList = (statKey, perTeamGameRate) => {
+        const qualified = activePlayers.filter(p => {
+            const tot = Number(p['通算']?.[statKey] || 0);
+            const minTot = Math.ceil(getTeamGames(p) * perTeamGameRate);
+            return tot >= minTot;
+        });
+        const pool = qualified.length > 0 ? qualified : activePlayers;
+        return [...pool].sort((a, b) => {
+            const avgDiff = Number(b[statKey] || 0) - Number(a[statKey] || 0);
+            if (avgDiff !== 0) return avgDiff;
+            return Number(b['通算']?.[statKey] || 0) - Number(a['通算']?.[statKey] || 0);
+        });
+    };
+
+    const scorerSorted = getAvgRankedList('ポイント', 10.0);
+    const rebSorted = getAvgRankedList('トータルリバウンド数', 5.0);
+    const astSorted = getAvgRankedList('アシスト数', 2.0);
+    const stlSorted = getAvgRankedList('スティール数', 1.5);
+    const blkSorted = getAvgRankedList('ブロック数', 0.5);
     const p3mSorted = [...activePlayers].sort((a, b) => {
         const bAvg = get3pmAvg(b);
         const aAvg = get3pmAvg(a);
@@ -7863,6 +7905,8 @@ function renderLeagueHotlineSection() {
 
     const teamFilter = teamSel ? teamSel.value : 'all';
 
+    const hotlinePassSvg = `<span class="hotline-pass-icon" aria-label="パス" title="アシストパス"><svg viewBox="0 0 22 12" width="20" height="11" fill="none" aria-hidden="true"><path class="hp-c1" d="M2 2L6 6L2 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="hp-c2" d="M8.5 2L12.5 6L8.5 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="hp-c3" d="M15 2L19 6L15 10" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+
     // HOME ダイジェスト: ホットライン TOP5 (常にリーグ全体から上位5組)
     const homeHotlineBox = document.getElementById('home-hotline-top5');
     if (homeHotlineBox) {
@@ -7879,9 +7923,9 @@ function renderLeagueHotlineSection() {
                         <span class="top5-rank-badge ${rankCls}">${idx + 1}</span>
                         ${getTeamLogoHtml(h['チーム名'], 'team-logo-inline')}
                         <div class="home-top5-meta">
-                            <div class="home-top5-name">
+                            <div class="home-top5-name home-top5-hotline-pair">
                                 <a class="player-link" data-jump="${escapeHtmlStr(h['パサー'])}">${escapeHtmlStr(passerShort)}</a>
-                                <span style="color:#94a3b8; font-weight:800;">➔</span>
+                                ${hotlinePassSvg}
                                 <a class="player-link" data-jump="${escapeHtmlStr(h['スコアラー'])}">${escapeHtmlStr(scorerShort)}</a>
                             </div>
                             <div class="home-top5-team">${escapeHtmlStr(getTeamNickname(h['チーム名']))}・2P×${h['2P_AST']} / 3P×${h['3P_AST']}</div>
@@ -7925,7 +7969,7 @@ function renderLeagueHotlineSection() {
                         ${getPlayerPhotoHtml(passerObj, 'table-avatar')}
                         <a class="player-link" data-jump="${h['パサー']}">#${h['パサー背番号']} ${h['パサー']}</a>
                     </span>
-                    <span style="color:#64748b; font-weight:800;">➔</span>
+                    ${hotlinePassSvg}
                     <span class="table-player-cell">
                         ${getPlayerPhotoHtml(scorerObj, 'table-avatar')}
                         <a class="player-link" data-jump="${h['スコアラー']}">#${h['スコアラー背番号']} ${h['スコアラー']}</a>

@@ -78,9 +78,11 @@
     <!-- Plotly.js (非ブロッキングdefer読込) -->
     <script defer src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <!-- 外部CSS -->
-    <link rel="stylesheet" href="css/style.css?v=202612081001">
+    <link rel="stylesheet" href="css/style.css?v=202612081943">
     <!-- 動画シアター専用CSS -->
-    <link rel="stylesheet" href="css/video-theater.css?v=202612071500">
+    <link rel="stylesheet" href="css/video-theater.css?v=202612081442">
+    <!-- 今日のバスケ1分ルール専用CSS -->
+    <link rel="stylesheet" href="css/rule-quiz.css?v=202612082045">
     <!-- Google Analytics 4 (本番環境のみ自動有効化) -->
     <script src="js/analytics.js?v=202612041003"></script>
 </head>
@@ -262,24 +264,79 @@
                 <div id="home-quick-search-results" class="hqs-dropdown" role="listbox" hidden></div>
             </form>
 
-            <!-- 今週のバースデー ＆ 公式動画ピックアップ (1行2列) -->
+            <!-- 今週のバースデー ＆ 今日のバスケ1分ルール (PC: 1行2列) -->
             <div id="home-bday-video-row" class="home-bday-video-row">
                 <section id="home-birthday-banner" class="home-birthday-banner" aria-label="今週のバースデー" hidden></section>
 
-                <!-- HOME ミニ動画シアター (注目1本＋サブ3本・雑誌特集風レイアウト) -->
-                <section id="home-video-section" class="card-section home-video-section" aria-label="Wリーグ 公式動画ピックアップ">
-                    <div class="home-video-header">
-                        <div>
-                            <span class="french-kicker">Video Theater</span>
-                            <h2 class="section-title">Wリーグ 公式動画ピックアップ</h2>
+                <!-- 今日のバスケ1分ルール（省スペース・ティーザー2.5D） -->
+                <section id="home-rule-teaser" class="home-rule-teaser" aria-label="今日のバスケ1分ルール" hidden>
+                    <div class="rt-head">
+                        <div class="rt-head-left">
+                            <span class="french-kicker">Daily Rule · 3 Picks</span>
+                            <div class="rt-title-row">
+                                <h2 class="section-title">今日のバスケ1分ルール</h2>
+                                <span class="rt-daily-sub">毎日違う3問を出題</span>
+                                <button type="button" id="rq-rt-rewards-info-btn" class="rt-rewards-info-btn">
+                                    <span class="rt-rewards-icon" aria-hidden="true">🎁</span>
+                                    <span class="rt-rewards-label">全問クリアの特典</span>
+                                    <span class="rt-rewards-chevron" aria-hidden="true">▸</span>
+                                </button>
+                            </div>
                         </div>
-                        <button type="button" id="home-video-more-btn" class="home-video-more-btn">
-                            動画シアターですべて見る →
-                        </button>
+                        <div class="rt-head-right">
+                            <button type="button" id="rq-rt-master-btn" class="rt-master-badge-btn" hidden>
+                                <span aria-hidden="true">👑</span>
+                                <span>RULE MASTER</span>
+                            </button>
+                            <span id="rq-rt-cat-pill" class="rt-cat-pill">読込中</span>
+                            <div id="rq-rt-daily-tabs" class="rt-daily-tabs" role="tablist" aria-label="今日の3問"></div>
+                            <span id="rq-rt-total-progress" class="rt-total-progress">45問中 0問正解</span>
+                        </div>
                     </div>
-                    <div id="home-video-feature-grid" class="home-video-feature-grid" aria-live="polite"></div>
+
+                    <div class="rt-body">
+                        <button type="button" id="rq-rt-stage-trigger" class="rt-stage-trigger" aria-label="1分ルールクイズを開く">
+                            <div id="rq-teaser-board-host" class="board-2d-frame"></div>
+                            <span class="rt-stage-hint">Tap to Quiz</span>
+                        </button>
+
+                        <div class="rt-copy">
+                            <h3 id="rq-rt-case-title" class="rt-case-title"></h3>
+                            <p id="rq-rt-case-lead" class="rt-case-lead"></p>
+                            <div class="rt-actions">
+                                <button type="button" id="rq-rt-open-btn" class="rt-cta-btn">
+                                    <span>クイズに挑戦</span>
+                                </button>
+                                <button type="button" id="rq-rt-next-preview-btn" class="rt-switch-btn">
+                                    次のクイズを表示
+                                </button>
+                                <button type="button" id="rq-rt-bonus-btn" class="rt-bonus-btn" hidden>
+                                    🔥 おかわり挑戦
+                                </button>
+                                <button type="button" id="rq-rt-encyclopedia-btn" class="rt-master-action-btn" hidden>
+                                    📖 全45問ルール図鑑
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="rt-credit-note">※ JBA（日本バスケットボール協会）「バスケットボール競技規則」を参考に作成しています。</p>
                 </section>
             </div>
+
+            <!-- HOME ミニ動画シアター (全幅) -->
+            <section id="home-video-section" class="card-section home-video-section" aria-label="Wリーグ 公式動画ピックアップ">
+                <div class="home-video-header">
+                    <div>
+                        <span class="french-kicker">Video Theater</span>
+                        <h2 class="section-title">Wリーグ 公式動画ピックアップ</h2>
+                    </div>
+                    <button type="button" id="home-video-more-btn" class="home-video-more-btn">
+                        動画シアターですべて見る →
+                    </button>
+                </div>
+                <div id="home-video-feature-grid" class="home-video-feature-grid" aria-live="polite"></div>
+            </section>
 
             <!-- おすすめの対戦カード（全15チーム）＆ 記録達成カウントダウン (1行2列) -->
             <div id="home-top-highlights-row" class="home-top-highlights-row">
@@ -298,6 +355,7 @@
                     <div id="home-news-filters" class="news-filter-pills" role="tablist" aria-label="ニュースカテゴリ">
                         <button type="button" class="news-filter-btn active" data-news-cat="all">すべて</button>
                         <button type="button" class="news-filter-btn" data-news-cat="wleague">🏀 Wリーグ</button>
+                        <button type="button" class="news-filter-btn" data-news-cat="wjbl_official">🏛 Wリーグ公式</button>
                         <button type="button" class="news-filter-btn" data-news-cat="fiba">🇯🇵 日本代表・FIBA</button>
                         <button type="button" class="news-filter-btn" data-news-cat="players">⭐ 選手関連</button>
                     </div>
@@ -2719,6 +2777,209 @@
         </div>
     </div>
 
+    <!-- 今日のバスケ1分ルール クイズモーダル（完全2D） -->
+    <div id="rq-modal-backdrop" class="rule-modal-backdrop" role="dialog" aria-modal="true"
+        aria-labelledby="rq-rm-case-title" hidden>
+        <div class="rule-modal-dialog">
+            <div class="rule-modal-stripe"></div>
+            <div class="rule-modal-header">
+                <div class="rm-head-meta">
+                    <span class="french-kicker" style="margin:0;">Daily Rule · 1 Min</span>
+                    <span id="rq-rm-daily-badge" class="rm-daily-badge">今日の第1問 / 全3問</span>
+                    <span id="rq-rm-cat-pill" class="rt-cat-pill">接触ファウル</span>
+                </div>
+                <button type="button" id="rq-rm-close-btn" class="rm-close-btn" aria-label="閉じる">&times;</button>
+            </div>
+
+            <div class="rule-modal-body">
+                <div class="rm-q-nav">
+                    <div id="rq-rm-daily-tabs" class="rt-daily-tabs" role="tablist" aria-label="今日の3問切替"></div>
+                    <div class="rm-q-nav-right">
+                        <button type="button" id="rq-rm-master-btn" class="rt-master-badge-btn" hidden>
+                            <span aria-hidden="true">👑</span>
+                            <span>ルール図鑑・特典</span>
+                        </button>
+                        <span id="rq-rm-total-progress" class="rt-total-progress">全45問中 0問クリア</span>
+                    </div>
+                </div>
+
+                <h2 id="rq-rm-case-title" class="rm-case-title"></h2>
+                <p id="rq-rm-case-question" class="rm-case-question"></p>
+
+                <div id="rq-rm-stage-box" class="rm-stage-box">
+                    <span id="rq-rm-solved-badge" class="rm-solved-badge" hidden>✓ 正解済み</span>
+                    <div id="rq-modal-board-host" class="board-2d-frame"></div>
+                    <div id="rq-rm-fx-layer" class="rm-fx-layer" aria-hidden="true"></div>
+
+                    <div class="rm-stage-bar">
+                        <div class="rm-ctrl-group">
+                            <button type="button" id="rq-rm-btn-play" class="rm-ctrl-btn" title="再生 / 一時停止"></button>
+                            <button type="button" id="rq-rm-btn-slow" class="rm-ctrl-btn" title="スロー再生">0.5×</button>
+                            <button type="button" id="rq-rm-btn-replay" class="rm-ctrl-btn" title="最初から">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                                    <path d="M3 3v5h5" />
+                                </svg>
+                                <span>Replay</span>
+                            </button>
+                        </div>
+                        <div class="rm-legend">
+                            <span class="rm-legend-item"><i class="rm-dot-o">O</i>オフェンス</span>
+                            <span class="rm-legend-item"><i class="rm-dot-d">D</i>ディフェンス</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="rq-rm-choices" class="rm-choices"></div>
+
+                <div id="rq-rm-explanation" class="rm-explanation">
+                    <div class="rm-verdict-row">
+                        <span id="rq-rm-verdict-tag" class="rm-verdict-tag ok">正解！</span>
+                        <p id="rq-rm-verdict-text" class="rm-verdict-text ok"></p>
+                    </div>
+                    <p id="rq-rm-summary" class="rm-summary"></p>
+                    <ul id="rq-rm-points" class="rm-points"></ul>
+                    <div id="rq-rm-watch-tip" class="rm-watch-tip"></div>
+                </div>
+
+                <div class="rm-footer">
+                    <button type="button" id="rq-rm-bonus-btn" class="rm-btn-bonus" hidden>
+                        🔥 おかわりチャレンジ（+3問）
+                    </button>
+                    <span id="rq-rm-bonus-done-note" class="rm-bonus-done-note" hidden></span>
+                    <button type="button" id="rq-rm-btn-next" class="rm-btn-primary">次の問題へ →</button>
+                </div>
+
+                <div class="rm-report-row">
+                    <span id="rq-rm-report-note" class="rm-report-note">解答・解説の誤りや問題文の違和感がありましたら、管理人へお知らせください</span>
+                    <a id="rq-rm-report-link" href="https://x.com/Sabaku_Metal" target="_blank" rel="noopener noreferrer"
+                        class="rm-report-btn">
+                        <span class="rm-report-x" aria-hidden="true">𝕏</span>
+                        <span>管理人にDMで報告 ↗</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 45問コンプリート お祝い紙吹雪キャンバス -->
+    <canvas id="rq-celebration-canvas" class="rq-celebration-canvas" aria-hidden="true" hidden></canvas>
+
+    <!-- 45問コンプリート ルールマスター特典・認定証モーダル -->
+    <div id="rq-master-backdrop" class="rule-modal-backdrop rq-master-backdrop" role="dialog" aria-modal="true"
+        aria-labelledby="rq-master-title" hidden>
+        <div class="rule-modal-dialog rq-master-dialog">
+            <div class="rule-modal-stripe rq-master-stripe"></div>
+            <div class="rq-master-hero">
+                <button type="button" id="rq-master-close-btn" class="rm-close-btn rq-master-close" aria-label="閉じる">&times;</button>
+                <div class="rq-master-emblem" aria-hidden="true">👑</div>
+                <span class="rq-master-kicker">RULE MASTER · ALL 45 COMPLETE</span>
+                <h2 id="rq-master-title" class="rq-master-title">BASKETBALL RULE MASTER 達成！</h2>
+                <p id="rq-master-sub" class="rq-master-sub">全45問の1分ルールクイズを完全制覇しました。全45問ルール図鑑がアンロックされました！</p>
+                <div class="rq-master-tabs" role="tablist" aria-label="マスター特典切替">
+                    <button type="button" class="rq-master-tab active" data-master-tab="encyclopedia" role="tab" aria-selected="true">📖 全45問ルール図鑑</button>
+                    <button type="button" class="rq-master-tab" data-master-tab="ex" role="tab" aria-selected="false">⚖️ 審判レベルEX</button>
+                </div>
+            </div>
+
+            <div class="rq-master-body">
+                <!-- タブ1: 全45問ルール図鑑 (デフォルト表示) -->
+                <div id="rq-master-pane-encyclopedia" class="rq-master-pane active">
+                    <div class="rq-enc-toolbar">
+                        <div id="rq-enc-cat-pills" class="rq-enc-cat-pills"></div>
+                        <input type="search" id="rq-enc-search" class="rq-enc-search" placeholder="キーワードでルールを検索（例: トラベリング、8秒、ファウル）">
+                    </div>
+                    <div id="rq-enc-list" class="rq-enc-list"></div>
+                    <div class="rq-enc-footer-actions">
+                        <a id="rq-master-share-x-btn" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer" class="rq-btn-x">
+                            𝕏 達成をポストする ↗
+                        </a>
+                        <button type="button" id="rq-enc-replay-fx-btn" class="rq-btn-subtle">
+                            🎊 お祝い演出をもう一度
+                        </button>
+                    </div>
+                </div>
+
+                <!-- タブ2: 審判レベル EX (近日公開) -->
+                <div id="rq-master-pane-ex" class="rq-master-pane" hidden>
+                    <div class="rq-ex-teaser-card">
+                        <span class="rq-ex-pill">COMING SOON · 45問制覇者限定</span>
+                        <h3 class="rq-ex-title">⚖️ 審判レベル EXチャレンジ</h3>
+                        <p class="rq-ex-desc">
+                            通常45問をすべて制覇した RULE MASTER だけが挑戦できる、シークレット高難度ステージを現在準備中です。
+                        </p>
+                        <ul class="rq-ex-preview-list">
+                            <li>⏱️ 残り2分以内のフロントコート／バックコート・スローイン判定</li>
+                            <li>🚩 アンスポーツマンライクファウルとテクニカルファウルの相殺ルール</li>
+                            <li>🏀 クリアパス・ゴールテンディング・インターフェアの細則</li>
+                        </ul>
+                        <p class="rq-ex-note">※ 問題公開と同時に、このタブからそのまま挑戦できるよう自動アンロックされます。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全問クリアの特典 説明モーダル -->
+    <div id="rq-rewards-info-backdrop" class="rule-modal-backdrop rq-rewards-info-backdrop" role="dialog" aria-modal="true"
+        aria-labelledby="rq-rewards-info-title" hidden>
+        <div class="rule-modal-dialog rq-rewards-info-dialog">
+            <div class="rule-modal-stripe rq-master-stripe"></div>
+            <div class="rq-rewards-info-head">
+                <div>
+                    <span class="french-kicker" style="margin:0;">Complete Rewards</span>
+                    <h2 id="rq-rewards-info-title" class="rq-rewards-info-title">🎁 全45問クリアの特典</h2>
+                </div>
+                <button type="button" id="rq-rewards-info-close-btn" class="rm-close-btn" aria-label="閉じる">&times;</button>
+            </div>
+            <div class="rq-rewards-info-body">
+                <div class="rq-rewards-progress-card">
+                    <div class="rq-rewards-progress-top">
+                        <span id="rq-rewards-progress-text" class="rq-rewards-progress-text">現在 0 / 45問 クリア</span>
+                        <span id="rq-rewards-progress-rem" class="rq-rewards-progress-rem">あと45問！</span>
+                    </div>
+                    <div class="rq-rewards-progress-track">
+                        <div id="rq-rewards-progress-bar" class="rq-rewards-progress-bar" style="width:0%;"></div>
+                    </div>
+                </div>
+
+                <ul class="rq-rewards-feature-list">
+                    <li class="rq-rewards-feature-item">
+                        <span class="rq-rf-icon" aria-hidden="true">📖</span>
+                        <div>
+                            <h3>全45問ルール図鑑のアンロック</h3>
+                            <p>通常は「毎日ランダム3問」のところ、全45問をカテゴリ絞り込み・キーワード検索して、いつでも2Dアニメーション付きで復習できるようになります。</p>
+                        </div>
+                    </li>
+                    <li class="rq-rewards-feature-item">
+                        <span class="rq-rf-icon" aria-hidden="true">👑</span>
+                        <div>
+                            <h3>「RULE MASTER」称号</h3>
+                            <p>HOME画面にゴールドの「👑 RULE MASTER」バッジが輝きます。</p>
+                        </div>
+                    </li>
+                    <li class="rq-rewards-feature-item">
+                        <span class="rq-rf-icon" aria-hidden="true">⚖️</span>
+                        <div>
+                            <h3>審判レベル EXチャレンジ（近日公開）</h3>
+                            <p>全45問制覇者だけが挑戦できる、さらにマニアックな高難度ルール問題ステージが自動解放されます。</p>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="rq-rewards-info-footer">
+                    <button type="button" id="rq-rewards-open-master-btn" class="rq-btn-gold" hidden>
+                        📖 ルール図鑑・特典を開く →
+                    </button>
+                    <button type="button" id="rq-rewards-start-quiz-btn" class="rm-btn-primary">
+                        今日のクイズに挑戦する →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ページトップへ戻るフローティングボタン (レスポンシブ用) -->
     <button type="button" id="back-to-top-btn" class="back-to-top-btn" aria-label="ページトップへ戻る" title="ページトップへ戻る">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6"
@@ -2728,13 +2989,15 @@
     </button>
 
     <!-- ローカル file:// プロトコルでも動作するデータバンドル (PBPデータはチーム選択時にオンデマンド読込) -->
-    <script src="js/data.js?v=202612071616"></script>
+    <script src="js/data.js?v=202612081925"></script>
     <!-- Google翻訳用非表示コンテナ (EN選択時のみオンデマンド初期化) -->
     <div id="google_translate_element" class="gt-hidden-host" aria-hidden="true"></div>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612081001"></script></script></script></script></script>
+    <script src="js/main.js?v=202612081943"></script>
     <!-- 動画シアター専用JS (タブ表示時に遅延フェッチ) -->
-    <script src="js/video-theater.js?v=202612071346"></script>
+    <script src="js/video-theater.js?v=202612081410"></script>
+    <!-- 今日のバスケ1分ルール専用JS -->
+    <script src="js/rule-quiz.js?v=202612082026"></script>
 </body>
 
 </html>

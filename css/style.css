@@ -2293,6 +2293,64 @@ select:focus,
     border: 1px solid #a7f3d0;
 }
 
+.news-cat-pill.cat-official,
+.news-cat-pill.cat-official-news {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+}
+
+.news-cat-pill.cat-official-press {
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+}
+
+.news-cat-pill.cat-official-game {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.news-cat-pill.cat-official-feature {
+    background: #fdf4ff;
+    color: #86198f;
+    border: 1px solid #f0abfc;
+}
+
+.news-cat-pill.cat-official-event {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.home-news-more-actions {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.news-official-all-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.16s ease;
+}
+
+.news-official-all-link:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+}
+
 .home-news-body {
     flex: 1;
     min-width: 0;
@@ -2586,6 +2644,56 @@ select:focus,
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.home-top5-hotline-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+}
+
+.hotline-pass-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--fc-accent, #D63649);
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.hotline-pass-icon svg {
+    display: block;
+}
+
+.hotline-pass-icon .hp-c1 {
+    opacity: 0.28;
+    transition: opacity 0.2s ease;
+}
+
+.hotline-pass-icon .hp-c2 {
+    opacity: 0.62;
+    transition: opacity 0.2s ease;
+}
+
+.hotline-pass-icon .hp-c3 {
+    opacity: 1;
+}
+
+.home-top5-hotline-row:hover .hotline-pass-icon,
+#league-hotline-table tbody tr:hover .hotline-pass-icon {
+    transform: translateX(2px);
+}
+
+.home-top5-hotline-row:hover .hotline-pass-icon .hp-c1,
+#league-hotline-table tbody tr:hover .hotline-pass-icon .hp-c1 {
+    opacity: 0.55;
+}
+
+.home-top5-hotline-row:hover .hotline-pass-icon .hp-c2,
+#league-hotline-table tbody tr:hover .hotline-pass-icon .hp-c2 {
+    opacity: 0.85;
 }
 
 .home-top5-team {
@@ -6275,6 +6383,8 @@ body.french-casual-theme .french-kicker {
     display: block;
     font-family: var(--fc-font-en-script);
     font-style: italic;
+    font-variant-numeric: lining-nums;
+    font-feature-settings: "lnum" 1;
     font-size: 16.5px;
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -7262,6 +7372,49 @@ body.french-casual-theme .news-cat-pill.cat-women {
     background: var(--fc-primary-soft);
     color: var(--fc-primary);
     border-color: var(--fc-primary-border);
+}
+
+body.french-casual-theme .news-cat-pill.cat-official,
+body.french-casual-theme .news-cat-pill.cat-official-news {
+    background: #F4EFE7;
+    color: var(--fc-primary);
+    border-color: var(--fc-primary-border);
+}
+
+body.french-casual-theme .news-cat-pill.cat-official-press {
+    background: #1B2742;
+    color: #FFFFFF;
+    border-color: #1B2742;
+}
+
+body.french-casual-theme .news-cat-pill.cat-official-game {
+    background: var(--fc-accent);
+    color: #FFFFFF;
+    border-color: var(--fc-accent);
+}
+
+body.french-casual-theme .news-cat-pill.cat-official-feature {
+    background: #F6ECE6;
+    color: #8C3B2B;
+    border-color: #E2C3B5;
+}
+
+body.french-casual-theme .news-cat-pill.cat-official-event {
+    background: #EAF2EC;
+    color: #2B5E42;
+    border-color: #BFD7C6;
+}
+
+body.french-casual-theme .news-official-all-link {
+    border-color: var(--fc-primary-border);
+    color: var(--fc-primary);
+    background: #FDFAF6;
+}
+
+body.french-casual-theme .news-official-all-link:hover {
+    background: var(--fc-primary-soft);
+    border-color: var(--fc-primary);
+    color: var(--fc-primary);
 }
 
 body.french-casual-theme .news-new-badge {

@@ -932,7 +932,7 @@ body.french-casual-theme #home-bday-video-row #home-video-section {
 }
 
 /* -------------------------------------------------------------------------
-   HOMEタブ ミニ動画シアター (注目1本＋サブ3本・雑誌特集風レイアウト)
+   HOMEタブ ミニ動画シアター (全幅：注目1本＋サブ6本 2×3グリッド・計7本)
    大枠・ヘッダー上部は #home-milestone-banner (記録達成カウントダウン) と統一
    ------------------------------------------------------------------------- */
 body.french-casual-theme #tab-home #home-video-section.card-section {
@@ -942,6 +942,7 @@ body.french-casual-theme #tab-home #home-video-section.card-section {
     border-left: 1px solid var(--fc-border);
     border-radius: 12px;
     padding: 16px 20px;
+    margin-bottom: 16px;
     box-shadow: var(--fc-shadow-card);
     position: relative;
     overflow: hidden;
@@ -1021,8 +1022,8 @@ body.french-casual-theme #home-video-section .home-video-header .section-title::
 
 .home-video-feature-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.85fr);
+    gap: 14px;
     align-items: stretch;
     flex: 1;
 }
@@ -1093,18 +1094,18 @@ body.french-casual-theme #home-video-section .home-video-header .section-title::
 }
 
 .hv-sub-list {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-content: space-between;
 }
 
 .hv-sub-card {
     display: grid;
-    grid-template-columns: 100px minmax(0, 1fr);
-    gap: 9px;
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 10px;
     align-items: center;
-    padding: 6px;
+    padding: 7px;
     background: var(--fc-bg-subtle, #F7F9FC);
     border: 1px solid var(--fc-border, #DCE2EC);
     border-radius: 10px;
@@ -1145,7 +1146,20 @@ body.french-casual-theme #home-video-section .home-video-header .section-title::
 .hv-sub-badges {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 4px;
+}
+
+.hv-slot-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    background: #FAF5EB;
+    color: #7D6231;
+    border: 1px solid #E2D2B4;
 }
 
 .hv-sub-title {
@@ -1183,21 +1197,86 @@ body.french-casual-theme #home-video-section .home-video-header .section-title::
         margin-bottom: 12px;
     }
     .hv-sub-card {
-        grid-template-columns: 140px minmax(0, 1fr);
-        gap: 12px;
-        padding: 8px;
+        grid-template-columns: 116px minmax(0, 1fr);
+        gap: 8px;
+        padding: 6px;
+    }
+}
+
+/* 1056px〜661px も PC と同じ横並びを維持しつつ省スペース調整 */
+@media (max-width: 1056px) and (min-width: 661px) {
+    .home-video-feature-grid {
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.88fr);
+        gap: 10px;
+    }
+    .hv-sub-list {
+        gap: 8px;
+    }
+    .hv-sub-card {
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 7px;
+        padding: 6px;
+    }
+    .hv-sub-title {
+        font-size: 0.72rem;
+    }
+    .hv-sub-meta {
+        font-size: 0.68rem;
+        gap: 6px;
+    }
+}
+
+/* 920px〜661px：左1＋右4（2×2）にし、下段2つを上段の下20px位置に配置 */
+@media (max-width: 920px) and (min-width: 661px) {
+    .home-video-feature-grid {
+        grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.84fr);
+        align-items: start;
+    }
+    .hv-sub-list {
+        align-content: start;
+        row-gap: 20px;
+    }
+    .hv-sub-list .hv-sub-card:nth-child(n + 5) {
+        display: none;
+    }
+}
+
+@media (max-width: 820px) and (min-width: 661px) {
+    .hv-sub-card {
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: 6px;
+        padding: 5px;
     }
 }
 
 @media (max-width: 900px) {
-    .home-video-feature-grid {
-        grid-template-columns: 1fr;
+    body.french-casual-theme #tab-home #home-video-section.card-section {
+        margin-bottom: 12px;
     }
     .vt-filter-row {
         grid-template-columns: 1fr 1fr;
     }
     .vt-search-box {
         grid-column: 1 / -1;
+    }
+}
+
+/* 660px以下（スマホ閲覧時）：縦積み＆ピックアップ1本＋サブ3本（計4本） */
+@media (max-width: 660px) {
+    .home-video-feature-grid {
+        grid-template-columns: 1fr;
+    }
+    .hv-sub-list {
+        grid-template-columns: 1fr;
+        align-content: start;
+    }
+    .hv-sub-card {
+        grid-template-columns: 132px minmax(0, 1fr);
+        gap: 10px;
+        padding: 8px;
+    }
+    .hv-sub-list .hv-sub-card:nth-child(n + 4) {
+        display: none;
     }
 }
 

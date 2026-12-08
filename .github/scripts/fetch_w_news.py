@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Wリーグ・女子バスケ・FIBA関連の最新ニュースを公開RSSから自動取得し、
+Wリーグ・女子バスケ・FIBA関連の最新ニュース（Google News RSS）および
+Wリーグ公式サイト（https://www.wjbl.org/topics/）の公式トピックスを自動取得し、
 WebApp用の軽量JSバンドル (js/news_data.js) を生成するスクリプト。
 外部ライブラリ不要（Python標準ライブラリのみ）で動作し、GitHub Actionsでの定期実行に対応。
 """
@@ -17,6 +18,18 @@ from email.utils import parsedate_to_datetime
 from html import unescape
 
 JST = timezone(timedelta(hours=9))
+WJBL_TOPICS_API_URL = (
+    "https://api.contents.01core.app/v2/"
+    "7d3892a2-c48c-4e94-a92a-373fa3fc78c8/News/search"
+)
+WJBL_TOPIC_DETAIL_BASE = "https://www.wjbl.org/topics/detail?id="
+WJBL_OFFICIAL_CAT_LABEL_TO_SLUG = {
+    "プレスリリース": "press",
+    "試合・チケット情報": "game",
+    "特集": "feature",
+    "イベント": "event",
+    "ニュース": "news",
+}
 
 # 公開RSSフィード一覧（Google News 日本語RSS）
 RSS_QUERIES = [
@@ -172,7 +185,117 @@ def normalize_title_key(title: str) -> str:
     return re.sub(r"[\s　・\-－―【】\[\]「」『』()（）!！?？,、。.]", "", title).lower()
 
 
-def fetch_all_news(base_dir: str, max_items: int = 30, max_age_days: int = 45):
+def fetch_json(url: str, timeout: int = 15):
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; WLeagueAnalyticsBot/1.0)",
+            "Accept": "application/json, */*;q=0.8",
+            "Accept-Language": "ja,en-US;q=0.8,en;q=0.6",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+
+def parse_wjbl_datetime(dt_attr: str):
+    if not dt_attr:
+        return None
+    try:
+        iso = dt_attr.strip()
+        if iso.endswith("Z"):
+            iso = iso[:-1] + "+00:00"
+        dt = datetime.fromisoformat(iso)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=JST)
+        return dt.astimezone(JST)
+    except Exception:
+        return None
+
+
+def parse_wjbl_topics_api(data: dict, roster_players, max_items: int = 20):
+    items = []
+    seen_ids = set()
+    for entry in data.get("Contents") or []:
+        cid = str(entry.get("ID") or "").strip()
+        if not cid or cid in seen_ids:
+            continue
+        seen_ids.add(cid)
+
+        fv = entry.get("FieldValues") or {}
+        title = unescape(str(fv.get("Title") or "")).strip()
+        if not title:
+            continue
+
+        dt_jst = parse_wjbl_datetime(str(fv.get("Date") or ""))
+        if dt_jst is None:
+            continue
+
+        raw_cat = fv.get("Category")
+        if isinstance(raw_cat, list):
+            official_cat_label = str(raw_cat[0] if raw_cat else "").strip()
+        else:
+            official_cat_label = str(raw_cat or "").strip()
+        if not official_cat_label:
+            official_cat_label = "ニュース"
+        official_cat = WJBL_OFFICIAL_CAT_LABEL_TO_SLUG.get(official_cat_label, "news")
+
+        matched_teams = detect_teams(title)
+        matched_players = detect_players(title, roster_players)
+
+        items.append({
+            "title": title,
+            "url": f"{WJBL_TOPIC_DETAIL_BASE}{urllib.parse.quote(cid)}",
+            "source": "Wリーグ公式",
+            "published_ts": int(dt_jst.timestamp()),
+            "published_at": dt_jst.strftime("%Y/%m/%d %H:%M"),
+            "published_short": dt_jst.strftime("%Y.%m.%d"),
+            "category": "wjbl_official",
+            "official_cat": official_cat,
+            "official_cat_label": official_cat_label,
+            "teams": matched_teams,
+            "players": matched_players,
+        })
+
+    items.sort(key=lambda x: x["published_ts"], reverse=True)
+    return items[:max_items]
+
+
+def load_existing_bundle(base_dir: str):
+    """一時的な通信エラー時に既存データを保持するためのフォールバック"""
+    out_path = os.path.join(base_dir, "js", "news_data.js")
+    if not os.path.exists(out_path):
+        return {}
+    try:
+        with open(out_path, encoding="utf-8") as f:
+            content = f.read()
+        m = re.search(r"window\.__registerWLeagueNews\((.*)\);\s*$", content, re.DOTALL)
+        if not m:
+            return {}
+        return json.loads(m.group(1))
+    except Exception:
+        return {}
+
+
+def fetch_wjbl_official_topics(base_dir: str, roster_players, max_items: int = 20):
+    params = urllib.parse.urlencode({
+        "PerPage": str(max_items),
+        "Page": "0",
+        "Sort": json.dumps([{"Key": "Date", "Order": "desc"}], separators=(",", ":")),
+    })
+    url = f"{WJBL_TOPICS_API_URL}?{params}"
+    try:
+        data = fetch_json(url)
+        items = parse_wjbl_topics_api(data, roster_players, max_items=max_items)
+        if items:
+            return items
+        print("Wリーグ公式トピックス取得警告: 記事が0件だったため既存データを維持します", file=sys.stderr)
+    except Exception as e:
+        print(f"Wリーグ公式トピックス取得警告 ({url}): {e}", file=sys.stderr)
+    return load_existing_bundle(base_dir).get("official_items", []) or []
+
+
+def fetch_all_news(base_dir: str, max_items: int = 30, max_age_days: int = 45, max_official_items: int = 20):
     roster_players = load_roster_players(base_dir)
     now_jst = datetime.now(JST)
     cutoff = now_jst - timedelta(days=max_age_days)
@@ -237,10 +360,19 @@ def fetch_all_news(base_dir: str, max_items: int = 30, max_age_days: int = 45):
         if len(deduped) >= max_items:
             break
 
+    if not deduped:
+        existing_items = load_existing_bundle(base_dir).get("items", []) or []
+        if existing_items:
+            print("RSS取得警告: 記事が0件だったため既存データを維持します", file=sys.stderr)
+            deduped = existing_items
+
+    official_items = fetch_wjbl_official_topics(base_dir, roster_players, max_items=max_official_items)
+
     return {
         "updated_at": now_jst.strftime("%Y/%m/%d %H:%M"),
         "updated_short": now_jst.strftime("%m/%d %H:%M"),
         "items": deduped,
+        "official_items": official_items,
     }
 
 
@@ -258,9 +390,14 @@ def main():
         json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
         f.write(");\n")
 
-    print(f"✔ 最新ニュース取得完了: {len(bundle['items'])}件 -> {out_path} ({os.path.getsize(out_path)/1024:.1f} KB)")
-    for it in bundle["items"][:8]:
-        print(f"  [{it['published_short']}][{it['category']}] {it['title']} ({it['source']}) teams={it['teams']} players={it['players']}")
+    print(
+        f"✔ 最新ニュース取得完了: RSS {len(bundle['items'])}件 / Wリーグ公式 {len(bundle['official_items'])}件 "
+        f"-> {out_path} ({os.path.getsize(out_path)/1024:.1f} KB)"
+    )
+    for it in bundle["items"][:5]:
+        print(f"  [RSS][{it['published_short']}][{it['category']}] {it['title']} ({it['source']}) teams={it['teams']} players={it['players']}")
+    for it in bundle["official_items"][:5]:
+        print(f"  [公式][{it['published_short']}][{it['official_cat_label']}] {it['title']} teams={it['teams']} players={it['players']}")
 
 
 if __name__ == "__main__":
