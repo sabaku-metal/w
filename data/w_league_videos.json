@@ -1,7 +1,68 @@
 {
-  "updated_at": "2026-12-08T19:15:34+09:00",
-  "total_count": 1884,
+  "updated_at": "2026-12-08T21:22:04+09:00",
+  "total_count": 1887,
   "videos": [
+    {
+      "video_id": "IjXOY05ZbIg",
+      "url": "https://www.youtube.com/watch?v=IjXOY05ZbIg",
+      "embed_url": "https://www.youtube.com/embed/IjXOY05ZbIg",
+      "published_at": "2026-12-08T11:30:29Z",
+      "duration": "00:35",
+      "view_count": 1001,
+      "title": "かっこいいと可愛いの渋滞で情緒が迷子🌀プレー中とのギャップにやられてください。#大樹生命Wリーグ #Wリーグ",
+      "category": "other",
+      "teams": [],
+      "scores": null,
+      "is_close_game": false,
+      "featured_players": []
+    },
+    {
+      "video_id": "MQVtKox6hC4",
+      "url": "https://www.youtube.com/watch?v=MQVtKox6hC4",
+      "embed_url": "https://www.youtube.com/embed/MQVtKox6hC4",
+      "published_at": "2026-12-08T11:00:11Z",
+      "duration": "00:37",
+      "view_count": 57,
+      "title": "昨季ファイナルカード、再戦｜デンソー アイリスvsトヨタ自動車 アンテロープス｜大樹生命Wリーグ 2026-27シーズン第7週",
+      "category": "other",
+      "teams": [
+        "デンソー アイリス",
+        "トヨタ自動車 アンテロープス"
+      ],
+      "scores": null,
+      "is_close_game": false,
+      "featured_players": []
+    },
+    {
+      "video_id": "mXTQDCywTWI",
+      "url": "https://www.youtube.com/watch?v=mXTQDCywTWI",
+      "embed_url": "https://www.youtube.com/embed/mXTQDCywTWI",
+      "published_at": "2026-12-08T10:30:22Z",
+      "duration": "04:57",
+      "view_count": 946,
+      "title": "【Wリーグ】開幕10連敗からの脱出！新体制を背負う高橋未来＆近藤京が流した安堵の涙｜アイシンウィングス",
+      "category": "other",
+      "teams": [
+        "アイシン ウィングス",
+        "シャンソン化粧品 シャンソンVマジック"
+      ],
+      "scores": {
+        "score_a": 67,
+        "score_b": 64,
+        "point_diff": 3
+      },
+      "is_close_game": true,
+      "featured_players": [
+        {
+          "id": "アイシンウィングス_9",
+          "name": "高橋 未来"
+        },
+        {
+          "id": "アイシンウィングス_14",
+          "name": "近藤 京"
+        }
+      ]
+    },
     {
       "video_id": "V6DIbjmm03U",
       "url": "https://www.youtube.com/watch?v=V6DIbjmm03U",
