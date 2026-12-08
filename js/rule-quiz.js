@@ -632,7 +632,7 @@
             if (dom.rmBonusBtn) {
                 dom.rmBonusBtn.hidden = !(activeMode === "daily" && canBonus);
                 if (canBonus) {
-                    dom.rmBonusBtn.textContent = `🔥 おかわりチャレンジ（+${nextAddCount}問・本日あと${remainingBonus}回）`;
+                    dom.rmBonusBtn.textContent = `🔥 おかわり+${nextAddCount}問（あと${remainingBonus}回）`;
                 }
             }
             if (dom.rmBonusDoneNote) {
