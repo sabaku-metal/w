@@ -496,6 +496,7 @@
         let encCategory = "all";
         let encQuery = "";
         let answered = false;
+        let wrongCount = 0;
         let isPlaying = true;
         let speed = 1.0;
         let elapsedMs = 0;
@@ -747,6 +748,7 @@
             const c = getCurrentModalCase();
             if (!c) return;
             answered = false;
+            wrongCount = 0;
             elapsedMs = 0;
             isPlaying = true;
             syncPlayButton();
@@ -773,9 +775,12 @@
                     syncModalCase();
                 });
                 const nextNum = ((currentDailyIdx + 1) % dailyCases.length) + 1;
-                dom.rmBtnNext.textContent = currentSetIndex === 0
-                    ? `今日の第${nextNum}問へ →`
-                    : `おかわり第${nextNum}問へ →`;
+                const alreadySolved = stats.solved.includes(c.id);
+                dom.rmBtnNext.textContent = alreadySolved
+                    ? "✓ 正解済みなので次へ →"
+                    : (currentSetIndex === 0
+                        ? `今日の第${nextNum}問へ →`
+                        : `おかわり第${nextNum}問へ →`);
             }
 
             dom.rmCatPill.textContent = c.category;
@@ -808,7 +813,7 @@
             });
         }
 
-        function playVerdictImpact(isCorrect) {
+        function playVerdictImpact(isCorrect, isRetry = false) {
             dom.rmStageBox.classList.remove("fx-correct", "fx-wrong");
             dom.rmFxLayer.innerHTML = "";
             void dom.rmStageBox.offsetWidth;
@@ -826,7 +831,9 @@
             stamp.className = `rm-fx-stamp ${isCorrect ? "is-ok" : "is-ng"}`;
             stamp.innerHTML = isCorrect
                 ? `<span class="rm-fx-stamp-main">正解！</span><span class="rm-fx-stamp-sub">ナイス判定</span>`
-                : `<span class="rm-fx-stamp-main">惜しい！</span><span class="rm-fx-stamp-sub">正解のポイントをチェック</span>`;
+                : isRetry
+                    ? `<span class="rm-fx-stamp-main">惜しい！</span><span class="rm-fx-stamp-sub">残り2択から再挑戦！</span>`
+                    : `<span class="rm-fx-stamp-main">惜しい！</span><span class="rm-fx-stamp-sub">正解のポイントをチェック</span>`;
             frag.appendChild(stamp);
 
             if (isCorrect) {
@@ -861,12 +868,30 @@
 
         function handleAnswer(selectedIdx) {
             if (answered) return;
-            answered = true;
             const c = getCurrentModalCase();
             const isCorrect = selectedIdx === c.answerIndex;
             const letters = ["A", "B", "C"];
-
             const buttons = dom.rmChoices.querySelectorAll(".rm-choice-btn");
+
+            // 1回目の不正解：選んだ選択肢のみ無効化して残り2択で続行
+            if (!isCorrect && wrongCount === 0) {
+                wrongCount = 1;
+                const wrongBtn = buttons[selectedIdx];
+                if (wrongBtn) {
+                    wrongBtn.disabled = true;
+                    wrongBtn.classList.add("is-wrong");
+                    const idxEl = wrongBtn.querySelector(".rm-choice-idx");
+                    if (idxEl) idxEl.textContent = "✕";
+                    const badge = document.createElement("span");
+                    badge.className = "rm-choice-badge is-wrong-badge";
+                    badge.textContent = "✕ 不正解（残り2択から再挑戦）";
+                    wrongBtn.appendChild(badge);
+                }
+                playVerdictImpact(false, true);
+                return;
+            }
+
+            answered = true;
             buttons.forEach((btn, idx) => {
                 btn.disabled = true;
                 const idxEl = btn.querySelector(".rm-choice-idx");
@@ -877,14 +902,14 @@
                     badge.className = "rm-choice-badge is-correct-badge";
                     badge.textContent = idx === selectedIdx ? "✓ 正解・あなたの回答" : "✓ 正解";
                     btn.appendChild(badge);
-                } else if (idx === selectedIdx) {
+                } else if (idx === selectedIdx && !btn.classList.contains("is-wrong")) {
                     btn.classList.add("is-wrong");
                     idxEl.textContent = "✕";
                     const badge = document.createElement("span");
                     badge.className = "rm-choice-badge is-wrong-badge";
                     badge.textContent = "✕ あなたの回答（不正解）";
                     btn.appendChild(badge);
-                } else {
+                } else if (!btn.classList.contains("is-wrong")) {
                     btn.classList.add("is-dimmed");
                 }
             });
@@ -1372,7 +1397,16 @@
                 currentEncIdx = (currentEncIdx + 1) % allCases.length;
                 syncModalCase();
             } else {
-                currentDailyIdx = (currentDailyIdx + 1) % dailyCases.length;
+                // 未正解の問題が残っていればそこへ優先ジャンプ
+                let nextIdx = (currentDailyIdx + 1) % dailyCases.length;
+                for (let offset = 1; offset <= dailyCases.length; offset++) {
+                    const cand = (currentDailyIdx + offset) % dailyCases.length;
+                    if (!stats.solved.includes(dailyCases[cand].id)) {
+                        nextIdx = cand;
+                        break;
+                    }
+                }
+                currentDailyIdx = nextIdx;
                 syncTeaser();
                 syncModalCase();
             }
