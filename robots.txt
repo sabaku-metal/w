@@ -6,3 +6,4 @@ Disallow: /org_data/
 Disallow: /pbp_reports/
 
 Sitemap: https://sabaku-metal.github.io/w/sitemap.xml
+Sitemap: https://sabaku-metal.github.io/w/sitemap.txt
