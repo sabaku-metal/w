@@ -1,0 +1,357 @@
+/* =========================================================================
+   モバイルUX・レイアウト改善スタイル (css/test-ux.css)
+   1. ディビジョンを1行1列、その下に文字サイズ＋JP/ENを1行2列で配置
+   2. メニュー展開時（1023px以下）にメニューの上へ「管理人からのメッセージ」を表示
+   3. スマホ表示（<= 640px）でサイト全体の文字サイズをひと回り大きく読みやすく調整
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1. ヘッダー操作コントロール配置（ディビジョン 1行1列 → 文字サイズ & JP/EN 1行2列）
+   ------------------------------------------------------------------------- */
+.header-div-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.header-font-lang-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    max-width: 100%;
+}
+
+.header-div-row .league-division-toggle,
+.header-font-lang-row .font-size-toggle,
+.header-font-lang-row .lang-toggle {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* 文字サイズ S/M/L 切替時も縦方向（Vertical）の中心を完全に揃える */
+.header-div-row .toggle-label,
+.header-div-row .pill-radio,
+.header-div-row .pill-radio span,
+.header-font-lang-row .toggle-label,
+.header-font-lang-row .pill-radio,
+.header-font-lang-row .pill-radio span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+    margin: 0;
+}
+
+/* -------------------------------------------------------------------------
+   2. アコーディオンメニュー上の「管理人からのメッセージ」
+   - デスクトップ (1024px以上): 非表示（ヘッダー上部のボタンを使用）
+   - タブレット・スマホ (1023px以下): ヘッダー上部を隠し、メニュー展開時にメニュー上へ表示
+   ------------------------------------------------------------------------- */
+.nav-accordion-admin-msg {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    /* ヘッダー上部の管理人メッセージボタンは隠し、メニュー内へ移動 */
+    .brand-badge-row .admin-msg-trigger {
+        display: none !important;
+    }
+
+    /* メニュー展開時のみ、メニュー一覧（.tab-nav）の上に表示 */
+    .nav-accordion.is-open .nav-accordion-admin-msg {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 0;
+        margin-bottom: 8px;
+    }
+
+    .nav-accordion-admin-msg .admin-msg-trigger {
+        width: 100%;
+        justify-content: center;
+        padding: 9px 14px;
+        font-size: 13.5px;
+    }
+}
+
+/* ダークモード時のアコーディオン上 管理人メッセージボタン */
+html[data-theme="dark"] .nav-accordion-admin-msg .admin-msg-trigger {
+    background: var(--dm-bg-card, #151E30);
+    border-color: var(--fc-border, #2A3954);
+    color: var(--fc-ink, #ECEFF4);
+}
+
+/* -------------------------------------------------------------------------
+   3. スマホ表示 (640px以下):
+      - 1行目: ディビジョン (1行1列)
+      - 2行目: 文字サイズ + JP/EN (1行2列)
+      - サイト全体の文字サイズを全体的に大きく読みやすく調整
+   ------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+    /* 1行目: ディビジョン（1行1列・コンパクト幅） */
+    .header-div-row {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .header-div-row .league-division-toggle {
+        flex: 0 1 auto;
+        width: auto;
+        min-width: 0;
+        gap: 2px;
+        padding: 3px 6px;
+    }
+
+    .header-div-row .league-division-toggle .toggle-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--fc-ink-sub, #4B5870);
+        padding-left: 2px;
+        padding-right: 2px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .header-div-row .pill-league span {
+        padding: 4px 8px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    /* 2行目: 文字サイズ + JP/EN（1行2列） */
+    .header-rule-and-links {
+        width: 100%;
+        gap: 6px;
+    }
+
+    .header-font-lang-row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+
+    .header-font-lang-row .font-size-toggle {
+        flex: 0 1 auto;
+        min-width: 0;
+        gap: 2px;
+        padding: 3px 5px;
+    }
+
+    .header-font-lang-row .font-size-toggle .toggle-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--fc-ink-sub, #4B5870);
+        padding-left: 2px;
+        padding-right: 2px;
+        white-space: nowrap;
+    }
+
+    body.french-casual-theme .header-font-lang-row .font-size-toggle .pill-font-size span {
+        min-width: 26px;
+        padding: 4px 7px;
+        font-size: 12px;
+    }
+
+    .header-font-lang-row .lang-toggle {
+        flex: 0 0 auto;
+        padding: 3px 4px;
+    }
+
+    body.french-casual-theme .header-font-lang-row .lang-toggle .pill-lang span {
+        min-width: 26px;
+        padding: 4px 7px;
+        font-size: 12px;
+    }
+
+    /* スマホでの文字サイズ S / L 切替時もディビジョン・文字サイズ・JP/ENボタンが連動 */
+    body.french-casual-theme.font-size-small .header-div-row .league-division-toggle .toggle-label,
+    body.french-casual-theme.font-size-small .header-div-row .pill-league span,
+    body.french-casual-theme.font-size-small .header-font-lang-row .font-size-toggle .toggle-label,
+    body.french-casual-theme.font-size-small .header-font-lang-row .font-size-toggle .pill-font-size span,
+    body.french-casual-theme.font-size-small .header-font-lang-row .lang-toggle .pill-lang span {
+        font-size: 10.5px;
+    }
+
+    body.french-casual-theme.font-size-large .header-div-row .league-division-toggle .toggle-label,
+    body.french-casual-theme.font-size-large .header-div-row .pill-league span,
+    body.french-casual-theme.font-size-large .header-font-lang-row .font-size-toggle .toggle-label,
+    body.french-casual-theme.font-size-large .header-font-lang-row .font-size-toggle .pill-font-size span,
+    body.french-casual-theme.font-size-large .header-font-lang-row .lang-toggle .pill-lang span {
+        font-size: 13.5px;
+    }
+
+    /* --- スマホ全体 文字サイズ底上げ（標準M） --- */
+    body.french-casual-theme {
+        font-size: 17.5px;
+        line-height: 1.65;
+    }
+
+    /* タイトルは既存の clamp(16px, 4.5vw, 20px) を尊重しズレを防止 */
+    body.french-casual-theme .brand-area h1 {
+        font-size: clamp(15.5px, 4.3vw, 19.5px);
+        line-height: 1.28;
+    }
+
+    body.french-casual-theme .brand-area .subtitle,
+    body.french-casual-theme:not(.font-size-small) .subtitle {
+        font-size: 14.5px;
+        line-height: 1.5;
+    }
+
+    body.french-casual-theme .last-updated-badge,
+    body.french-casual-theme .admin-msg-trigger {
+        font-size: 12.5px;
+    }
+
+    /* メニューボタン・ナビタブ */
+    .nav-accordion-toggle {
+        font-size: 14.5px;
+        padding: 11px 14px;
+    }
+
+    .nav-accordion-label,
+    .nav-accordion-current {
+        font-size: 13.5px;
+    }
+
+    body.french-casual-theme .tab-btn,
+    body.french-casual-theme:not(.font-size-small) .tab-btn {
+        font-size: 15px;
+        padding: 11px 13px;
+    }
+
+    /* セクション見出し・説明文・キッカー */
+    body.french-casual-theme .section-title,
+    body.french-casual-theme:not(.font-size-small) .section-title {
+        font-size: 20px;
+        line-height: 1.35;
+    }
+
+    body.french-casual-theme .section-desc,
+    body.french-casual-theme:not(.font-size-small) .section-desc {
+        font-size: 15px;
+        line-height: 1.65;
+    }
+
+    body.french-casual-theme .french-kicker,
+    body.french-casual-theme:not(.font-size-small) .french-kicker {
+        font-size: 13px;
+    }
+
+    /* クイック検索・バースデー・ニュース・日程 */
+    body.french-casual-theme .hqs-input {
+        font-size: 16px;
+    }
+
+    body.french-casual-theme .bday-ticker-bar,
+    body.french-casual-theme .home-news-item,
+    body.french-casual-theme .home-news-title {
+        font-size: 15px;
+        line-height: 1.55;
+    }
+
+    body.french-casual-theme .home-news-meta,
+    body.french-casual-theme .home-mu-meta,
+    body.french-casual-theme .home-top5-meta {
+        font-size: 13px;
+    }
+
+    body.french-casual-theme .home-mu-teams,
+    body.french-casual-theme .home-top5-name,
+    body.french-casual-theme .home-top5-val,
+    body.french-casual-theme .leader-card-title {
+        font-size: 15.5px;
+    }
+
+    /* テーブル・スタッツ・順位表 */
+    body.french-casual-theme table,
+    body.french-casual-theme .stats-table th,
+    body.french-casual-theme .stats-table td {
+        font-size: 14px;
+    }
+
+    /* 選手プロフィールカード */
+    body.french-casual-theme #player-profile-card .profile-name,
+    body.french-casual-theme .profile-name {
+        font-size: 22px;
+    }
+
+    body.french-casual-theme #player-profile-card .profile-bio-item,
+    body.french-casual-theme #player-profile-card .profile-bio-val,
+    body.french-casual-theme .profile-bio-grid {
+        font-size: 14.5px;
+    }
+
+    /* 記録達成クラブ・動画シアター・1分ルール・リンク・モーダル */
+    body.french-casual-theme .career-club-member-chip,
+    body.french-casual-theme .vt-card-title,
+    body.french-casual-theme .vt-lead-text,
+    body.french-casual-theme .rt-q-text,
+    body.french-casual-theme .links-disclaimer-note,
+    body.french-casual-theme .official-link-desc,
+    body.french-casual-theme .modal-body,
+    body.french-casual-theme .admin-msg-body p {
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    /* パンくず・フッター */
+    body.french-casual-theme .breadcrumb-link,
+    body.french-casual-theme .breadcrumb-current,
+    body.french-casual-theme .app-footer,
+    body.french-casual-theme .footer-guide-link {
+        font-size: 13.5px;
+    }
+
+    /* --- スマホでの文字サイズ S（コンパクト） --- */
+    body.french-casual-theme.font-size-small {
+        font-size: 15.5px;
+    }
+
+    body.french-casual-theme.font-size-small .section-title {
+        font-size: 18px;
+    }
+
+    body.french-casual-theme.font-size-small .section-desc,
+    body.french-casual-theme.font-size-small .home-news-item,
+    body.french-casual-theme.font-size-small .home-news-title,
+    body.french-casual-theme.font-size-small .tab-btn {
+        font-size: 13.5px;
+    }
+
+    body.french-casual-theme.font-size-small table,
+    body.french-casual-theme.font-size-small .stats-table th,
+    body.french-casual-theme.font-size-small .stats-table td {
+        font-size: 12.5px;
+    }
+
+    /* --- スマホでの文字サイズ L（さらに大きめ） --- */
+    body.french-casual-theme.font-size-large {
+        font-size: 19.5px;
+        line-height: 1.7;
+    }
+
+    body.french-casual-theme.font-size-large .section-title {
+        font-size: 22.5px;
+    }
+
+    body.french-casual-theme.font-size-large .section-desc,
+    body.french-casual-theme.font-size-large .home-news-item,
+    body.french-casual-theme.font-size-large .home-news-title,
+    body.french-casual-theme.font-size-large .home-top5-name,
+    body.french-casual-theme.font-size-large .home-top5-val,
+    body.french-casual-theme.font-size-large .tab-btn {
+        font-size: 17px;
+    }
+
+    body.french-casual-theme.font-size-large table,
+    body.french-casual-theme.font-size-large .stats-table th,
+    body.french-casual-theme.font-size-large .stats-table td {
+        font-size: 15.5px;
+    }
+}
