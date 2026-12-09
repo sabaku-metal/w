@@ -23,6 +23,7 @@
         loaded: false,
         loading: false,
         updatedAt: '',
+        homeUpdatedAt: '',
         allVideos: [],
         homeVideos: [],
         filtered: [],
@@ -40,6 +41,18 @@
     };
 
     const PLAY_SVG = '<svg class="vt-play-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="8,5 20,12 8,19" fill="currentColor"></polygon></svg>';
+
+    function getHourlyCacheKey() {
+        return String(Math.floor(Date.now() / 3600000));
+    }
+
+    function getFullVideoCacheKey() {
+        if (STATE.homeUpdatedAt) {
+            const norm = String(STATE.homeUpdatedAt).replace(/[^0-9A-Za-z]/g, '');
+            if (norm) return norm;
+        }
+        return getHourlyCacheKey();
+    }
 
     function escapeHtml(str) {
         return String(str == null ? '' : str)
@@ -174,7 +187,7 @@
         try {
             let data = window.W_LEAGUE_VIDEOS_DATA || null;
             if (!data) {
-                const resp = await fetch(`${JSON_URL}?v=${Date.now().toString().slice(0, 8)}`, {
+                const resp = await fetch(`${JSON_URL}?v=${getFullVideoCacheKey()}`, {
                     cache: 'default'
                 });
                 if (!resp.ok) {
@@ -945,13 +958,17 @@
 
         try {
             let data = null;
-            const cacheKey = Date.now().toString().slice(0, 8);
+            const cacheKey = getHourlyCacheKey();
             const resp = await fetch(`${HOME_JSON_URL}?v=${cacheKey}`, { cache: 'default' });
             if (resp.ok) {
                 data = await resp.json();
             } else {
                 const fallbackResp = await fetch(`${JSON_URL}?v=${cacheKey}`, { cache: 'default' });
                 if (fallbackResp.ok) data = await fallbackResp.json();
+            }
+
+            if (data && data.updated_at) {
+                STATE.homeUpdatedAt = data.updated_at;
             }
 
             const raw = Array.isArray(data && data.videos) ? data.videos : [];

@@ -6,6 +6,7 @@
     "use strict";
 
     const DATA_URL = "data/rule45.json";
+    const DATA_VERSION = "202612082100";
     const STORAGE_KEY = "w_rule_quiz_daily45_v1";
     const PAUSE_END_MS = 1200;
 
@@ -1436,7 +1437,7 @@
             });
         }
 
-        fetch(DATA_URL, { cache: "no-store" })
+        fetch(`${DATA_URL}?v=${DATA_VERSION}`, { cache: "default" })
             .then(res => {
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return res.json();

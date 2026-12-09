@@ -75,8 +75,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Josefin+Sans:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
         rel="stylesheet">
-    <!-- Plotly.js (非ブロッキングdefer読込) -->
-    <script defer src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <!-- Plotly.js はグラフ表示時（折りたたみ展開・分析タブ切替時）に js/main.js からオンデマンド遅延読込 -->
     <!-- 外部CSS -->
     <link rel="stylesheet" href="css/style.css?v=202612090828">
     <!-- 動画シアター専用CSS -->
@@ -3010,11 +3009,11 @@
     <!-- Google翻訳用非表示コンテナ (EN選択時のみオンデマンド初期化) -->
     <div id="google_translate_element" class="gt-hidden-host" aria-hidden="true"></div>
     <!-- 外部JS (メインロジック) -->
-    <script src="js/main.js?v=202612090825"></script>
+    <script src="js/main.js?v=202612090935"></script>
     <!-- 動画シアター専用JS (タブ表示時に遅延フェッチ) -->
-    <script src="js/video-theater.js?v=202612081410"></script>
+    <script src="js/video-theater.js?v=202612090935"></script>
     <!-- 今日のバスケ1分ルール専用JS -->
-    <script src="js/rule-quiz.js?v=202612082114"></script>
+    <script src="js/rule-quiz.js?v=202612090935"></script>
 </body>
 
 </html>

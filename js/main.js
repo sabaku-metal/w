@@ -2,6 +2,119 @@
 // Wリーグ プレミア 選手・チーム総合分析ダッシュボード メインスクリプト
 // =========================================================================
 
+// Plotly.js オンデマンド遅延ロード + 非表示グラフ描画スキップ（初回通信量約1MB削減）
+(function setupLazyPlotly() {
+    if (window.Plotly && !window.Plotly.__isLazyProxy) return;
+
+    const PLOTLY_CDN_URL = 'https://cdn.plot.ly/plotly-2.27.0.min.js';
+    const pendingPlots = new Map();
+    let realPlotly = null;
+    let loadingPromise = null;
+
+    function resolveEl(idOrEl) {
+        return typeof idOrEl === 'string' ? document.getElementById(idOrEl) : idOrEl;
+    }
+
+    function isElVisible(el) {
+        if (!el || !el.isConnected) return false;
+        if (el.closest('[hidden]')) return false;
+        const tabPanel = el.closest('.tab-panel');
+        if (tabPanel && !tabPanel.classList.contains('active')) return false;
+        return true;
+    }
+
+    function loadRealPlotly() {
+        if (realPlotly) return Promise.resolve(realPlotly);
+        if (loadingPromise) return loadingPromise;
+
+        loadingPromise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = PLOTLY_CDN_URL;
+            script.async = true;
+            script.onload = () => {
+                if (window.Plotly && !window.Plotly.__isLazyProxy) {
+                    realPlotly = window.Plotly;
+                    window.Plotly = lazyPlotlyProxy;
+                    resolve(realPlotly);
+                } else {
+                    loadingPromise = null;
+                    reject(new Error('Plotly failed to initialize'));
+                }
+            };
+            script.onerror = () => {
+                loadingPromise = null;
+                reject(new Error('Plotly script load failed'));
+            };
+            document.head.appendChild(script);
+        });
+        return loadingPromise;
+    }
+
+    function flushVisiblePlots(scopeEl) {
+        const toRender = [];
+        pendingPlots.forEach((job, key) => {
+            const el = resolveEl(job.target);
+            if (!el) return;
+            if (scopeEl && !scopeEl.contains(el)) return;
+            if (isElVisible(el)) {
+                toRender.push({ key, el, job });
+            }
+        });
+        if (toRender.length === 0) return;
+
+        loadRealPlotly().then(P => {
+            toRender.forEach(({ key, el, job }) => {
+                const latest = pendingPlots.get(key);
+                if (!latest || latest !== job) return;
+                if (!isElVisible(el)) return;
+                pendingPlots.delete(key);
+                try {
+                    P.newPlot(el, job.data, job.layout, job.config);
+                } catch (_) { }
+            });
+        }).catch(() => { });
+    }
+
+    const lazyPlotlyProxy = {
+        __isLazyProxy: true,
+        newPlot(target, data, layout, config) {
+            const key = typeof target === 'string' ? target : (target && target.id) || target;
+            const el = resolveEl(target);
+            if (!el) return;
+            const job = { target, data, layout, config };
+            if (isElVisible(el)) {
+                if (realPlotly) {
+                    pendingPlots.delete(key);
+                    return realPlotly.newPlot(el, data, layout, config);
+                }
+                pendingPlots.set(key, job);
+                flushVisiblePlots(el.parentElement || null);
+            } else {
+                pendingPlots.set(key, job);
+            }
+        },
+        purge(target) {
+            const key = typeof target === 'string' ? target : (target && target.id) || target;
+            pendingPlots.delete(key);
+            if (realPlotly) {
+                const el = resolveEl(target);
+                if (el) {
+                    try { realPlotly.purge(el); } catch (_) { }
+                }
+            }
+        },
+        Plots: {
+            resize(el) {
+                if (!realPlotly || !el) return;
+                try { realPlotly.Plots.resize(el); } catch (_) { }
+            }
+        },
+        flushVisiblePlots
+    };
+
+    window.Plotly = lazyPlotlyProxy;
+})();
+
 // フレンチカジュアル・チャートカラーシステム（全Plotlyグラフ共通）
 const FC_CHART = {
     navy: '#1B2742',       // マリンネイビー（主系列・自チーム・成功・スタメン・2P）
@@ -184,10 +297,15 @@ function initCollapsibleCharts() {
                 : (btn.getAttribute('data-label-open') || '分析グラフを表示する');
             if (willOpen) {
                 requestAnimationFrame(() => {
-                    if (window.Plotly && Plotly.Plots && typeof Plotly.Plots.resize === 'function') {
-                        target.querySelectorAll('.js-plotly-plot').forEach(plotEl => {
-                            try { Plotly.Plots.resize(plotEl); } catch (_) { }
-                        });
+                    if (window.Plotly) {
+                        if (typeof Plotly.flushVisiblePlots === 'function') {
+                            Plotly.flushVisiblePlots(target);
+                        }
+                        if (Plotly.Plots && typeof Plotly.Plots.resize === 'function') {
+                            target.querySelectorAll('.js-plotly-plot').forEach(plotEl => {
+                                try { Plotly.Plots.resize(plotEl); } catch (_) { }
+                            });
+                        }
                     }
                     window.dispatchEvent(new Event('resize'));
                 });
@@ -200,8 +318,26 @@ function initFrenchCasualEmojiCleaner() {
     if (!document.body || !document.body.classList.contains('french-casual-theme')) return;
     const ALL_EMOJI_RE = /(?:[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u26A0-\u26FF\u2702-\u27B0][\uFE0E\uFE0F\u200D\u{1F3FB}-\u{1F3FF}]*)+[ \t]*/gu;
     const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT']);
+    function cleanTextNode(node) {
+        if (!node || !node.nodeValue) return;
+        const p = node.parentElement;
+        if (!p || SKIP_TAGS.has(p.tagName)) return;
+        ALL_EMOJI_RE.lastIndex = 0;
+        if (ALL_EMOJI_RE.test(node.nodeValue)) {
+            ALL_EMOJI_RE.lastIndex = 0;
+            const cleaned = node.nodeValue.replace(ALL_EMOJI_RE, '');
+            if (cleaned !== node.nodeValue) {
+                node.nodeValue = cleaned;
+            }
+        }
+    }
     function stripAllEmojis(root) {
         if (!root) return;
+        if (root.nodeType === Node.TEXT_NODE) {
+            cleanTextNode(root);
+            return;
+        }
+        if (root.nodeType !== Node.ELEMENT_NODE || SKIP_TAGS.has(root.tagName)) return;
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
             acceptNode(node) {
                 const p = node.parentElement;
@@ -211,27 +347,57 @@ function initFrenchCasualEmojiCleaner() {
         });
         let n;
         while ((n = walker.nextNode())) {
-            if (n.nodeValue && ALL_EMOJI_RE.test(n.nodeValue)) {
-                ALL_EMOJI_RE.lastIndex = 0;
-                const cleaned = n.nodeValue.replace(ALL_EMOJI_RE, '');
-                if (cleaned !== n.nodeValue) {
-                    n.nodeValue = cleaned;
-                }
-            }
+            cleanTextNode(n);
         }
     }
     let scheduled = false;
+    const pendingRoots = new Set();
+    const pendingTextNodes = new Set();
     function scheduleStrip() {
         if (scheduled) return;
         scheduled = true;
         requestAnimationFrame(() => {
             scheduled = false;
-            stripAllEmojis(document.body);
+            const roots = Array.from(pendingRoots);
+            const texts = Array.from(pendingTextNodes);
+            pendingRoots.clear();
+            pendingTextNodes.clear();
+            roots.forEach(node => {
+                if (node && node.isConnected) stripAllEmojis(node);
+            });
+            texts.forEach(node => {
+                if (node && node.isConnected) cleanTextNode(node);
+            });
         });
     }
     stripAllEmojis(document.body);
     if (typeof MutationObserver !== 'undefined') {
-        const obs = new MutationObserver(() => scheduleStrip());
+        const obs = new MutationObserver((mutations) => {
+            let hasWork = false;
+            for (let i = 0; i < mutations.length; i++) {
+                const m = mutations[i];
+                if (m.type === 'characterData') {
+                    if (m.target && m.target.nodeType === Node.TEXT_NODE) {
+                        pendingTextNodes.add(m.target);
+                        hasWork = true;
+                    }
+                } else if (m.type === 'childList' && m.addedNodes && m.addedNodes.length) {
+                    for (let j = 0; j < m.addedNodes.length; j++) {
+                        const added = m.addedNodes[j];
+                        if (added.nodeType === Node.ELEMENT_NODE) {
+                            if (!SKIP_TAGS.has(added.tagName)) {
+                                pendingRoots.add(added);
+                                hasWork = true;
+                            }
+                        } else if (added.nodeType === Node.TEXT_NODE) {
+                            pendingTextNodes.add(added);
+                            hasWork = true;
+                        }
+                    }
+                }
+            }
+            if (hasWork) scheduleStrip();
+        });
         obs.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
 }
@@ -661,6 +827,9 @@ function applyLeagueDivision(leagueKey) {
 function resizeActiveTabPlots() {
     const activePanel = document.getElementById(APP_STATE.activeTab);
     if (!activePanel || typeof Plotly === 'undefined') return;
+    if (typeof Plotly.flushVisiblePlots === 'function') {
+        Plotly.flushVisiblePlots(activePanel);
+    }
     activePanel.querySelectorAll('.js-plotly-plot').forEach(plotDiv => {
         try {
             Plotly.Plots.resize(plotDiv);
