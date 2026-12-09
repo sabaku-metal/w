@@ -8,7 +8,7 @@
     'use strict';
 
     // -------------------------------------------------------------------------
-    // 1. アコーディオンメニュー上の「管理人からのメッセージ」ボタン連携
+    // 1. アコーディオンメニュー内（用語集の下）の「管理人からのメッセージ」ボタン連携
     // -------------------------------------------------------------------------
     const mobileAdminBtn = document.getElementById('open-admin-msg-btn-mobile');
     if (mobileAdminBtn) {
@@ -19,6 +19,35 @@
             const origBtn = document.getElementById('open-admin-msg-btn');
             if (origBtn) origBtn.click();
         });
+    }
+
+    // -------------------------------------------------------------------------
+    // 1b. スマホ幅（<= 640px）では Quick Search をメニュー上のスロットへ移動、
+    //     641px 以上（iPad mini / PC）では元の HOME 上部へ戻す
+    // -------------------------------------------------------------------------
+    const quickSearchEl = document.getElementById('home-quick-search');
+    const homeUtilityRow = document.getElementById('home-top-utility-row');
+    const mobileSearchSlot = document.getElementById('mobile-nav-search-slot');
+
+    if (quickSearchEl && homeUtilityRow && mobileSearchSlot) {
+        const mobileMq = window.matchMedia('(max-width: 640px)');
+        const syncQuickSearchPlacement = () => {
+            if (mobileMq.matches) {
+                if (quickSearchEl.parentElement !== mobileSearchSlot) {
+                    mobileSearchSlot.appendChild(quickSearchEl);
+                }
+            } else {
+                if (quickSearchEl.parentElement !== homeUtilityRow) {
+                    homeUtilityRow.appendChild(quickSearchEl);
+                }
+            }
+        };
+        syncQuickSearchPlacement();
+        if (typeof mobileMq.addEventListener === 'function') {
+            mobileMq.addEventListener('change', syncQuickSearchPlacement);
+        } else if (typeof mobileMq.addListener === 'function') {
+            mobileMq.addListener(syncQuickSearchPlacement);
+        }
     }
 
     // -------------------------------------------------------------------------

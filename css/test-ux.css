@@ -45,42 +45,129 @@
 }
 
 /* -------------------------------------------------------------------------
-   2. アコーディオンメニュー上の「管理人からのメッセージ」
-   - デスクトップ (1024px以上): 非表示（ヘッダー上部のボタンを使用）
-   - タブレット・スマホ (1023px以下): ヘッダー上部を隠し、メニュー展開時にメニュー上へ表示
+   2. iPad mini 表示 (641px〜880px):
+      Birthday と Quick Search を PC と同様に横並び (3:2) にする
    ------------------------------------------------------------------------- */
-.nav-accordion-admin-msg {
+@media (min-width: 641px) and (max-width: 880px) {
+    body.french-casual-theme .home-top-utility-row {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 10px;
+        align-items: stretch;
+    }
+
+    body.french-casual-theme .home-top-utility-row:has(> #home-birthday-banner[hidden]) {
+        grid-template-columns: 1fr;
+    }
+
+    body.french-casual-theme .home-top-utility-row #home-birthday-banner.bday-ticker-bar {
+        order: 1;
+    }
+
+    body.french-casual-theme .home-top-utility-row .home-quick-search {
+        order: 2;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-bar-kicker {
+        font-size: 14px;
+    }
+
+    /* iPad mini ではスマホと同様、Birthday は選手名と日付のみのコンパクト表示 */
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar,
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar.has-today-celebration {
+        padding: 6px 10px 6px 13px;
+        gap: 7px;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-bar-sep,
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip-team,
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-status-sub,
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar.has-today-celebration .bday-kicker-prefix {
+        display: none;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-chip.bday-ticker-item {
+        padding: 3px 8px 3px 4px;
+        gap: 5px;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .birthday-avatar {
+        width: 22px;
+        height: 22px;
+    }
+
+    body.french-casual-theme #home-birthday-banner.bday-ticker-bar .bday-more-modal-btn {
+        padding: 3px 8px;
+        font-size: 10.5px;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   3. アコーディオン内の「選手検索スロット（スマホのみメニュー上）」＆
+      「管理人からのメッセージ（用語集の下）」
+   ------------------------------------------------------------------------- */
+.nav-accordion-search-slot {
     display: none;
 }
 
 @media (max-width: 1023px) {
-    /* ヘッダー上部の管理人メッセージボタンは隠し、メニュー内へ移動 */
+    /* ヘッダー上部の管理人メッセージボタンは隠し、メニュー内（用語集の下）へ移動 */
     .brand-badge-row .admin-msg-trigger {
         display: none !important;
     }
 
-    /* メニュー展開時のみ、メニュー一覧（.tab-nav）の上に表示 */
-    .nav-accordion.is-open .nav-accordion-admin-msg {
-        display: flex;
+    /* タブレット2列グリッドでも管理人メッセージを用語集の下にフル幅で綺麗に配置 */
+    .nav-accordion-extras .nav-extra-admin-msg {
+        grid-column: 1 / -1;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        margin-top: 0;
-        margin-bottom: 8px;
+        gap: 6px;
     }
 
-    .nav-accordion-admin-msg .admin-msg-trigger {
-        width: 100%;
-        justify-content: center;
-        padding: 9px 14px;
-        font-size: 13.5px;
+    .nav-accordion-extras .nav-extra-admin-msg .admin-msg-icon {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+    }
+
+    .nav-accordion-extras .nav-extra-admin-msg .admin-msg-new {
+        font-size: 10px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--fc-accent, #D63649);
+        color: #FFFFFF;
+        font-weight: 700;
+        line-height: 1.4;
     }
 }
 
-/* ダークモード時のアコーディオン上 管理人メッセージボタン */
-html[data-theme="dark"] .nav-accordion-admin-msg .admin-msg-trigger {
-    background: var(--dm-bg-card, #151E30);
-    border-color: var(--fc-border, #2A3954);
-    color: var(--fc-ink, #ECEFF4);
+@media (max-width: 640px) {
+    /* スマホではメニュー展開時のみ、メニュー一覧の上に選手検索（Quick Search）を表示 */
+    .nav-accordion.is-open .nav-accordion-search-slot {
+        display: block;
+        margin-top: 0;
+        margin-bottom: 8px;
+        position: relative;
+        z-index: 30;
+    }
+
+    .nav-accordion-search-slot .home-quick-search {
+        margin-bottom: 0;
+    }
+
+    .nav-accordion-search-slot .hqs-box {
+        width: 100%;
+    }
+
+    /* スマホで検索がメニュー内へ移動し、Birthdayも非表示のときは余白を詰める */
+    body.french-casual-theme .home-top-utility-row:has(> #home-birthday-banner[hidden]):not(:has(> #home-quick-search)) {
+        display: none;
+    }
+
+    /* スマホのメニュー内ボタンは左揃えで他項目と統一 */
+    .nav-accordion-extras .nav-extra-admin-msg {
+        justify-content: flex-start;
+    }
 }
 
 /* -------------------------------------------------------------------------
