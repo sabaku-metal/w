@@ -6187,21 +6187,6 @@ body.french-casual-theme .brand-title-tail {
     }
 }
 
-body.french-casual-theme .brand-area h1::before {
-    content: "";
-    display: inline-block;
-    width: 7px;
-    height: 22px;
-    background: linear-gradient(90deg,
-            var(--fc-primary) 0px,
-            var(--fc-primary) 3px,
-            transparent 3px,
-            transparent 5px,
-            var(--fc-accent) 5px,
-            var(--fc-accent) 7px);
-    flex-shrink: 0;
-}
-
 body.french-casual-theme .brand-home-link {
     display: inline-flex;
     align-items: center;
@@ -6220,30 +6205,14 @@ body.french-casual-theme .brand-home-link:hover {
 body.french-casual-theme .brand-logo-mark {
     display: inline-flex;
     align-items: center;
-    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', var(--fc-font-jp), sans-serif;
-    font-weight: 800;
-    letter-spacing: -0.02em;
     line-height: 1;
 }
 
-body.french-casual-theme .brand-logo-w {
-    color: var(--fc-ink);
-    font-size: 1.14em;
-    font-weight: 800;
-}
-
-body.french-casual-theme .brand-logo-plus {
-    display: inline-flex;
-    align-items: center;
-    color: #DC2626;
-    margin-left: 2px;
-    transform: translateY(-0.08em);
-}
-
-body.french-casual-theme .brand-logo-plus-svg {
-    width: 0.68em;
-    height: 0.68em;
+body.french-casual-theme .brand-logo-img {
     display: block;
+    height: 1.45em;
+    width: auto;
+    flex-shrink: 0;
 }
 
 body.french-casual-theme .brand-title-sep {
@@ -6266,10 +6235,6 @@ body.french-casual-theme .brand-title-main {
         gap: 0;
     }
 
-    body.french-casual-theme .brand-area h1::before {
-        display: none;
-    }
-
     body.french-casual-theme .brand-home-link {
         flex-direction: column;
         align-items: flex-start;
@@ -6281,20 +6246,8 @@ body.french-casual-theme .brand-title-main {
         font-size: 1.28em;
     }
 
-    body.french-casual-theme .brand-logo-mark::before {
-        content: "";
-        display: inline-block;
-        width: 7px;
-        height: 1.05em;
-        margin-right: 7px;
-        background: linear-gradient(90deg,
-                var(--fc-primary) 0px,
-                var(--fc-primary) 3px,
-                transparent 3px,
-                transparent 5px,
-                var(--fc-accent) 5px,
-                var(--fc-accent) 7px);
-        flex-shrink: 0;
+    body.french-casual-theme .brand-logo-img {
+        height: 1.35em;
     }
 
     body.french-casual-theme .brand-title-sep {
