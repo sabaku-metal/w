@@ -6215,6 +6215,10 @@ body.french-casual-theme .brand-logo-img {
     flex-shrink: 0;
 }
 
+body.french-casual-theme .brand-logo-img--dark {
+    display: none;
+}
+
 body.french-casual-theme .brand-title-sep {
     color: var(--fc-ink-muted);
     font-weight: 400;
