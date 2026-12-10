@@ -6158,9 +6158,10 @@ body.french-casual-theme .brand-title-tail {
     }
 
     body.french-casual-theme .last-updated-badge {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
+        display: inline-flex;
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: flex-end;
         text-align: right;
         line-height: 1.25;
         font-size: 10px;
@@ -6168,7 +6169,7 @@ body.french-casual-theme .brand-title-tail {
     }
 
     body.french-casual-theme .last-updated-label {
-        font-size: 9.5px;
+        font-size: inherit;
         color: var(--fc-ink-muted);
     }
 
