@@ -6232,6 +6232,18 @@ body.french-casual-theme .brand-title-main {
     color: var(--fc-ink);
 }
 
+.tagline-plus {
+    display: inline-block;
+    font-family: 'EB Garamond', 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.18em;
+    line-height: 1;
+    color: #B85258;
+    margin-left: 0.16em;
+    transform: translateY(-0.14em);
+}
+
 @media (max-width: 640px) {
     body.french-casual-theme .brand-area h1 {
         flex-wrap: nowrap;

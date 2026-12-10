@@ -271,6 +271,9 @@ html[data-theme="dark"] body.french-casual-theme .brand-logo-img--light {
 html[data-theme="dark"] body.french-casual-theme .brand-logo-img--dark {
     display: block;
 }
+html[data-theme="dark"] .tagline-plus {
+    color: #F3C6BE;
+}
 html[data-theme="dark"] .beta-badge {
     background: var(--dm-bg-tint);
     border: 1px solid var(--dm-amber-border);

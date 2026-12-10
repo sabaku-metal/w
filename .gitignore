@@ -18,6 +18,8 @@ img/*
 !img/favicon-192x192.png
 !img/apple-touch-icon.png
 !img/ogp_card.png
+!img/brand-logo-wplus.png
+!img/brand-logo-wplus-light.png
 
 # org_data内の元データCSV・PBPテキスト・分析メモ・選手画像・チームロゴ画像（Web公開不要）
 org_data/*.csv
