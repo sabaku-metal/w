@@ -512,7 +512,7 @@ function buildPlayerShareUrl(playerName) {
 }
 
 const SEO_SITE_ORIGIN = 'https://sabaku-metal.github.io/w/';
-const SEO_BASE_TITLE = 'Wリーグ 観戦＆データガイド｜ファンサイト';
+const SEO_BASE_TITLE = 'W+ | いつもの女子バスケ観戦に、ささやかなワクワクを';
 const SEO_BASE_DESC = 'Wリーグ（プレミア・フューチャー）2026-27シーズンの最新ニュース・試合日程＆見どころ・チーム順位・選手プロフィール＆公式戦通算 記録達成クラブをまとめた Wリーグ 応援ファンサイト。';
 
 function updateSeoMetadata() {
@@ -530,7 +530,7 @@ function updateSeoMetadata() {
         const pts = p ? Number(p['ポイント'] || 0).toFixed(1) : '';
         const reb = p ? Number(p['トータルリバウンド数'] || 0).toFixed(1) : '';
         const ast = p ? Number(p['アシスト数'] || 0).toFixed(1) : '';
-        title = `${pName}｜スタッツ・分析｜Wリーグ 観戦＆データガイド`;
+        title = `${pName}｜スタッツ・分析｜${SEO_BASE_TITLE}`;
         desc = p
             ? `${pName}（${teamName}${pos ? `・${pos}` : ''}）の2026-27シーズン成績（平均${pts}得点・${reb}リバウンド・${ast}アシスト）、公式戦通算 記録達成クラブ、試合別ログ、類似タイプ選手を掲載。`
             : `${pName}のWリーグ 2026-27シーズン個人成績・プロフィール・通算記録。`;
@@ -4909,7 +4909,7 @@ function renderPlayerGameLogTable(player) {
             ? `<span class="venue-tag">📍${g['会場名']}${g['開催都市'] ? ` <small style="color:#64748b;">(${g['開催都市']})</small>` : ''}</span>`
             : '<span style="color:#94a3b8;">-</span>';
         const haBadge = g['ホームアウェイ']
-            ? `<span style="font-size:10.5px; font-weight:800; padding:1px 5px; border-radius:4px; margin-right:4px; background:${g['ホームアウェイ'] === 'HOME' ? '#FAF5EB; color:#1B2742;' : '#F4F1EA; color:#4B5870;'}">${g['ホームアウェイ']}</span>`
+            ? `<span class="ha-badge ${g['ホームアウェイ'] === 'HOME' ? 'is-home' : 'is-away'}">${g['ホームアウェイ']}</span>`
             : '';
 
         tr.innerHTML = `

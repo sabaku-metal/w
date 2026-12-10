@@ -14,6 +14,8 @@ update_and_push.log
 pbp_reports/
 img/*
 !img/favicon.svg
+!img/favicon-32x32.png
+!img/favicon-192x192.png
 !img/apple-touch-icon.png
 !img/ogp_card.png
 

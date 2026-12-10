@@ -1,16 +1,30 @@
 /* =========================================================================
-   Wリーグ 観戦＆データガイド — ダークモード専用スタイルシート (css/dark-mode.css)
-   - ライトモード（デフォルト）の表示には一切影響しません
-   - html[data-theme="dark"] 付与時のみダークモード（Midnight Marine）を適用
+   W+ | いつもの女子バスケ観戦に、ささやかなワクワクを — 視認性重視ダークモード (css/dark-mode.css)
+   - ミッドナイトスレート階層パレット（ネイビー #1B2742 と調和）
+   - ライトモード（デフォルト）の見た目・レイアウトには一切影響しません
+   - OS設定（prefers-color-scheme: dark）自動連動 ＋ 手動切替（data-theme="dark"）
+   - Capacitorアプリ版（capacitor-app.css）の変数・ボトムバー不透明度にも対応
    ========================================================================= */
 
 /* -------------------------------------------------------------------------
-   0. テーマ切替ピルUI（ライト / ダーク共通）
+   0. 共通カラー変数（ライトモードデフォルト・既存デザイン維持）
    ------------------------------------------------------------------------- */
-body.french-casual-theme .theme-toggle .pill-theme span {
+:root {
+    --bg-base: #F3EFEA;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #F8FAFC;
+    --bg-header: rgba(253, 250, 246, 0.94);
+    --text-primary: #1E293B;
+    --text-secondary: #64748B;
+    --text-muted: #94A3B8;
+    --accent-primary: #1B2742;
+}
+
+/* テーマ切替ピルUI（ライト / ダーク共通） */
+body.french-casual-theme .theme-toggle .pill-theme > span {
     font-family: var(--fc-font-jp);
     letter-spacing: 0.02em;
-    min-width: 58px;
+    min-width: 56px;
     text-align: center;
     padding-left: 8px;
     padding-right: 8px;
@@ -18,92 +32,105 @@ body.french-casual-theme .theme-toggle .pill-theme span {
     align-items: center;
     justify-content: center;
     gap: 3px;
+    line-height: 1.2;
 }
 
-@media (max-width: 640px) {
-    body.french-casual-theme .theme-toggle .pill-theme span {
-        min-width: 44px;
-        padding-left: 6px;
-        padding-right: 6px;
-        font-size: 11px;
-    }
-    body.french-casual-theme .theme-toggle .pill-theme .theme-label-text {
-        display: none;
-    }
+/* 内側のテキストspanが .pill-radio span の色・背景ルールを誤継承して同化するのを防止 */
+body.french-casual-theme .theme-toggle .pill-theme .theme-label-text {
+    color: inherit !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+    box-shadow: none !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
 }
 
 /* -------------------------------------------------------------------------
-   1. ダークモード CSSカスタムプロパティ定義（Midnight Marine French Casual）
+   1. ダークモード CSS変数定義（ミッドナイトスレート階層パレット）
+      奥から手前へ段階的に明るくし立体感を確保（#0B1120 -> #162033 -> #1F2D47）
    ------------------------------------------------------------------------- */
 html[data-theme="dark"] {
     color-scheme: dark;
 
-    /* ダークモード専用セマンティックトークン */
-    --dm-bg-body: #0D1321;
-    --dm-bg-card: #151E30;
-    --dm-bg-subtle: #1B263B;
-    --dm-bg-tint: #22304A;
-    --dm-bg-elevated: #283856;
-    --dm-primary-bg: #264576;
-    --dm-primary-soft: rgba(109, 156, 232, 0.14);
-    --dm-accent-soft: rgba(240, 90, 109, 0.15);
-    --dm-sage-soft: rgba(79, 178, 143, 0.15);
-    --dm-amber-soft: rgba(229, 184, 105, 0.16);
-    --dm-amber-border: rgba(229, 184, 105, 0.42);
+    /* 標準デザインシステム変数（Capacitor版含む共通トークン） */
+    --bg-base: #0B1120;
+    --bg-surface: #162033;
+    --bg-elevated: #1F2D47;
+    --bg-header: rgba(15, 23, 42, 0.94);
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --border-color: rgba(255, 255, 255, 0.10);
+    --accent-primary: #60A5FA;
+
+    /* 内部マッピング用トークン */
+    --dm-bg-body: var(--bg-base);
+    --dm-bg-card: var(--bg-surface);
+    --dm-bg-subtle: var(--bg-elevated);
+    --dm-bg-tint: #233350;
+    --dm-bg-elevated: #283A5A;
+    --dm-primary-bg: #2563EB;
+    --dm-primary-soft: rgba(96, 165, 250, 0.15);
+    --dm-accent-soft: rgba(248, 113, 113, 0.16);
+    --dm-sage-soft: rgba(52, 211, 153, 0.15);
+    --dm-amber-soft: rgba(251, 191, 36, 0.15);
+    --dm-amber-border: rgba(251, 191, 36, 0.40);
     --dm-purple-soft: rgba(167, 139, 250, 0.16);
 
     /* フレンチカジュアル変数のダーク版オーバーライド */
-    --fc-bg-body: #0D1321;
-    --fc-bg-card: #151E30;
-    --fc-bg-subtle: #1B263B;
-    --fc-bg-tint: #22304A;
-    --fc-border: #2A3954;
-    --fc-border-strong: #5E82BA;
-    --fc-ink: #ECEFF4;
-    --fc-ink-sub: #B8C4D8;
-    --fc-ink-muted: #8B9BB6;
-    --fc-primary: #7CA6E8;
-    --fc-primary-soft: #1C2A44;
-    --fc-primary-border: #344C75;
-    --fc-accent: #F05A6D;
-    --fc-accent-soft: rgba(240, 90, 109, 0.15);
-    --fc-accent-border: rgba(240, 90, 109, 0.40);
-    --fc-sage: #4FB28F;
-    --fc-sage-soft: rgba(79, 178, 143, 0.15);
-    --fc-sage-border: rgba(79, 178, 143, 0.38);
-    --fc-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.34);
-    --fc-shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.48);
+    --fc-bg-body: var(--bg-base);
+    --fc-bg-card: var(--bg-surface);
+    --fc-bg-subtle: var(--bg-elevated);
+    --fc-bg-tint: #233350;
+    --fc-border: var(--border-color);
+    --fc-border-strong: rgba(96, 165, 250, 0.48);
+    --fc-ink: var(--text-primary);
+    --fc-ink-sub: #CBD5E1;
+    --fc-ink-muted: var(--text-secondary);
+    --fc-primary: var(--accent-primary);
+    --fc-primary-soft: rgba(96, 165, 250, 0.14);
+    --fc-primary-border: rgba(96, 165, 250, 0.34);
+    --fc-accent: #FB7185;
+    --fc-accent-soft: rgba(251, 113, 133, 0.16);
+    --fc-accent-border: rgba(251, 113, 133, 0.40);
+    --fc-sage: #34D399;
+    --fc-sage-soft: rgba(52, 211, 153, 0.15);
+    --fc-sage-border: rgba(52, 211, 153, 0.38);
+    --fc-shadow-card: 0 4px 18px rgba(2, 6, 23, 0.42);
+    --fc-shadow-hover: 0 10px 28px rgba(2, 6, 23, 0.56);
     --fc-stripe-horiz: repeating-linear-gradient(-45deg,
-            #274678 0px,
-            #274678 4px,
-            #151E30 4px,
-            #151E30 8px);
+            #1E3A6E 0px,
+            #1E3A6E 4px,
+            #162033 4px,
+            #162033 8px);
     --fc-stripe-horiz-sage: repeating-linear-gradient(-45deg,
-            #2E6E59 0px,
-            #2E6E59 4px,
-            #151E30 4px,
-            #151E30 8px);
+            #065F46 0px,
+            #065F46 4px,
+            #162033 4px,
+            #162033 8px);
 
     /* レガシー変数のダーク版オーバーライド */
-    --bg-body: var(--fc-bg-body);
-    --bg-card: var(--fc-bg-card);
-    --bg-subtle: var(--fc-bg-subtle);
-    --primary: var(--fc-primary);
-    --primary-light: #93B7F0;
-    --accent: var(--fc-accent);
-    --accent-green: var(--fc-sage);
-    --accent-amber: #E5B869;
-    --text-main: var(--fc-ink);
-    --text-muted: var(--fc-ink-muted);
-    --border-color: var(--fc-border);
-    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
-    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.38);
+    --bg-body: var(--bg-base);
+    --bg-card: var(--bg-surface);
+    --bg-subtle: var(--bg-elevated);
+    --primary: var(--accent-primary);
+    --primary-light: #93C5FD;
+    --accent: #FB7185;
+    --accent-green: #34D399;
+    --accent-amber: #FBBF24;
+    --text-main: var(--text-primary);
+    --shadow-sm: 0 2px 6px rgba(2, 6, 23, 0.32);
+    --shadow-md: 0 6px 20px rgba(2, 6, 23, 0.45);
 }
 
 html[data-theme="dark"] body,
 html[data-theme="dark"] body.french-casual-theme {
-    background-color: var(--fc-bg-body);
-    color: var(--fc-ink);
+    background-color: var(--bg-base);
+    color: var(--text-primary);
 }
 
 
@@ -133,6 +160,13 @@ html[data-theme="dark"] .header-disclaimer-note:hover {
 }
 html[data-theme="dark"] .brand-area h1 {
     color: var(--fc-ink);
+}
+html[data-theme="dark"] .brand-logo-w,
+html[data-theme="dark"] .brand-title-main {
+    color: #F1F5F9;
+}
+html[data-theme="dark"] .brand-logo-plus {
+    color: #EF4444;
 }
 html[data-theme="dark"] .beta-badge {
     background: var(--dm-bg-tint);
@@ -659,7 +693,7 @@ html[data-theme="dark"] .wl-w {
     color: #5CC9A0;
 }
 html[data-theme="dark"] .heave-none-badge {
-    color: #5CC9A0;
+    color: #6EE7B7;
 }
 html[data-theme="dark"] .wl-l {
     background: var(--dm-bg-tint);
@@ -667,6 +701,7 @@ html[data-theme="dark"] .wl-l {
 }
 html[data-theme="dark"] .heave-tag {
     background: var(--dm-bg-tint);
+    color: #FCD34D;
     border: 1px solid var(--dm-amber-border);
 }
 html[data-theme="dark"] .player-selector-bar {
@@ -1174,6 +1209,12 @@ html[data-theme="dark"] body.french-casual-theme #home-milestone-banner .ms-achi
     background: linear-gradient(135deg, var(--dm-bg-card) 0%, var(--dm-bg-tint) 100%);
     border: 1px solid var(--dm-amber-border);
 }
+html[data-theme="dark"] body.french-casual-theme #home-milestone-banner .ms-achieved-script {
+    color: #E8C57B;
+}
+html[data-theme="dark"] body.french-casual-theme #home-milestone-banner .ms-achieved-period {
+    color: #E8C57B;
+}
 html[data-theme="dark"] body.french-casual-theme #home-milestone-banner .ms-achieved-chip {
     background: var(--dm-bg-card);
     border: 1px solid var(--dm-amber-border);
@@ -1181,11 +1222,15 @@ html[data-theme="dark"] body.french-casual-theme #home-milestone-banner .ms-achi
 html[data-theme="dark"] body.french-casual-theme #home-milestone-banner .ms-achieved-chip:hover {
     background: var(--dm-bg-card);
 }
+html[data-theme="dark"] body.french-casual-theme #home-milestone-banner .ms-ach-record {
+    color: #E8C57B;
+}
 html[data-theme="dark"] body.french-casual-theme #home-milestone-banner .ms-chip {
     background: var(--dm-bg-card);
 }
 html[data-theme="dark"] body.french-casual-theme #home-milestone-banner .ms-club-jump-btn {
     background: var(--dm-bg-card);
+    color: #E8C57B;
 }
 html[data-theme="dark"] body.french-casual-theme #home-milestone-banner .ms-toggle-btn, html[data-theme="dark"] body.french-casual-theme #home-birthday-banner .bday-toggle-btn {
     background: var(--dm-bg-card);
@@ -1261,6 +1306,9 @@ html[data-theme="dark"] body.french-casual-theme #tab-home .leaders-top5-card {
 }
 html[data-theme="dark"] body.french-casual-theme #tab-home .leaders-top5-card.is-original, html[data-theme="dark"] body.french-casual-theme #tab-home .leaders-top5-card.is-metric-original, html[data-theme="dark"] body.french-casual-theme #tab-home .leaders-top5-card.is-emerald-original {
     background: var(--dm-bg-card);
+}
+html[data-theme="dark"] body.french-casual-theme #tab-home .leaders-top5-card.is-original.is-featured-top5 .leaders-hero-val, html[data-theme="dark"] body.french-casual-theme #tab-home .leaders-top5-card.is-original.is-featured-top5 .home-top5-primary {
+    color: #E8C57B !important;
 }
 html[data-theme="dark"] body.french-casual-theme #tab-home .leaders-top5-card.is-original.is-featured-top5 .home-top5-more-btn {
     background: var(--dm-bg-card);
@@ -1383,6 +1431,9 @@ html[data-theme="dark"] body.french-casual-theme .profile-pos-badge {
 html[data-theme="dark"] body.french-casual-theme .profile-w-years {
     background: var(--dm-bg-card);
 }
+html[data-theme="dark"] body.french-casual-theme .profile-w-years .wy-num {
+    color: #E8C57B;
+}
 html[data-theme="dark"] body.french-casual-theme .profile-career-badges {
     background: rgba(21, 30, 48, 0.85);
 }
@@ -1394,6 +1445,9 @@ html[data-theme="dark"] body.french-casual-theme .career-ticket-badge .ct-cat {
 }
 html[data-theme="dark"] body.french-casual-theme .career-ticket-badge.t-legend {
     background: linear-gradient(135deg, var(--dm-bg-card) 0%, var(--dm-bg-card) 100%);
+}
+html[data-theme="dark"] body.french-casual-theme .career-ticket-badge.t-legend .ct-val {
+    color: #E8C57B;
 }
 html[data-theme="dark"] body.french-casual-theme .career-ticket-badge.t-elite {
     background: linear-gradient(135deg, var(--dm-bg-card) 0%, var(--dm-bg-card) 100%);
@@ -1492,6 +1546,9 @@ html[data-theme="dark"] body.french-casual-theme .career-club-tab.active {
 html[data-theme="dark"] body.french-casual-theme .career-club-tab.is-legend-tab {
     background: var(--dm-bg-card);
 }
+html[data-theme="dark"] body.french-casual-theme .career-club-tab.is-legend-tab .cct-code {
+    color: #E8C57B;
+}
 html[data-theme="dark"] body.french-casual-theme .cc-dot.t-major {
     background: var(--dm-primary-bg);
 }
@@ -1510,11 +1567,17 @@ html[data-theme="dark"] body.french-casual-theme .career-club-tier-card.t-major 
 html[data-theme="dark"] body.french-casual-theme .career-club-tier-card.t-std {
     background: var(--dm-bg-card);
 }
+html[data-theme="dark"] body.french-casual-theme .career-club-tier-card.t-legend .cc-tier-rank {
+    color: #E8C57B;
+}
 html[data-theme="dark"] body.french-casual-theme .career-club-member-chip {
     background: var(--dm-bg-card);
 }
 html[data-theme="dark"] body.french-casual-theme .career-club-member-chip .cc-div-tag.is-p {
     background: var(--dm-primary-bg);
+}
+html[data-theme="dark"] body.french-casual-theme .career-club-tier-card.t-legend .career-club-member-chip .cc-m-val {
+    color: #E8C57B;
 }
 html[data-theme="dark"] body.french-casual-theme .table-scroll-hint-pill {
     background: var(--dm-bg-card);
@@ -1787,6 +1850,7 @@ html[data-theme="dark"] .hv-sub-card {
 }
 html[data-theme="dark"] .hv-slot-pill {
     background: var(--dm-bg-card);
+    color: #E8C57B;
     border: 1px solid var(--dm-amber-border);
 }
 
@@ -1837,6 +1901,7 @@ html[data-theme="dark"] .rule-modal-header {
     border-bottom: 1px solid var(--fc-border, var(--fc-border));
 }
 html[data-theme="dark"] .rm-daily-badge {
+    color: #E8C57B;
     background: var(--dm-bg-card);
     border: 1px solid var(--dm-amber-border);
 }
@@ -1939,6 +2004,9 @@ html[data-theme="dark"] .rq-enc-item {
     border: 1px solid var(--fc-border);
     background: var(--dm-bg-card);
 }
+html[data-theme="dark"] .rq-enc-num {
+    color: #E8C57B;
+}
 html[data-theme="dark"] .rq-enc-cat {
     background: var(--dm-bg-subtle);
     color: var(--fc-ink);
@@ -1952,6 +2020,9 @@ html[data-theme="dark"] .rq-enc-empty {
 html[data-theme="dark"] .rt-rewards-info-btn {
     border: 1px solid var(--dm-amber-border);
     background: linear-gradient(135deg, var(--dm-bg-card) 0%, var(--dm-bg-tint) 55%, var(--dm-amber-soft) 100%);
+}
+html[data-theme="dark"] .rt-rewards-chevron {
+    color: #E8C57B;
 }
 html[data-theme="dark"] .rq-enc-footer-actions {
     border-top: 1px solid var(--fc-border);
@@ -1973,6 +2044,9 @@ html[data-theme="dark"] .rq-rewards-progress-card {
 html[data-theme="dark"] .rq-rewards-progress-text {
     color: var(--fc-ink);
 }
+html[data-theme="dark"] .rq-rewards-progress-rem {
+    color: #E8C57B;
+}
 html[data-theme="dark"] .rq-rewards-progress-track {
     background: var(--dm-bg-tint);
 }
@@ -1993,105 +2067,253 @@ html[data-theme="dark"] .rm-bonus-done-note {
 
 
 /* -------------------------------------------------------------------------
-   2. ダークモード ポリッシュ・エッジケース救済
+   2. 個別視認性調整ルール（ミッドナイトスレート仕様準拠）
    ------------------------------------------------------------------------- */
 
-/* ヘッダー・ナビゲーション */
+/* 2-1. ヘッダー・Capacitorボトムバー（不透明度 0.94 の半透明スレート） */
 html[data-theme="dark"] body.french-casual-theme .app-header {
-    background: #111A2B;
-    border-bottom-color: var(--fc-border);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.42);
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 4px 20px rgba(2, 6, 23, 0.48);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
-html[data-theme="dark"] body.french-casual-theme .tab-btn.active {
-    background: var(--dm-primary-bg);
-    color: #FFFFFF;
-    border-color: #4D74B5;
+html[data-theme="dark"] .capacitor-bottom-bar,
+html[data-theme="dark"] .cap-bottom-nav,
+html[data-theme="dark"] .app-bottom-bar {
+    background: var(--bg-header);
+    border-top: 1px solid var(--border-color);
+    color: var(--text-primary);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
-html[data-theme="dark"] body.french-casual-theme .pill-radio input:checked + span {
-    background: var(--dm-primary-bg);
-    color: #FFFFFF;
-}
-
-html[data-theme="dark"] body.french-casual-theme .pill-league input[value="future"]:checked + span {
-    background: #235E4A;
-    color: #FFFFFF;
-}
-
-/* フォーム要素・セレクト・入力欄 */
+/* 2-2. フォーム・検索バー・フィルターボタン（未選択 vs 選択中を明確に区別） */
 html[data-theme="dark"] input[type="text"],
 html[data-theme="dark"] input[type="search"],
 html[data-theme="dark"] input[type="number"],
 html[data-theme="dark"] select,
 html[data-theme="dark"] textarea {
-    background-color: var(--dm-bg-subtle);
-    color: var(--fc-ink);
-    border-color: var(--fc-border);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+    border-color: var(--accent-primary);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.24);
 }
 
 html[data-theme="dark"] input::placeholder,
 html[data-theme="dark"] textarea::placeholder {
-    color: var(--fc-ink-muted);
+    color: var(--text-muted);
 }
 
 html[data-theme="dark"] select option {
-    background-color: #151E30;
-    color: #ECEFF4;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
 }
 
-/* テーブル全般の視認性・ホバー・ストライプ */
+/* 未選択ボタン・フィルター */
+html[data-theme="dark"] body.french-casual-theme .tab-btn,
+html[data-theme="dark"] body.french-casual-theme .news-filter-btn,
+html[data-theme="dark"] .vt-spot-tab,
+html[data-theme="dark"] .vt-filter-chip {
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+html[data-theme="dark"] body.french-casual-theme .tab-btn:hover,
+html[data-theme="dark"] body.french-casual-theme .news-filter-btn:hover,
+html[data-theme="dark"] .vt-spot-tab:hover,
+html[data-theme="dark"] .vt-filter-chip:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-color: rgba(96, 165, 250, 0.40);
+}
+
+/* 選択中（アクティブ）ボタン・タブ・ピル：#2563EB ＋ 白文字 */
+html[data-theme="dark"] body.french-casual-theme .tab-btn.active,
+html[data-theme="dark"] body.french-casual-theme .news-filter-btn.active,
+html[data-theme="dark"] body.french-casual-theme .pill-radio input:checked + span,
+html[data-theme="dark"] .vt-spot-tab.is-active,
+html[data-theme="dark"] .vt-filter-chip.is-active,
+html[data-theme="dark"] .rm-btn-primary {
+    background: #2563EB;
+    color: #FFFFFF;
+    border-color: #3B82F6;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+}
+
+html[data-theme="dark"] body.french-casual-theme .pill-league input[value="future"]:checked + span {
+    background: #047857;
+    color: #FFFFFF;
+    border-color: #10B981;
+    box-shadow: 0 2px 10px rgba(4, 120, 87, 0.35);
+}
+
+/* 2-3. テーブル・ランキング表（縞模様 3% 差 ＋ 固定列は必ず不透明 --bg-surface） */
 html[data-theme="dark"] table {
-    color: var(--fc-ink);
+    color: var(--text-primary);
+    background-color: var(--bg-surface);
 }
 
 html[data-theme="dark"] thead th {
-    background-color: #1B263B;
-    color: var(--fc-ink);
-    border-color: var(--fc-border);
+    background-color: #1B2840 !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
 }
 
 html[data-theme="dark"] tbody td {
-    border-color: var(--fc-border);
+    background-color: var(--bg-surface);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+/* 縞模様はごく弱い明度差（rgba(255, 255, 255, 0.03)）で数値の視認性を最優先 */
+html[data-theme="dark"] tbody tr:nth-child(even) td,
+html[data-theme="dark"] body.french-casual-theme .stats-table-container table tbody tr:nth-child(even) td,
+html[data-theme="dark"] body.french-casual-theme .glossary-table tbody tr:nth-child(even) td {
+    background-color: rgba(255, 255, 255, 0.03);
 }
 
 html[data-theme="dark"] tbody tr:hover td {
-    background-color: rgba(124, 166, 232, 0.08);
+    background-color: var(--bg-elevated);
 }
 
-/* モーダル背景・カード */
+/* 固定列・sticky セルは透過せず不透明な --bg-surface で後ろの数値と重ならないようにする */
+html[data-theme="dark"] th[style*="sticky"],
+html[data-theme="dark"] td[style*="sticky"],
+html[data-theme="dark"] .sticky-col,
+html[data-theme="dark"] .stats-table-container table th:first-child,
+html[data-theme="dark"] .stats-table-container table td:first-child {
+    background-color: var(--bg-surface);
+}
+
+html[data-theme="dark"] .stats-table-container table thead th:first-child {
+    background-color: #1B2840 !important;
+}
+
+html[data-theme="dark"] .stats-table-container table tbody tr:hover td:first-child {
+    background-color: var(--bg-elevated);
+}
+
+/* 2-4. バッジ・タグ・チームカラー表示（半透明ダーク背景 ＋ 明るい文字でコントラスト 4.5:1 以上） */
+html[data-theme="dark"] .bday-status-badge,
+html[data-theme="dark"] .ms-status-badge,
+html[data-theme="dark"] .vt-meta-pill,
+html[data-theme="dark"] .news-cat-pill,
+html[data-theme="dark"] .home-mu-div-badge,
+html[data-theme="dark"] .matchup-kpi-pill,
+html[data-theme="dark"] .leader-original-badge,
+html[data-theme="dark"] .career-club-member-chip {
+    color: #F8FAFC;
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme="dark"] .news-cat-pill.cat-wleague,
+html[data-theme="dark"] .home-mu-div-badge.is-premier {
+    background: rgba(37, 99, 235, 0.28);
+    color: #DBEAFE;
+    border-color: rgba(96, 165, 250, 0.42);
+}
+
+html[data-theme="dark"] .home-mu-div-badge.is-future {
+    background: rgba(5, 150, 105, 0.28);
+    color: #D1FAE5;
+    border-color: rgba(52, 211, 153, 0.42);
+}
+
+/* 2-5. クイズモーダル（正解 #064E3B / #6EE7B7・不正解 #7F1D1D / #FCA5A5）・用語集・動画カード */
+html[data-theme="dark"] .rm-choice-btn.is-correct {
+    background: #064E3B !important;
+    border-color: #6EE7B7 !important;
+    color: #ECFDF5 !important;
+}
+
+html[data-theme="dark"] .rm-choice-btn.is-correct .rm-choice-idx,
+html[data-theme="dark"] .rm-choice-badge.is-correct-badge {
+    background: #047857 !important;
+    border-color: #6EE7B7 !important;
+    color: #ECFDF5 !important;
+}
+
+html[data-theme="dark"] .rm-choice-btn.is-wrong {
+    background: #7F1D1D !important;
+    border-color: #FCA5A5 !important;
+    color: #FEF2F2 !important;
+}
+
+html[data-theme="dark"] .rm-choice-btn.is-wrong .rm-choice-idx,
+html[data-theme="dark"] .rm-choice-badge.is-wrong-badge {
+    background: #B91C1C !important;
+    border-color: #FCA5A5 !important;
+    color: #FEF2F2 !important;
+}
+
+/* モーダル全般・ドロップダウン（--bg-elevated / 深いオーバーレイ） */
 html[data-theme="dark"] .modal-overlay,
-html[data-theme="dark"] .rule-modal-overlay {
-    background: rgba(5, 8, 16, 0.78);
+html[data-theme="dark"] .rule-modal-overlay,
+html[data-theme="dark"] .vt-modal-backdrop {
+    background: rgba(2, 6, 23, 0.80);
 }
 
 html[data-theme="dark"] .modal-content,
 html[data-theme="dark"] .modal-dialog,
-html[data-theme="dark"] .rule-modal-dialog {
-    background: var(--dm-bg-card);
-    color: var(--fc-ink);
-    border-color: var(--fc-border);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+html[data-theme="dark"] .rule-modal-dialog,
+html[data-theme="dark"] .vt-modal-dialog {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 24px 56px rgba(2, 6, 23, 0.72);
 }
 
 html[data-theme="dark"] .modal-header,
-html[data-theme="dark"] .modal-footer {
-    border-color: var(--fc-border);
+html[data-theme="dark"] .modal-footer,
+html[data-theme="dark"] .vt-modal-header {
+    background: var(--bg-elevated);
+    border-color: var(--border-color);
+}
+
+html[data-theme="dark"] .hqs-dropdown,
+html[data-theme="dark"] .hqs-results {
+    background: var(--bg-elevated);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 14px 36px rgba(2, 6, 23, 0.65);
+}
+
+/* 動画カード */
+html[data-theme="dark"] .vt-card,
+html[data-theme="dark"] .vt-spotlight-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+}
+
+html[data-theme="dark"] .vt-card:hover,
+html[data-theme="dark"] .vt-spotlight-card:hover {
+    background: var(--bg-elevated);
+    border-color: rgba(96, 165, 250, 0.36);
 }
 
 /* フッター・トップへ戻るボタン */
 html[data-theme="dark"] .site-footer,
+html[data-theme="dark"] .app-footer,
 html[data-theme="dark"] footer {
-    background: #111A2B;
-    color: var(--fc-ink-sub);
-    border-top-color: var(--fc-border);
+    background: var(--bg-header);
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border-color);
 }
 
 html[data-theme="dark"] .back-to-top-btn {
-    background: var(--dm-primary-bg);
+    background: #2563EB;
     color: #FFFFFF;
-    border: 1px solid #4D74B5;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    border: 1px solid #60A5FA;
+    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.55);
 }
 
 /* js/main.js のインラインスタイル救済 */
@@ -2101,27 +2323,27 @@ html[data-theme="dark"] [style*="color:#151F33"],
 html[data-theme="dark"] [style*="color: #151F33"],
 html[data-theme="dark"] [style*="color:#0f172a"],
 html[data-theme="dark"] [style*="color: #0f172a"] {
-    color: var(--fc-ink) !important;
+    color: var(--text-primary) !important;
 }
 
 html[data-theme="dark"] [style*="color:#1e3a8a"],
 html[data-theme="dark"] [style*="color: #1e3a8a"] {
-    color: #8AB4F8 !important;
+    color: var(--accent-primary) !important;
 }
 
 html[data-theme="dark"] [style*="color:#334155"],
 html[data-theme="dark"] [style*="color:#475569"],
 html[data-theme="dark"] [style*="color:#4B5870"] {
-    color: var(--fc-ink-sub) !important;
+    color: #CBD5E1 !important;
 }
 
 html[data-theme="dark"] [style*="color:#64748b"],
 html[data-theme="dark"] [style*="color:#6E7484"] {
-    color: var(--fc-ink-muted) !important;
+    color: var(--text-secondary) !important;
 }
 
 html[data-theme="dark"] [style*="color:#2E5E4E"] {
-    color: var(--fc-sage) !important;
+    color: #6EE7B7 !important;
 }
 
 html[data-theme="dark"] [style*="background:#f8fafc"],
@@ -2130,25 +2352,120 @@ html[data-theme="dark"] [style*="background:#FAF8F4"],
 html[data-theme="dark"] [style*="background:#FDFAF6"],
 html[data-theme="dark"] [style*="background:#fff"],
 html[data-theme="dark"] [style*="background:#ffffff"] {
-    background-color: var(--dm-bg-subtle) !important;
+    background-color: var(--bg-elevated) !important;
 }
 
-/* Plotly モードバー（右上ツールバー）のダーク対応 */
+/* 試合データ更新日（枠なし） */
+html[data-theme="dark"] body.french-casual-theme .last-updated-badge {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--text-secondary) !important;
+}
+
+/* HOME / AWAY バッジ（クラス化済み・ダーク背景で高視認性） */
+html[data-theme="dark"] .ha-badge.is-home {
+    background: rgba(96, 165, 250, 0.22);
+    color: #DBEAFE;
+    border: 1px solid rgba(96, 165, 250, 0.36);
+}
+
+html[data-theme="dark"] .ha-badge.is-away {
+    background: rgba(148, 163, 184, 0.16);
+    color: #CBD5E1;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+/* 選択行・ハイライト背景 (#FAF5EB) のダーク対応 */
+html[data-theme="dark"] tr[style*="FAF5EB"],
+html[data-theme="dark"] tr[style*="faf5eb"],
+html[data-theme="dark"] tr[style*="rgb(250, 245, 235)"] {
+    background-color: rgba(96, 165, 250, 0.14) !important;
+}
+
+/* 「全問クリアの特典」装飾バッジ（ダーク背景で上品かつ高コントラストに） */
+html[data-theme="dark"] .rt-rewards-info-btn {
+    background: linear-gradient(135deg, rgba(232, 197, 123, 0.20) 0%, rgba(181, 146, 76, 0.30) 100%) !important;
+    border: 1px solid rgba(232, 197, 123, 0.65) !important;
+    color: #FDE68A !important;
+    box-shadow: 0 2px 10px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(253, 230, 138, 0.22) !important;
+}
+
+html[data-theme="dark"] .rt-rewards-info-btn:hover {
+    background: linear-gradient(135deg, rgba(232, 197, 123, 0.28) 0%, rgba(181, 146, 76, 0.40) 100%) !important;
+    border-color: #FDE68A !important;
+    color: #FEF3C7 !important;
+}
+
+html[data-theme="dark"] .rt-rewards-info-btn .rt-rewards-label,
+html[data-theme="dark"] .rt-rewards-info-btn .rt-rewards-chevron {
+    color: #FDE68A !important;
+}
+
+/* ゴールド色 (#8A6D3B / #7D6231) をダーク背景で明るく上品なシャンパンゴールドに */
+html[data-theme="dark"] body.french-casual-theme .career-club-tab.is-legend-tab .cct-code,
+html[data-theme="dark"] body.french-casual-theme .career-club-tier-card.t-legend .cc-tier-rank,
+html[data-theme="dark"] [style*="8A6D3B"],
+html[data-theme="dark"] [style*="8a6d3b"],
+html[data-theme="dark"] [style*="rgb(138, 109, 59)"],
+html[data-theme="dark"] [style*="7D6231"],
+html[data-theme="dark"] [style*="7d6231"],
+html[data-theme="dark"] [style*="rgb(125, 98, 49)"] {
+    color: #E8C57B !important;
+}
+
+/* クーガースをはじめ暗いチームカラーの文字色をダーク背景で明るく視認性向上 */
+html[data-theme="dark"] [style*="color:#2A4E8C"],
+html[data-theme="dark"] [style*="color: #2A4E8C"],
+html[data-theme="dark"] [style*="color: rgb(42, 78, 140)"] {
+    color: #7EB4FF !important;
+}
+html[data-theme="dark"] [style*="color:#6E4B9E"],
+html[data-theme="dark"] [style*="color: #6E4B9E"],
+html[data-theme="dark"] [style*="color: rgb(110, 75, 158)"] {
+    color: #C4A1FF !important;
+}
+html[data-theme="dark"] [style*="color:#2A7B50"],
+html[data-theme="dark"] [style*="color: #2A7B50"],
+html[data-theme="dark"] [style*="color: rgb(42, 123, 80)"] {
+    color: #5EEAD4 !important;
+}
+html[data-theme="dark"] [style*="color:#247A61"],
+html[data-theme="dark"] [style*="color: #247A61"],
+html[data-theme="dark"] [style*="color: rgb(36, 122, 97)"] {
+    color: #4ADE80 !important;
+}
+html[data-theme="dark"] [style*="color:#2B7499"],
+html[data-theme="dark"] [style*="color: #2B7499"],
+html[data-theme="dark"] [style*="color: rgb(43, 116, 153)"] {
+    color: #67C6F0 !important;
+}
+html[data-theme="dark"] [style*="color:#347A9E"],
+html[data-theme="dark"] [style*="color: #347A9E"],
+html[data-theme="dark"] [style*="color: rgb(52, 122, 158)"] {
+    color: #7DD3FC !important;
+}
+html[data-theme="dark"] [style*="color:#B93138"],
+html[data-theme="dark"] [style*="color: #B93138"],
+html[data-theme="dark"] [style*="color: rgb(185, 49, 56)"] {
+    color: #F87171 !important;
+}
+html[data-theme="dark"] [style*="color:#B82E58"],
+html[data-theme="dark"] [style*="color: #B82E58"],
+html[data-theme="dark"] [style*="color: rgb(184, 46, 88)"] {
+    color: #F472B6 !important;
+}
+
+/* Plotly モードバーのダーク対応 */
 html[data-theme="dark"] .js-plotly-plot .modebar {
-    background: rgba(21, 30, 48, 0.78) !important;
+    background: rgba(15, 23, 42, 0.84) !important;
     border-radius: 6px;
 }
 html[data-theme="dark"] .js-plotly-plot .modebar-btn path {
-    fill: #B8C4D8 !important;
+    fill: #CBD5E1 !important;
 }
 html[data-theme="dark"] .js-plotly-plot .modebar-btn:hover path {
     fill: #FFFFFF !important;
-}
-
-/* 選手写真やチームロゴが白背景透過PNGでも自然に見えるように */
-html[data-theme="dark"] img.player-avatar,
-html[data-theme="dark"] .player-photo-frame img {
-    border-color: var(--fc-border);
 }
 
 /* スクロールバーのダーク化（WebKit） */
@@ -2157,13 +2474,13 @@ html[data-theme="dark"] ::-webkit-scrollbar {
     height: 10px;
 }
 html[data-theme="dark"] ::-webkit-scrollbar-track {
-    background: #0D1321;
+    background: var(--bg-base);
 }
 html[data-theme="dark"] ::-webkit-scrollbar-thumb {
-    background: #2D3F61;
+    background: #2C3D5E;
     border-radius: 999px;
-    border: 2px solid #0D1321;
+    border: 2px solid var(--bg-base);
 }
 html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-    background: #415A87;
+    background: #3E5480;
 }

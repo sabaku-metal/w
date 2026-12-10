@@ -6,6 +6,37 @@
    ========================================================================= */
 
 /* -------------------------------------------------------------------------
+   0. 試合データ更新日（枠・背景バッジ無しでスッキリ表示）＆ HOME/AWAY バッジ
+   ------------------------------------------------------------------------- */
+body.french-casual-theme .last-updated-badge {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 2px !important;
+    border-radius: 0 !important;
+}
+
+.ha-badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-right: 4px;
+    line-height: 1.35;
+}
+
+.ha-badge.is-home {
+    background: #FAF5EB;
+    color: #1B2742;
+}
+
+.ha-badge.is-away {
+    background: #F4F1EA;
+    color: #4B5870;
+}
+
+/* -------------------------------------------------------------------------
    1. ヘッダー操作コントロール配置（ディビジョン 1行1列 → 文字サイズ & JP/EN 1行2列）
    ------------------------------------------------------------------------- */
 .header-div-row {

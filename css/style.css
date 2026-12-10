@@ -3037,7 +3037,7 @@ tr:hover {
 
 .heave-none-badge {
     background: transparent;
-    color: #065f46;
+    color: #059669;
     border: none;
     padding-left: 0;
 }
@@ -3050,7 +3050,7 @@ tr:hover {
 .heave-tag {
     display: inline-block;
     background: #fef3c7;
-    color: #b45309;
+    color: #d97706;
     border: 1px solid #fde68a;
     padding: 1px 6px;
     border-radius: 4px;
@@ -5750,7 +5750,7 @@ tr:hover {
    FRENCH CASUAL THEME (PRODUCTION)
    ========================================================================= */
 /* =========================================================================
-   Wリーグ 観戦＆データガイド — 新デザイン確認用オーバーライドCSS
+   W+ | いつもの女子バスケ観戦に、ささやかなワクワクを — 新デザイン確認用オーバーライドCSS
    仕様: org_data/DESIGN_SPEC_FRENCH_CASUAL.md
    テーマ: パターン2（セントジェームス風マリンボーダー） × フォントA（パリジェンヌ・モダン）
    対象: ヘッダー・HOMEタブ・モーダル全般（css/style.css の後に読込）
@@ -6202,9 +6202,9 @@ body.french-casual-theme .brand-area h1::before {
 
 body.french-casual-theme .brand-home-link {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 2px 8px;
+    gap: 2px 3px;
     color: inherit;
     text-decoration: none;
     cursor: pointer;
@@ -6213,6 +6213,96 @@ body.french-casual-theme .brand-home-link {
 
 body.french-casual-theme .brand-home-link:hover {
     opacity: 0.78;
+}
+
+body.french-casual-theme .brand-logo-mark {
+    display: inline-flex;
+    align-items: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', var(--fc-font-jp), sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+body.french-casual-theme .brand-logo-w {
+    color: var(--fc-ink);
+    font-size: 1.14em;
+    font-weight: 800;
+}
+
+body.french-casual-theme .brand-logo-plus {
+    display: inline-flex;
+    align-items: center;
+    color: #DC2626;
+    margin-left: 2px;
+    transform: translateY(-0.08em);
+}
+
+body.french-casual-theme .brand-logo-plus-svg {
+    width: 0.68em;
+    height: 0.68em;
+    display: block;
+}
+
+body.french-casual-theme .brand-title-sep {
+    color: var(--fc-ink-muted);
+    font-weight: 400;
+    font-size: 0.88em;
+    margin: 0 5px;
+}
+
+body.french-casual-theme .brand-title-main {
+    font-size: 0.92em;
+    font-weight: 700;
+    color: var(--fc-ink);
+}
+
+@media (max-width: 640px) {
+    body.french-casual-theme .brand-area h1 {
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        gap: 0;
+    }
+
+    body.french-casual-theme .brand-area h1::before {
+        display: none;
+    }
+
+    body.french-casual-theme .brand-home-link {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    body.french-casual-theme .brand-logo-mark {
+        font-size: 1.28em;
+    }
+
+    body.french-casual-theme .brand-logo-mark::before {
+        content: "";
+        display: inline-block;
+        width: 7px;
+        height: 1.05em;
+        margin-right: 7px;
+        background: linear-gradient(90deg,
+                var(--fc-primary) 0px,
+                var(--fc-primary) 3px,
+                transparent 3px,
+                transparent 5px,
+                var(--fc-accent) 5px,
+                var(--fc-accent) 7px);
+        flex-shrink: 0;
+    }
+
+    body.french-casual-theme .brand-title-sep {
+        display: none;
+    }
+
+    body.french-casual-theme .brand-title-main {
+        font-size: 0.84em;
+        line-height: 1.35;
+    }
 }
 
 body.french-casual-theme .beta-badge {

@@ -51,9 +51,9 @@
     }
 
     // -------------------------------------------------------------------------
-    // 2. 選手名タップ時に #player-profile-card が画面最上部（上23px余白）に来るよう制御
+    // 2. 選手名タップ時に #player-profile-card が画面最上部（上22px余白）に来るよう制御
     // -------------------------------------------------------------------------
-    const PROFILE_SCROLL_OFFSET_PX = 23;
+    const PROFILE_SCROLL_OFFSET_PX = 22;
 
     function scrollProfileCardToTop() {
         const card = document.getElementById('player-profile-card');
