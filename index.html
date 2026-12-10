@@ -85,11 +85,79 @@
     <!-- 今日のバスケ1分ルール専用CSS -->
     <link rel="stylesheet" href="css/rule-quiz.css?v=202612101705">
     <!-- ダークモード専用CSS (html[data-theme="dark"] 時のみ適用) -->
-    <link rel="stylesheet" href="css/dark-mode.css?v=202612101704">
+    <link rel="stylesheet" href="css/dark-mode.css?v=202612102035">
     <!-- モバイルUX・レイアウト調整CSS -->
     <link rel="stylesheet" href="css/test-ux.css?v=202612101634">
     <!-- Google Analytics 4 (本番環境のみ自動有効化) -->
     <script src="js/analytics.js?v=202612041003"></script>
+    <style>
+        /* 「今日のバスケ1分ルール」の大枠修飾を「公式動画ピックアップ (#home-video-section)」と統一 */
+        body.french-casual-theme #tab-home #home-rule-teaser.card-section,
+        body.french-casual-theme #tab-home #home-rule-teaser.card-section:hover,
+        body.french-casual-theme #tab-home #home-rule-teaser.card-section.is-mastered {
+            background: #FDFAF6;
+            border: 1px solid var(--fc-border) !important;
+            border-top: 3px solid var(--fc-primary) !important;
+            border-left: 1px solid var(--fc-border) !important;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--fc-shadow-card) !important;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: none;
+        }
+        body.french-casual-theme #tab-home #home-rule-teaser.card-section .rt-head {
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--fc-border, #DCE2EC);
+        }
+        html[data-theme="dark"] body.french-casual-theme #tab-home #home-rule-teaser.card-section,
+        html[data-theme="dark"] body.french-casual-theme #tab-home #home-rule-teaser.card-section:hover,
+        html[data-theme="dark"] body.french-casual-theme #tab-home #home-rule-teaser.card-section.is-mastered {
+            background: var(--dm-bg-card);
+            border: 1px solid var(--fc-border) !important;
+            border-top: 3px solid var(--fc-primary) !important;
+            border-left: 1px solid var(--fc-border) !important;
+            box-shadow: var(--fc-shadow-card) !important;
+        }
+        @media (max-width: 900px) {
+            body.french-casual-theme #tab-home #home-rule-teaser.card-section {
+                margin-bottom: 12px;
+            }
+        }
+
+        /* 試験適用（index.html のみ）: carbon ダーク時の rgb(88, 166, 255) 系を rgb(145, 152, 161) (#9198A1) 系へ置換 */
+        html[data-theme="dark"]:not([data-dark-variant="navy"]) {
+            --accent-primary: rgb(145, 152, 161);            /* #9198A1 */
+            --fc-primary: var(--accent-primary);
+            --primary: var(--accent-primary);
+            --primary-light: #B1BAC4;                        /* rgb(177, 186, 196) */
+            --dm-active-border: rgba(145, 152, 161, 0.45);
+            --dm-primary-badge-bg: rgba(145, 152, 161, 0.20);
+            --dm-primary-badge-text: #E6EDF3;
+            --dm-primary-badge-border: rgba(145, 152, 161, 0.36);
+            --dm-primary-soft: rgba(145, 152, 161, 0.13);
+            --fc-border-strong: rgba(145, 152, 161, 0.42);
+            --fc-primary-soft: rgba(145, 152, 161, 0.12);
+            --fc-primary-border: rgba(145, 152, 161, 0.30);
+        }
+        html[data-theme="dark"]:not([data-dark-variant="navy"]) input:focus,
+        html[data-theme="dark"]:not([data-dark-variant="navy"]) select:focus,
+        html[data-theme="dark"]:not([data-dark-variant="navy"]) textarea:focus {
+            box-shadow: 0 0 0 2px rgba(145, 152, 161, 0.28);
+        }
+        html[data-theme="dark"]:not([data-dark-variant="navy"]) body.french-casual-theme .tab-btn:hover,
+        html[data-theme="dark"]:not([data-dark-variant="navy"]) body.french-casual-theme .news-filter-btn:hover,
+        html[data-theme="dark"]:not([data-dark-variant="navy"]) .vt-spot-tab:hover,
+        html[data-theme="dark"]:not([data-dark-variant="navy"]) .vt-filter-chip:hover,
+        html[data-theme="dark"]:not([data-dark-variant="navy"]) .vt-card:hover,
+        html[data-theme="dark"]:not([data-dark-variant="navy"]) .vt-spotlight-card:hover {
+            border-color: rgba(145, 152, 161, 0.40);
+        }
+    </style>
 </head>
 
 <body class="french-casual-theme">
@@ -100,7 +168,14 @@
                 if (s === 'small') document.body.classList.add('font-size-small');
                 else if (s === 'large' || s === 'xlarge') document.body.classList.add('font-size-large');
                 var t = localStorage.getItem('w_league_theme');
-                var useDark = (t === 'dark') || (!t && (
+                var q = new URLSearchParams(window.location.search);
+                var qv = (q.get('darkVariant') || q.get('theme') || '').trim().toLowerCase();
+                var dv = (qv === 'navy' || qv === 'legacy-navy') ? 'navy'
+                    : (qv === 'carbon' || qv === 'carbon-dark') ? 'carbon'
+                    : (localStorage.getItem('w_league_dark_variant') || 'carbon');
+                document.documentElement.setAttribute('data-dark-variant', dv === 'navy' ? 'navy' : 'carbon');
+                var forceDark = q.has('theme') && (qv === 'navy' || qv === 'legacy-navy' || qv === 'carbon' || qv === 'carbon-dark');
+                var useDark = forceDark || (t === 'dark') || (!t && (
                     document.documentElement.getAttribute('data-default-theme') === 'dark' ||
                     (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
                 ));
@@ -318,7 +393,7 @@
             </div>
 
             <!-- 今日のバスケ1分ルール（省スペース・ティーザー2.5D） -->
-            <section id="home-rule-teaser" class="home-rule-teaser" aria-label="今日のバスケ1分ルール" hidden>
+            <section id="home-rule-teaser" class="card-section home-rule-teaser" aria-label="今日のバスケ1分ルール" hidden>
                     <div class="rt-head">
                         <div class="rt-head-left">
                             <span class="french-kicker">Daily Rule · 3 Picks</span>
@@ -3079,7 +3154,7 @@
     <!-- 今日のバスケ1分ルール専用JS -->
     <script src="js/rule-quiz.js?v=202612090935"></script>
     <!-- ライト / ダーク テーマ切替コントローラ -->
-    <script src="js/theme-toggle.js?v=202612101600"></script>
+    <script src="js/theme-toggle.js?v=202612102035"></script>
     <!-- モバイルUX・選手カード最上部スクロール制御 -->
     <script src="js/test-ux.js?v=202612100935"></script>
 </body>

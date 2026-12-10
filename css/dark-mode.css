@@ -50,79 +50,176 @@ body.french-casual-theme .theme-toggle .pill-theme .theme-label-text {
 }
 
 /* -------------------------------------------------------------------------
-   1. ダークモード CSS変数定義（ミッドナイトスレート階層パレット）
-      奥から手前へ段階的に明るくし立体感を確保（#0B1120 -> #162033 -> #1F2D47）
+   1. ダークモード CSS変数定義（2系統共存: デフォルト carbon / 即時復元用 navy）
+      - 新テーマ（デフォルト / data-dark-variant="carbon"）:
+        ニュートラルカーボン階層（#0D1117 -> #161B22 -> #1E242C）＋ 落ち着いたディープスレートブルー (#1F4EA3)
+      - 旧テーマ（即時復元用 / data-dark-variant="navy"）:
+        ミッドナイトスレート階層（#0B1120 -> #162033 -> #1F2D47）＋ 旧アクセント (#2563EB)
    ------------------------------------------------------------------------- */
-html[data-theme="dark"] {
+html[data-theme="dark"],
+html[data-theme="dark"][data-dark-variant="carbon"] {
     color-scheme: dark;
 
     /* 標準デザインシステム変数（Capacitor版含む共通トークン） */
-    --bg-base: #0B1120;
-    --bg-surface: #162033;
-    --bg-elevated: #1F2D47;
-    --bg-header: rgba(15, 23, 42, 0.94);
-    --text-primary: #F1F5F9;
-    --text-secondary: #94A3B8;
-    --text-muted: #64748B;
-    --border-color: rgba(255, 255, 255, 0.10);
-    --accent-primary: #60A5FA;
+    --bg-base: #0D1117;                  /* rgb(13, 17, 23) */
+    --bg-surface: #161B22;               /* rgb(22, 27, 34) */
+    --bg-elevated: #1E242C;              /* rgb(30, 36, 44) */
+    --bg-header: rgba(13, 17, 23, 0.94);
+    --text-primary: #E6EDF3;             /* rgb(230, 237, 243) */
+    --text-secondary: #8B949E;           /* rgb(139, 148, 158) */
+    --text-muted: #6E7681;               /* rgb(110, 118, 129) */
+    --border-color: rgba(240, 246, 252, 0.10);
+    --dm-border-subtle: #30363D;         /* rgb(48, 54, 61) */
+    --accent-primary: #9198A1;           /* rgb(145, 152, 161) 落ち着いたニュートラルスレートグレー */
 
     /* 内部マッピング用トークン */
     --dm-bg-body: var(--bg-base);
     --dm-bg-card: var(--bg-surface);
     --dm-bg-subtle: var(--bg-elevated);
-    --dm-bg-tint: #233350;
-    --dm-bg-elevated: #283A5A;
-    --dm-primary-bg: #2563EB;
-    --dm-primary-soft: rgba(96, 165, 250, 0.15);
-    --dm-accent-soft: rgba(248, 113, 113, 0.16);
-    --dm-sage-soft: rgba(52, 211, 153, 0.15);
-    --dm-amber-soft: rgba(251, 191, 36, 0.15);
-    --dm-amber-border: rgba(251, 191, 36, 0.40);
-    --dm-purple-soft: rgba(167, 139, 250, 0.16);
+    --dm-bg-tint: #21262D;               /* rgb(33, 38, 45) */
+    --dm-bg-elevated: #282E36;           /* rgb(40, 46, 54) */
+    --dm-thead-bg: #1C2128;              /* rgb(28, 33, 40) */
+    --dm-primary-bg: #1F4EA3;            /* rgb(31, 78, 163) 落ち着いたディープスレートブルー（白文字コントラスト 7.8:1） */
+    --dm-primary-hover: #265BB8;         /* rgb(38, 91, 184) */
+    --dm-active-bg: #1F4EA3;             /* rgb(31, 78, 163) */
+    --dm-active-text: #F0F6FC;           /* rgb(240, 246, 252) */
+    --dm-active-border: rgba(145, 152, 161, 0.45);
+    --dm-active-shadow: 0 2px 8px rgba(1, 4, 9, 0.45);
+    --dm-primary-badge-bg: rgba(145, 152, 161, 0.20);
+    --dm-primary-badge-text: #E6EDF3;
+    --dm-primary-badge-border: rgba(145, 152, 161, 0.36);
+    --dm-primary-soft: rgba(145, 152, 161, 0.13);
+    --dm-focus-ring: rgba(145, 152, 161, 0.28);
+    --dm-hover-border: rgba(145, 152, 161, 0.40);
+    --dm-accent-soft: rgba(248, 113, 113, 0.15);
+    --dm-sage-soft: rgba(52, 211, 153, 0.14);
+    --dm-amber-soft: rgba(251, 191, 36, 0.14);
+    --dm-amber-border: rgba(251, 191, 36, 0.38);
+    --dm-purple-soft: rgba(167, 139, 250, 0.15);
+
+    /* 半透明サーフェス・モーダル・スクロールバー・スプラッシュ用トークン */
+    --dm-surface-glass-85: rgba(22, 27, 34, 0.85);
+    --dm-surface-glass-88: rgba(22, 27, 34, 0.88);
+    --dm-surface-glass-90: rgba(22, 27, 34, 0.90);
+    --dm-surface-glass-92: rgba(22, 27, 34, 0.92);
+    --dm-surface-glass-94: rgba(22, 27, 34, 0.94);
+    --dm-surface-glass-96: rgba(22, 27, 34, 0.96);
+    --dm-shadow-rgb: 1, 4, 9;
+    --dm-modal-backdrop: rgba(1, 4, 9, 0.82);
+    --dm-modebar-bg: rgba(22, 27, 34, 0.88);
+    --dm-scrollbar-thumb: #30363D;
+    --dm-scrollbar-thumb-hover: #484F58;
+    --dm-stripe-primary: #1F3A68;
+    --dm-splash-bg: radial-gradient(circle at 50% 42%, #161B22 0%, #0D1117 72%);
 
     /* フレンチカジュアル変数のダーク版オーバーライド */
     --fc-bg-body: var(--bg-base);
     --fc-bg-card: var(--bg-surface);
     --fc-bg-subtle: var(--bg-elevated);
-    --fc-bg-tint: #233350;
+    --fc-bg-tint: var(--dm-bg-tint);
     --fc-border: var(--border-color);
-    --fc-border-strong: rgba(96, 165, 250, 0.48);
+    --fc-border-strong: rgba(145, 152, 161, 0.42);
     --fc-ink: var(--text-primary);
-    --fc-ink-sub: #CBD5E1;
+    --fc-ink-sub: #C9D1D9;
     --fc-ink-muted: var(--text-secondary);
     --fc-primary: var(--accent-primary);
-    --fc-primary-soft: rgba(96, 165, 250, 0.14);
-    --fc-primary-border: rgba(96, 165, 250, 0.34);
+    --fc-primary-soft: rgba(145, 152, 161, 0.12);
+    --fc-primary-border: rgba(145, 152, 161, 0.30);
     --fc-accent: #FB7185;
-    --fc-accent-soft: rgba(251, 113, 133, 0.16);
-    --fc-accent-border: rgba(251, 113, 133, 0.40);
+    --fc-accent-soft: rgba(251, 113, 133, 0.15);
+    --fc-accent-border: rgba(251, 113, 133, 0.38);
     --fc-sage: #34D399;
-    --fc-sage-soft: rgba(52, 211, 153, 0.15);
-    --fc-sage-border: rgba(52, 211, 153, 0.38);
-    --fc-shadow-card: 0 4px 18px rgba(2, 6, 23, 0.42);
-    --fc-shadow-hover: 0 10px 28px rgba(2, 6, 23, 0.56);
+    --fc-sage-soft: rgba(52, 211, 153, 0.14);
+    --fc-sage-border: rgba(52, 211, 153, 0.36);
+    --fc-shadow-card: 0 4px 18px rgba(var(--dm-shadow-rgb), 0.45);
+    --fc-shadow-hover: 0 10px 28px rgba(var(--dm-shadow-rgb), 0.60);
     --fc-stripe-horiz: repeating-linear-gradient(-45deg,
-            #1E3A6E 0px,
-            #1E3A6E 4px,
-            #162033 4px,
-            #162033 8px);
+            var(--dm-stripe-primary) 0px,
+            var(--dm-stripe-primary) 4px,
+            var(--bg-surface) 4px,
+            var(--bg-surface) 8px);
     --fc-stripe-horiz-sage: repeating-linear-gradient(-45deg,
             #065F46 0px,
             #065F46 4px,
-            #162033 4px,
-            #162033 8px);
+            var(--bg-surface) 4px,
+            var(--bg-surface) 8px);
 
     /* レガシー変数のダーク版オーバーライド */
     --bg-body: var(--bg-base);
     --bg-card: var(--bg-surface);
     --bg-subtle: var(--bg-elevated);
     --primary: var(--accent-primary);
-    --primary-light: #93C5FD;
+    --primary-light: #B1BAC4;
     --accent: #FB7185;
     --accent-green: #34D399;
     --accent-amber: #FBBF24;
     --text-main: var(--text-primary);
+    --shadow-sm: 0 2px 6px rgba(var(--dm-shadow-rgb), 0.34);
+    --shadow-md: 0 6px 20px rgba(var(--dm-shadow-rgb), 0.48);
+}
+
+/* -------------------------------------------------------------------------
+   1-B. 旧ダークカラー（即時ロールバック用: data-dark-variant="navy"）
+        元のミッドナイトスレート配色一式（#0B1120 / #162033 / #2563EB）を完全保持
+   ------------------------------------------------------------------------- */
+html[data-theme="dark"][data-dark-variant="navy"] {
+    --bg-base: #0B1120;                  /* rgb(11, 17, 32) */
+    --bg-surface: #162033;               /* rgb(22, 32, 51) */
+    --bg-elevated: #1F2D47;              /* rgb(31, 45, 71) */
+    --bg-header: rgba(15, 23, 42, 0.94);
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --border-color: rgba(255, 255, 255, 0.10);
+    --dm-border-subtle: rgba(255, 255, 255, 0.14);
+    --accent-primary: #60A5FA;
+
+    --dm-bg-tint: #233350;
+    --dm-bg-elevated: #283A5A;
+    --dm-thead-bg: #1B2840;
+    --dm-primary-bg: #2563EB;            /* rgb(37, 99, 235) */
+    --dm-primary-hover: #1D4ED8;
+    --dm-active-bg: #2563EB;
+    --dm-active-text: #FFFFFF;
+    --dm-active-border: #3B82F6;
+    --dm-active-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    --dm-primary-badge-bg: rgba(37, 99, 235, 0.28);
+    --dm-primary-badge-text: #DBEAFE;
+    --dm-primary-badge-border: rgba(96, 165, 250, 0.42);
+    --dm-primary-soft: rgba(96, 165, 250, 0.15);
+    --dm-focus-ring: rgba(96, 165, 250, 0.24);
+    --dm-hover-border: rgba(96, 165, 250, 0.40);
+    --dm-accent-soft: rgba(248, 113, 113, 0.16);
+    --dm-sage-soft: rgba(52, 211, 153, 0.15);
+    --dm-amber-soft: rgba(251, 191, 36, 0.15);
+    --dm-amber-border: rgba(251, 191, 36, 0.40);
+    --dm-purple-soft: rgba(167, 139, 250, 0.16);
+
+    --dm-surface-glass-85: rgba(21, 30, 48, 0.85);
+    --dm-surface-glass-88: rgba(21, 30, 48, 0.88);
+    --dm-surface-glass-90: rgba(21, 30, 48, 0.90);
+    --dm-surface-glass-92: rgba(21, 30, 48, 0.92);
+    --dm-surface-glass-94: rgba(21, 30, 48, 0.94);
+    --dm-surface-glass-96: rgba(21, 30, 48, 0.96);
+    --dm-shadow-rgb: 2, 6, 23;
+    --dm-modal-backdrop: rgba(2, 6, 23, 0.80);
+    --dm-modebar-bg: rgba(15, 23, 42, 0.84);
+    --dm-scrollbar-thumb: #2C3D5E;
+    --dm-scrollbar-thumb-hover: #3E5480;
+    --dm-stripe-primary: #1E3A6E;
+    --dm-splash-bg: radial-gradient(circle at 50% 42%, #131B2E 0%, #0B1120 72%);
+
+    --fc-border-strong: rgba(96, 165, 250, 0.48);
+    --fc-ink-sub: #CBD5E1;
+    --fc-primary-soft: rgba(96, 165, 250, 0.14);
+    --fc-primary-border: rgba(96, 165, 250, 0.34);
+    --fc-accent-soft: rgba(251, 113, 133, 0.16);
+    --fc-accent-border: rgba(251, 113, 133, 0.40);
+    --fc-sage-soft: rgba(52, 211, 153, 0.15);
+    --fc-sage-border: rgba(52, 211, 153, 0.38);
+    --fc-shadow-card: 0 4px 18px rgba(2, 6, 23, 0.42);
+    --fc-shadow-hover: 0 10px 28px rgba(2, 6, 23, 0.56);
+    --primary-light: #93C5FD;
     --shadow-sm: 0 2px 6px rgba(2, 6, 23, 0.32);
     --shadow-md: 0 6px 20px rgba(2, 6, 23, 0.45);
 }
@@ -207,7 +304,7 @@ html[data-theme="dark"] .source-badge {
     background: var(--dm-bg-card);
 }
 html[data-theme="dark"] .tab-btn {
-    background: rgba(21, 30, 48, 0.85);
+    background: var(--dm-surface-glass-85);
     color: var(--fc-ink-sub);
     border: 1px solid var(--fc-border);
 }
@@ -257,7 +354,7 @@ html[data-theme="dark"] .best5-card.leader-card.is-blue-original-card {
 }
 html[data-theme="dark"] .wimpact-card-detail-btn {
     border: 1px solid var(--fc-border);
-    background: rgba(21, 30, 48, 0.92);
+    background: var(--dm-surface-glass-92);
     color: #F47A8A;
 }
 html[data-theme="dark"] .inline-glossary-link.is-wimpact-link {
@@ -325,16 +422,16 @@ html[data-theme="dark"] .top5-mini-num {
 }
 html[data-theme="dark"] .home-top5-more-btn.is-warm-more {
     border-color: var(--fc-border);
-    background: rgba(21, 30, 48, 0.90);
+    background: var(--dm-surface-glass-90);
     color: #F47A8A;
 }
 html[data-theme="dark"] .home-top5-more-btn.is-emerald-more {
     border-color: var(--fc-sage-border);
-    background: rgba(21, 30, 48, 0.90);
+    background: var(--dm-surface-glass-90);
 }
 html[data-theme="dark"] .home-top5-more-btn.is-amber-more {
     border-color: var(--dm-amber-border);
-    background: rgba(21, 30, 48, 0.90);
+    background: var(--dm-surface-glass-90);
 }
 html[data-theme="dark"] .wimpact-glossary-card {
     background: linear-gradient(135deg, var(--dm-bg-card) 0%, var(--dm-bg-subtle) 100%);
@@ -438,7 +535,7 @@ html[data-theme="dark"] .hometown-banner-title {
     color: #5CC9A0;
 }
 html[data-theme="dark"] .hometown-banner-sub {
-    background: rgba(21, 30, 48, 0.90);
+    background: var(--dm-surface-glass-90);
     border: 1px solid var(--fc-sage-border);
 }
 html[data-theme="dark"] .hometown-chip {
@@ -458,7 +555,7 @@ html[data-theme="dark"] .bday-banner-title {
     color: #F47A8A;
 }
 html[data-theme="dark"] .bday-banner-sub {
-    background: rgba(21, 30, 48, 0.85);
+    background: var(--dm-surface-glass-85);
     border: 1px solid var(--dm-amber-border);
 }
 html[data-theme="dark"] .bday-chip {
@@ -747,7 +844,7 @@ html[data-theme="dark"] .nba-banner-text p {
     color: #F0B96B;
 }
 html[data-theme="dark"] .nba-caveat-note {
-    background: rgba(21, 30, 48, 0.88);
+    background: var(--dm-surface-glass-88);
     border: 1px solid var(--dm-amber-border);
     color: #F0B96B;
 }
@@ -755,7 +852,7 @@ html[data-theme="dark"] .nba-caveat-note strong {
     color: #F0B96B;
 }
 html[data-theme="dark"] .nba-mini-box {
-    background: rgba(21, 30, 48, 0.85);
+    background: var(--dm-surface-glass-85);
     border: 1px solid var(--dm-amber-border);
 }
 html[data-theme="dark"] .nba-mini-box .nm-label {
@@ -896,7 +993,7 @@ html[data-theme="dark"] .pbp-hero-text code {
     color: #8AB4F8;
 }
 html[data-theme="dark"] .pbp-controls-card {
-    background: rgba(21, 30, 48, 0.88);
+    background: var(--dm-surface-glass-88);
     border: 1px solid var(--fc-primary-border);
 }
 html[data-theme="dark"] .pbp-ctrl-row label {
@@ -1446,7 +1543,7 @@ html[data-theme="dark"] body.french-casual-theme .profile-w-years .wy-num {
     color: #E8C57B;
 }
 html[data-theme="dark"] body.french-casual-theme .profile-career-badges {
-    background: rgba(21, 30, 48, 0.85);
+    background: var(--dm-surface-glass-85);
 }
 html[data-theme="dark"] body.french-casual-theme .career-ticket-badge {
     background: var(--dm-bg-card);
@@ -1866,10 +1963,15 @@ html[data-theme="dark"] .hv-slot-pill {
 }
 
 /* --- Auto-mapped dark overrides from rule-quiz.css --- */
-html[data-theme="dark"] .home-rule-teaser {
+html[data-theme="dark"] .home-rule-teaser,
+html[data-theme="dark"] body.french-casual-theme #tab-home #home-rule-teaser.card-section,
+html[data-theme="dark"] body.french-casual-theme #tab-home #home-rule-teaser.card-section:hover,
+html[data-theme="dark"] body.french-casual-theme #tab-home #home-rule-teaser.card-section.is-mastered {
     background: var(--dm-bg-card);
-    border: 1px solid var(--fc-border, var(--fc-border));
+    border: 1px solid var(--fc-border);
     border-top: 3px solid var(--fc-primary);
+    border-left: 1px solid var(--fc-border);
+    box-shadow: var(--fc-shadow-card);
 }
 html[data-theme="dark"] .rt-head {
     border-bottom: 1px solid var(--fc-border, var(--fc-border));
@@ -1891,7 +1993,7 @@ html[data-theme="dark"] .rt-stage-trigger .board-2d-frame {
     border-bottom: 5px solid var(--fc-border);
 }
 html[data-theme="dark"] .rt-stage-hint {
-    background: rgba(21, 30, 48, 0.94);
+    background: var(--dm-surface-glass-94);
     border: 1px solid var(--fc-primary-border, var(--fc-border));
 }
 html[data-theme="dark"] .rt-switch-btn {
@@ -1929,10 +2031,10 @@ html[data-theme="dark"] .rm-solved-badge {
 }
 html[data-theme="dark"] .rm-ctrl-btn {
     border: 1px solid var(--fc-primary-border, var(--fc-border));
-    background: rgba(21, 30, 48, 0.96);
+    background: var(--dm-surface-glass-96);
 }
 html[data-theme="dark"] .rm-legend {
-    background: rgba(21, 30, 48, 0.92);
+    background: var(--dm-surface-glass-92);
     border: 1px solid var(--fc-border, var(--fc-border));
 }
 html[data-theme="dark"] .rm-dot-d {
@@ -2089,7 +2191,7 @@ html[data-theme="dark"] .rm-bonus-done-note {
 html[data-theme="dark"] body.french-casual-theme .app-header {
     background: var(--bg-header);
     border-bottom: 1px solid var(--border-color);
-    box-shadow: 0 4px 20px rgba(2, 6, 23, 0.48);
+    box-shadow: 0 4px 20px rgba(var(--dm-shadow-rgb), 0.48);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
@@ -2120,7 +2222,7 @@ html[data-theme="dark"] select:focus,
 html[data-theme="dark"] textarea:focus {
     border-color: var(--accent-primary);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.24);
+    box-shadow: 0 0 0 2px var(--dm-focus-ring);
 }
 
 html[data-theme="dark"] input::placeholder,
@@ -2149,20 +2251,24 @@ html[data-theme="dark"] .vt-spot-tab:hover,
 html[data-theme="dark"] .vt-filter-chip:hover {
     background: var(--bg-elevated);
     color: var(--text-primary);
-    border-color: rgba(96, 165, 250, 0.40);
+    border-color: var(--dm-hover-border);
 }
 
-/* 選択中（アクティブ）ボタン・タブ・ピル：#2563EB ＋ 白文字 */
+/* 選択中（アクティブ）ボタン・タブ・ピル（carbon: #1F4EA3 / navy: #2563EB） */
 html[data-theme="dark"] body.french-casual-theme .tab-btn.active,
 html[data-theme="dark"] body.french-casual-theme .news-filter-btn.active,
 html[data-theme="dark"] body.french-casual-theme .pill-radio input:checked + span,
 html[data-theme="dark"] .vt-spot-tab.is-active,
 html[data-theme="dark"] .vt-filter-chip.is-active,
 html[data-theme="dark"] .rm-btn-primary {
-    background: #2563EB;
-    color: #FFFFFF;
-    border-color: #3B82F6;
-    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    background: var(--dm-active-bg);
+    color: var(--dm-active-text);
+    border-color: var(--dm-active-border);
+    box-shadow: var(--dm-active-shadow);
+}
+
+html[data-theme="dark"] .rm-btn-primary:hover {
+    background: var(--dm-primary-hover);
 }
 
 html[data-theme="dark"] body.french-casual-theme .pill-league input[value="future"]:checked + span {
@@ -2179,7 +2285,7 @@ html[data-theme="dark"] table {
 }
 
 html[data-theme="dark"] thead th {
-    background-color: #1B2840 !important;
+    background-color: var(--dm-thead-bg) !important;
     color: var(--text-primary) !important;
     border-color: var(--border-color) !important;
 }
@@ -2211,7 +2317,7 @@ html[data-theme="dark"] .stats-table-container table td:first-child {
 }
 
 html[data-theme="dark"] .stats-table-container table thead th:first-child {
-    background-color: #1B2840 !important;
+    background-color: var(--dm-thead-bg) !important;
 }
 
 html[data-theme="dark"] .stats-table-container table tbody tr:hover td:first-child {
@@ -2233,9 +2339,9 @@ html[data-theme="dark"] .career-club-member-chip {
 
 html[data-theme="dark"] .news-cat-pill.cat-wleague,
 html[data-theme="dark"] .home-mu-div-badge.is-premier {
-    background: rgba(37, 99, 235, 0.28);
-    color: #DBEAFE;
-    border-color: rgba(96, 165, 250, 0.42);
+    background: var(--dm-primary-badge-bg);
+    color: var(--dm-primary-badge-text);
+    border-color: var(--dm-primary-badge-border);
 }
 
 html[data-theme="dark"] .home-mu-div-badge.is-future {
@@ -2275,7 +2381,7 @@ html[data-theme="dark"] .rm-choice-badge.is-wrong-badge {
 html[data-theme="dark"] .modal-overlay,
 html[data-theme="dark"] .rule-modal-overlay,
 html[data-theme="dark"] .vt-modal-backdrop {
-    background: rgba(2, 6, 23, 0.80);
+    background: var(--dm-modal-backdrop);
 }
 
 html[data-theme="dark"] .modal-content,
@@ -2285,7 +2391,7 @@ html[data-theme="dark"] .vt-modal-dialog {
     background: var(--bg-surface);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
-    box-shadow: 0 24px 56px rgba(2, 6, 23, 0.72);
+    box-shadow: 0 24px 56px rgba(var(--dm-shadow-rgb), 0.72);
 }
 
 html[data-theme="dark"] .modal-header,
@@ -2299,7 +2405,7 @@ html[data-theme="dark"] .hqs-dropdown,
 html[data-theme="dark"] .hqs-results {
     background: var(--bg-elevated);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 14px 36px rgba(2, 6, 23, 0.65);
+    box-shadow: 0 14px 36px rgba(var(--dm-shadow-rgb), 0.65);
 }
 
 /* 動画カード */
@@ -2312,7 +2418,7 @@ html[data-theme="dark"] .vt-spotlight-card {
 html[data-theme="dark"] .vt-card:hover,
 html[data-theme="dark"] .vt-spotlight-card:hover {
     background: var(--bg-elevated);
-    border-color: rgba(96, 165, 250, 0.36);
+    border-color: var(--dm-hover-border);
 }
 
 /* フッター・トップへ戻るボタン */
@@ -2325,10 +2431,14 @@ html[data-theme="dark"] footer {
 }
 
 html[data-theme="dark"] .back-to-top-btn {
-    background: #2563EB;
-    color: #FFFFFF;
-    border: 1px solid #60A5FA;
-    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.55);
+    background: var(--dm-active-bg);
+    color: var(--dm-active-text);
+    border: 1px solid var(--dm-active-border);
+    box-shadow: 0 6px 20px rgba(var(--dm-shadow-rgb), 0.55);
+}
+
+html[data-theme="dark"] .back-to-top-btn:hover {
+    background: var(--dm-primary-hover);
 }
 
 /* js/main.js のインラインスタイル救済 */
@@ -2473,7 +2583,7 @@ html[data-theme="dark"] [style*="color: rgb(184, 46, 88)"] {
 
 /* Plotly モードバーのダーク対応 */
 html[data-theme="dark"] .js-plotly-plot .modebar {
-    background: rgba(15, 23, 42, 0.84) !important;
+    background: var(--dm-modebar-bg) !important;
     border-radius: 6px;
 }
 html[data-theme="dark"] .js-plotly-plot .modebar-btn path {
@@ -2492,10 +2602,10 @@ html[data-theme="dark"] ::-webkit-scrollbar-track {
     background: var(--bg-base);
 }
 html[data-theme="dark"] ::-webkit-scrollbar-thumb {
-    background: #2C3D5E;
+    background: var(--dm-scrollbar-thumb);
     border-radius: 999px;
     border: 2px solid var(--bg-base);
 }
 html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-    background: #3E5480;
+    background: var(--dm-scrollbar-thumb-hover);
 }

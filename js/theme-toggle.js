@@ -12,28 +12,72 @@
     'use strict';
 
     const THEME_KEY = 'w_league_theme';
+    const DARK_VARIANT_KEY = 'w_league_dark_variant';
+    /**
+     * ダークモードのデフォルト配色バリアント（1行変更で全体ロールバック可能）
+     * - 'carbon' : 新ダークカラー（背景 #0D1117 / カード #161B22 / アクセント #1F4EA3）
+     * - 'navy'   : 旧ダークカラー（背景 #0B1120 / カード #162033 / アクセント #2563EB）
+     */
+    const DEFAULT_DARK_VARIANT = 'carbon';
     const LIGHT_THEME_COLOR = '#1B2742';
-    const DARK_THEME_COLOR = '#0B1120';
 
-    // ミッドナイトスレート階層パレット用 Plotly 配色マップ
-    const DARK_COLOR_MAP = {
-        '#fdfaf6': '#162033',
-        '#f3efea': '#0B1120',
-        '#f7f2ec': '#1F2D47',
-        '#faf8f4': '#1F2D47',
-        '#ffffff': '#162033',
-        '#fff': '#162033',
-        '#ede8df': 'rgba(255,255,255,0.10)',
-        '#cfc8bc': 'rgba(255,255,255,0.22)',
-        '#e5ded6': 'rgba(255,255,255,0.10)',
-        '#1c2230': '#F1F5F9',
-        '#151f33': '#F1F5F9',
-        '#0f172a': '#F1F5F9',
-        '#1b2742': '#60A5FA',
-        '#6e7484': '#94A3B8',
-        '#64748b': '#94A3B8',
-        '#4b5870': '#CBD5E1',
-        '#475569': '#CBD5E1',
+    const DARK_VARIANT_TOKENS = {
+        carbon: {
+            themeColor: '#0D1117',
+            base: '#0D1117',
+            surface: '#161B22',
+            elevated: '#1E242C',
+            text: '#E6EDF3',
+            subtext: '#C9D1D9',
+            muted: '#8B949E',
+            accent: '#9198A1',
+            grid: 'rgba(240,246,252,0.10)',
+            axis: 'rgba(240,246,252,0.22)',
+            heatmapScale: [
+                [0.0, '#16356B'],
+                [0.25, '#1F4EA3'],
+                [0.5, '#1E242C'],
+                [0.75, '#C83453'],
+                [1.0, '#FB7185']
+            ]
+        },
+        navy: {
+            themeColor: '#0B1120',
+            base: '#0B1120',
+            surface: '#162033',
+            elevated: '#1F2D47',
+            text: '#F1F5F9',
+            subtext: '#CBD5E1',
+            muted: '#94A3B8',
+            accent: '#60A5FA',
+            grid: 'rgba(255,255,255,0.10)',
+            axis: 'rgba(255,255,255,0.22)',
+            heatmapScale: [
+                [0.0, '#1E3A8A'],
+                [0.25, '#2563EB'],
+                [0.5, '#1F2D47'],
+                [0.75, '#E11D48'],
+                [1.0, '#FB7185']
+            ]
+        }
+    };
+
+    function normalizeDarkVariant(v) {
+        return (v === 'navy' || v === 'legacy-navy') ? 'navy' : 'carbon';
+    }
+
+    function getCurrentDarkVariant() {
+        const attr = document.documentElement.getAttribute('data-dark-variant');
+        if (attr === 'navy' || attr === 'carbon') return attr;
+        return DEFAULT_DARK_VARIANT;
+    }
+
+    function getActiveDarkTokens() {
+        return DARK_VARIANT_TOKENS[getCurrentDarkVariant()] || DARK_VARIANT_TOKENS.carbon;
+    }
+
+    // 共通アクセント・チームカラー用 Plotly 配色マップ（ベース/サーフェスはバリアント連動）
+    const DARK_COLOR_MAP_COMMON = {
         '#d5cfc3': '#334155',
         '#b8b0a2': '#475569',
         '#8e887b': '#64748B',
@@ -90,14 +134,6 @@
         '#c98a1a': '#BA892F'    // ENEOS
     };
 
-    const DARK_HEATMAP_SCALE = [
-        [0.0, '#1E3A8A'],
-        [0.25, '#2563EB'],
-        [0.5, '#1F2D47'],
-        [0.75, '#E11D48'],
-        [1.0, '#FB7185']
-    ];
-
     function getCurrentTheme() {
         return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     }
@@ -117,12 +153,23 @@
         if (typeof val !== 'string') return val;
         const lower = val.trim().toLowerCase();
         if (isBar && DARK_BAR_COLOR_MAP[lower]) return DARK_BAR_COLOR_MAP[lower];
-        if (DARK_COLOR_MAP[lower]) return DARK_COLOR_MAP[lower];
+        const tk = getActiveDarkTokens();
+        if (lower === '#fdfaf6' || lower === '#ffffff' || lower === '#fff') return tk.surface;
+        if (lower === '#f3efea') return tk.base;
+        if (lower === '#f7f2ec' || lower === '#faf8f4') return tk.elevated;
+        if (lower === '#ede8df' || lower === '#e5ded6') return tk.grid;
+        if (lower === '#cfc8bc') return tk.axis;
+        if (lower === '#1c2230' || lower === '#151f33' || lower === '#0f172a') return tk.text;
+        if (lower === '#1b2742') return tk.accent;
+        if (lower === '#6e7484' || lower === '#64748b') return tk.muted;
+        if (lower === '#4b5870' || lower === '#475569') return tk.subtext;
+        if (DARK_COLOR_MAP_COMMON[lower]) return DARK_COLOR_MAP_COMMON[lower];
         return val;
     }
 
     function transformLayoutForDark(layout) {
         const cloned = deepCloneSafe(layout || {});
+        const tk = getActiveDarkTokens();
         const walk = (node, keyName) => {
             if (!node || typeof node !== 'object') return;
             if (Array.isArray(node)) {
@@ -143,9 +190,9 @@
                         k === 'color'
                     ) {
                         if (keyName === 'hoverlabel') {
-                            if (k === 'bgcolor') node[k] = '#0B1120';
-                            else if (k === 'bordercolor') node[k] = '#60A5FA';
-                            else if (k === 'color') node[k] = '#F1F5F9';
+                            if (k === 'bgcolor') node[k] = tk.base;
+                            else if (k === 'bordercolor') node[k] = tk.accent;
+                            else if (k === 'color') node[k] = tk.text;
                         } else {
                             node[k] = mapColorForDark(v);
                         }
@@ -156,21 +203,22 @@
             }
         };
         walk(cloned, '');
-        cloned.paper_bgcolor = '#162033';
-        cloned.plot_bgcolor = '#162033';
+        cloned.paper_bgcolor = tk.surface;
+        cloned.plot_bgcolor = tk.surface;
         if (!cloned.font) cloned.font = {};
-        cloned.font.color = '#F1F5F9';
+        cloned.font.color = tk.text;
         return cloned;
     }
 
     function transformDataForDark(data) {
         const cloned = deepCloneSafe(data || []);
         if (!Array.isArray(cloned)) return cloned;
+        const tk = getActiveDarkTokens();
         cloned.forEach(trace => {
             if (!trace || typeof trace !== 'object') return;
             const isBar = trace.type === 'bar';
             if (trace.type === 'heatmap' && Array.isArray(trace.colorscale)) {
-                trace.colorscale = DARK_HEATMAP_SCALE;
+                trace.colorscale = tk.heatmapScale;
             }
             if (trace.marker && typeof trace.marker === 'object') {
                 if (typeof trace.marker.color === 'string') {
@@ -183,7 +231,7 @@
                 if (trace.marker.line && typeof trace.marker.line.color === 'string') {
                     const lc = trace.marker.line.color.toLowerCase();
                     if (lc === '#ffffff' || lc === '#fff' || lc === '#fdfaf6') {
-                        trace.marker.line.color = '#162033';
+                        trace.marker.line.color = tk.surface;
                     } else {
                         trace.marker.line.color = mapColorForDark(trace.marker.line.color, isBar);
                     }
@@ -195,7 +243,7 @@
             if (trace.textfont && typeof trace.textfont.color === 'string') {
                 trace.textfont.color = mapColorForDark(trace.textfont.color, false);
             } else if (isBar && trace.text) {
-                trace.textfont = { ...(trace.textfont || {}), color: '#E2E8F0' };
+                trace.textfont = { ...(trace.textfont || {}), color: tk.text };
             }
         });
         return cloned;
@@ -264,8 +312,43 @@
     function updateThemeMeta(isDark) {
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-            meta.setAttribute('content', isDark ? DARK_THEME_COLOR : LIGHT_THEME_COLOR);
+            meta.setAttribute('content', isDark ? getActiveDarkTokens().themeColor : LIGHT_THEME_COLOR);
         }
+    }
+
+    function applyDarkVariant(variant, persist) {
+        const normalized = normalizeDarkVariant(variant);
+        document.documentElement.setAttribute('data-dark-variant', normalized);
+        if (persist) {
+            try {
+                localStorage.setItem(DARK_VARIANT_KEY, normalized);
+            } catch (_) { }
+        }
+        const isDark = getCurrentTheme() === 'dark';
+        updateThemeMeta(isDark);
+        if (isDark) {
+            refreshTrackedPlots();
+        }
+    }
+
+    function getUrlDarkVariantOverride() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const raw = (params.get('darkVariant') || params.get('theme') || '').trim().toLowerCase();
+            if (raw === 'navy' || raw === 'legacy-navy') return { variant: 'navy', forceDark: params.has('theme') };
+            if (raw === 'carbon' || raw === 'carbon-dark') return { variant: 'carbon', forceDark: params.has('theme') };
+        } catch (_) { }
+        return null;
+    }
+
+    function resolveInitialDarkVariant() {
+        const urlOverride = getUrlDarkVariantOverride();
+        if (urlOverride) return urlOverride.variant;
+        try {
+            const saved = localStorage.getItem(DARK_VARIANT_KEY);
+            if (saved === 'navy' || saved === 'carbon') return saved;
+        } catch (_) { }
+        return DEFAULT_DARK_VARIANT;
     }
 
     function syncRadios(theme) {
@@ -324,8 +407,12 @@
     // Plotly ラップを即時設定
     wrapPlotly();
 
-    // 初回テーマ適用（保存済み > data-default-theme > OS設定 > light）
-    applyTheme(resolveInitialTheme(), false);
+    // 初回ダークバリアント適用（URLパラメータ > localStorage > DEFAULT_DARK_VARIANT）
+    const urlVariantOverride = getUrlDarkVariantOverride();
+    applyDarkVariant(resolveInitialDarkVariant(), Boolean(urlVariantOverride));
+
+    // 初回テーマ適用（URL ?theme=navy|carbon > 保存済み > data-default-theme > OS設定 > light）
+    applyTheme(urlVariantOverride && urlVariantOverride.forceDark ? 'dark' : resolveInitialTheme(), false);
 
     // OS設定変更時のリアルタイム自動追従（手動設定が未保存のときのみ）
     if (window.matchMedia) {
@@ -356,7 +443,7 @@
         });
     });
 
-    // デバッグ・外部参照用API
+    // デバッグ・外部参照・ロールバック比較用API
     window.W_LEAGUE_THEME = {
         get: getCurrentTheme,
         set: (t) => applyTheme(t, true),
@@ -364,6 +451,14 @@
         resetToSystem: () => {
             try { localStorage.removeItem(THEME_KEY); } catch (_) { }
             applyTheme(resolveInitialTheme(), false);
+        },
+        // ダーク配色バリアント切替（'carbon' ⇔ 'navy'）
+        getDarkVariant: getCurrentDarkVariant,
+        setDarkVariant: (v) => applyDarkVariant(v, true),
+        toggleDarkVariant: () => applyDarkVariant(getCurrentDarkVariant() === 'navy' ? 'carbon' : 'navy', true),
+        resetDarkVariant: () => {
+            try { localStorage.removeItem(DARK_VARIANT_KEY); } catch (_) { }
+            applyDarkVariant(DEFAULT_DARK_VARIANT, false);
         }
     };
 })();
