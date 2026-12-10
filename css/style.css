@@ -11076,6 +11076,7 @@ body.french-casual-theme:not(.font-size-small) .admin-msg-body,
 body.french-casual-theme:not(.font-size-small) .notice-text,
 body.french-casual-theme:not(.font-size-small) .notice-list li,
 body.french-casual-theme:not(.font-size-small) .notice-lead-card,
+body.french-casual-theme:not(.font-size-small) .notice-lead-card p,
 body.french-casual-theme:not(.font-size-small) .glossary-item-card p,
 body.french-casual-theme:not(.font-size-small) .wimpact-lead-box p {
     font-size: 15.5px;
@@ -11596,6 +11597,7 @@ body.french-casual-theme.font-size-large .admin-msg-body,
 body.french-casual-theme.font-size-large .notice-text,
 body.french-casual-theme.font-size-large .notice-list li,
 body.french-casual-theme.font-size-large .notice-lead-card,
+body.french-casual-theme.font-size-large .notice-lead-card p,
 body.french-casual-theme.font-size-large .glossary-item-card p,
 body.french-casual-theme.font-size-large .wimpact-lead-box p {
     font-size: 18px;
