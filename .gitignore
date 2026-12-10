@@ -20,6 +20,9 @@ img/*
 !img/ogp_card.png
 !img/brand-logo-wplus.png
 !img/brand-logo-wplus-light.png
+Default_icon.png
+Default_dark_icon.png
+Default_light_icon.png
 
 # org_data内の元データCSV・PBPテキスト・分析メモ・選手画像・チームロゴ画像（Web公開不要）
 org_data/*.csv
