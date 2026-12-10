@@ -1867,7 +1867,9 @@ html[data-theme="dark"] .hv-slot-pill {
 
 /* --- Auto-mapped dark overrides from rule-quiz.css --- */
 html[data-theme="dark"] .home-rule-teaser {
+    background: var(--dm-bg-card);
     border: 1px solid var(--fc-border, var(--fc-border));
+    border-top: 3px solid var(--fc-primary);
 }
 html[data-theme="dark"] .rt-head {
     border-bottom: 1px solid var(--fc-border, var(--fc-border));
