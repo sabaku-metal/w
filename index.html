@@ -71,11 +71,11 @@
       ]
     }
     </script>
-    <!-- French Casual Fonts (Fraunces / Cormorant Garamond Italic / Josefin Sans / Zen Kaku Gothic New) -->
+    <!-- French Casual Fonts (Fraunces / Cormorant Garamond Regular & Italic / Josefin Sans / Zen Kaku Gothic New) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Josefin+Sans:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600;1,700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Josefin+Sans:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
         rel="stylesheet">
     <!-- Plotly.js はグラフ表示時（折りたたみ展開・分析タブ切替時）に js/main.js からオンデマンド遅延読込 -->
     <!-- 外部CSS -->
@@ -2270,10 +2270,19 @@
 
     <footer class="app-footer">
         <div class="app-footer-inner">
-            <span class="app-footer-brand">W+ | いつもの女子バスケ観戦に、ささやかなワクワクを</span>
-            <button type="button" id="open-notice-btn" class="header-disclaimer-note footer-guide-link"
-                data-open-notice="true" aria-haspopup="dialog" aria-controls="notice-modal"
-                title="ご利用ガイド・注意事項・免責事項を開く">ご利用ガイド</button>
+            <span class="app-footer-brand">W+ | いつもの女子バスケ観戦に、<br class="app-footer-brand-br">ささやかなワクワクを</span>
+            <div class="app-footer-links">
+                <button type="button" id="open-notice-btn" class="header-disclaimer-note footer-guide-link"
+                    data-open-notice="true" aria-haspopup="dialog" aria-controls="notice-modal"
+                    title="ご利用ガイド・注意事項・免責事項を開く">ご利用ガイド</button>
+                <a href="support.html" class="header-disclaimer-note footer-guide-link"
+                    title="サポート・プライバシーポリシーページを開く">サポート・プライバシーポリシー</a>
+            </div>
+        </div>
+        <div class="artpop-brand-footer" aria-label="開発レーベル ARTPOP &amp; SONS">
+            <div class="artpop-brand-wordmark">
+                &copy; 2026 ARTPOP <span class="artpop-brand-amp">&amp;</span> SONS
+            </div>
         </div>
     </footer>
     <!-- ページ最下部 マリンボーダー帯 -->
@@ -2803,7 +2812,7 @@
                         お問い合わせ・ご指摘窓口
                     </h3>
                     <p class="notice-text">
-                        データの誤りのご指摘などのご連絡につきましては、運営者の <strong>X（旧Twitter）のダイレクトメッセージ（DM）</strong> よりお気軽にご連絡ください。
+                        本サイトおよびアプリ（W+）は <strong>ARTPOP &amp; SONS</strong> により開発・運営されています。データの誤りのご指摘やアプリに関するお問い合わせは、運営者の <strong>X（旧Twitter）のダイレクトメッセージ（DM）</strong> または専用のサポート・プライバシーポリシーページよりご連絡ください。
                     </p>
                     <div class="notice-contact-actions">
                         <a href="https://x.com/Sabaku_Metal" target="_blank" rel="noopener noreferrer"
@@ -2811,6 +2820,14 @@
                             <span class="notice-x-logo" aria-hidden="true">𝕏</span>
                             <span>@Sabaku_Metal へ連絡する ↗</span>
                         </a>
+                        <a href="support.html" class="notice-x-btn notice-support-btn">
+                            <span>サポート・プライバシーポリシーを見る ↗</span>
+                        </a>
+                    </div>
+                    <div class="artpop-brand-footer artpop-brand-footer--compact" aria-label="開発レーベル ARTPOP &amp; SONS">
+                        <div class="artpop-brand-wordmark">
+                            &copy; 2026 ARTPOP <span class="artpop-brand-amp">&amp;</span> SONS
+                        </div>
                     </div>
                 </section>
             </div>

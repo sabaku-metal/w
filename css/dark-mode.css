@@ -1371,6 +1371,17 @@ html[data-theme="dark"] body.french-casual-theme .back-to-top-btn {
 html[data-theme="dark"] body.french-casual-theme .app-footer {
     background: var(--dm-bg-card);
 }
+html[data-theme="dark"] .artpop-brand-footer {
+    color: #9CA3AF;
+}
+html[data-theme="dark"] .artpop-brand-footer--compact {
+    border-top-color: var(--fc-border);
+}
+html[data-theme="dark"] .notice-support-btn {
+    background: var(--dm-primary-bg) !important;
+    color: #E2E8F0 !important;
+    border-color: var(--fc-primary-border) !important;
+}
 html[data-theme="dark"] body.french-casual-theme #matchup-highlights-row>.matchup-hometown-box, html[data-theme="dark"] body.french-casual-theme #matchup-highlights-row>.matchup-birthday-box, html[data-theme="dark"] body.french-casual-theme #matchup-highlights-row>.matchup-milestone-box {
     background: var(--dm-bg-card);
 }

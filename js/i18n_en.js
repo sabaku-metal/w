@@ -72,6 +72,8 @@
         // ヘッダー・ナビ
         'いつもの女子バスケ観戦に、ささやかなワクワクを': "A Little Extra Spark for Every Women's Basketball Game",
         'W+ | いつもの女子バスケ観戦に、ささやかなワクワクを': "W+ | A Little Extra Spark for Every Women's Basketball Game",
+        'W+ | いつもの女子バスケ観戦に、': "W+ | A Little Extra Spark ",
+        'ささやかなワクワクを': "for Every Women's Basketball Game",
         'ファンサイト': 'Fan Site',
         '管理人からのメッセージ': 'Note from Admin',
         '最終更新：': 'Updated: ',
