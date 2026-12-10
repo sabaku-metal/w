@@ -83,11 +83,11 @@
     <!-- 動画シアター専用CSS -->
     <link rel="stylesheet" href="css/video-theater.css?v=202612081442">
     <!-- 今日のバスケ1分ルール専用CSS -->
-    <link rel="stylesheet" href="css/rule-quiz.css?v=202612101405">
+    <link rel="stylesheet" href="css/rule-quiz.css?v=202612101630">
     <!-- ダークモード専用CSS (html[data-theme="dark"] 時のみ適用) -->
     <link rel="stylesheet" href="css/dark-mode.css?v=202612101405">
     <!-- モバイルUX・レイアウト調整CSS -->
-    <link rel="stylesheet" href="css/test-ux.css?v=202612100935">
+    <link rel="stylesheet" href="css/test-ux.css?v=202612101634">
     <!-- Google Analytics 4 (本番環境のみ自動有効化) -->
     <script src="js/analytics.js?v=202612041003"></script>
 </head>
@@ -144,7 +144,7 @@
                                 </svg></span></span><span class="brand-title-sep"
                             aria-hidden="true">|</span><span
                             class="brand-title-main">いつもの女子バスケ観戦に、ささやかなワクワクを</span></a></h1>
-                <p class="subtitle"><span class="subtitle-desktop">W+(ダブリュー・プラス)はニュース・日程＆見どころから、順位・選手プロフィール＆通算記録達成クラブまでをまとめた Wリーグ 応援ファンサイト</span><span class="subtitle-mobile">W+(ダブリュー・プラス)は対戦の見どころやハイライト動画等で楽しむ Wリーグ応援サイト</span></p>
+                <p class="subtitle"><span class="subtitle-desktop">W+(ダブリュー・プラス)はニュース・日程＆見どころから、順位・選手プロフィール＆通算記録達成クラブまでをまとめた Wリーグ 応援ファンサイト</span><span class="subtitle-mobile">W+(ダブリュー・プラス)は対戦の見どころやハイライト動画等で楽しむWリーグ応援サイト</span></p>
             </div>
             <div class="header-actions">
                 <div class="header-div-row">
@@ -159,12 +159,23 @@
                             <span>フューチャー</span>
                         </label>
                     </div>
+                    <div class="global-rule-toggle lang-toggle notranslate" translate="no" role="group"
+                        aria-label="言語切替" title="表示言語を切り替えます（JP：日本語 / EN：English）">
+                        <label class="pill-radio pill-lang" title="日本語 (Japanese)">
+                            <input type="radio" name="site_lang" value="ja" checked>
+                            <span>JP</span>
+                        </label>
+                        <label class="pill-radio pill-lang" title="English">
+                            <input type="radio" name="site_lang" value="en">
+                            <span>EN</span>
+                        </label>
+                    </div>
                 </div>
                 <div class="header-rule-and-links">
                     <div class="header-font-lang-row">
                         <div class="global-rule-toggle font-size-toggle notranslate" translate="no" role="group"
                             aria-label="文字サイズ切替" title="サイト全体の文字サイズを切り替えます（S：コンパクト / M：標準 / L：大きめ）">
-                            <span class="toggle-label">文字サイズ:</span>
+                            <span class="toggle-label"><span class="font-label-desktop">文字サイズ:</span><span class="font-label-mobile">フォント:</span></span>
                             <label class="pill-radio pill-font-size" title="文字サイズ：コンパクト（S）">
                                 <input type="radio" name="font_size" value="small">
                                 <span>S</span>
@@ -178,28 +189,17 @@
                                 <span>L</span>
                             </label>
                         </div>
-                        <div class="global-rule-toggle lang-toggle notranslate" translate="no" role="group"
-                            aria-label="言語切替" title="表示言語を切り替えます（JP：日本語 / EN：English）">
-                            <label class="pill-radio pill-lang" title="日本語 (Japanese)">
-                                <input type="radio" name="site_lang" value="ja" checked>
-                                <span>JP</span>
+                        <div class="global-rule-toggle theme-toggle notranslate" translate="no" role="group"
+                            aria-label="表示テーマ切替" title="サイト全体の配色を切り替えます（ライト / ダーク）">
+                            <label class="pill-radio pill-theme" title="ライトモード">
+                                <input type="radio" name="site_theme" value="light" checked>
+                                <span>☀️<span class="theme-label-text">ライト</span></span>
                             </label>
-                            <label class="pill-radio pill-lang" title="English">
-                                <input type="radio" name="site_lang" value="en">
-                                <span>EN</span>
+                            <label class="pill-radio pill-theme" title="ダークモード">
+                                <input type="radio" name="site_theme" value="dark">
+                                <span>🌙<span class="theme-label-text">ダーク</span></span>
                             </label>
                         </div>
-                    </div>
-                    <div class="global-rule-toggle theme-toggle notranslate" translate="no" role="group"
-                        aria-label="表示テーマ切替" title="サイト全体の配色を切り替えます（ライト / ダーク）">
-                        <label class="pill-radio pill-theme" title="ライトモード">
-                            <input type="radio" name="site_theme" value="light" checked>
-                            <span>☀️<span class="theme-label-text">ライト</span></span>
-                        </label>
-                        <label class="pill-radio pill-theme" title="ダークモード">
-                            <input type="radio" name="site_theme" value="dark">
-                            <span>🌙<span class="theme-label-text">ダーク</span></span>
-                        </label>
                     </div>
                     <div class="csv-upload-box">
                         <button type="button" id="open-nba-tab-btn" class="btn-glossary-trigger btn-nba-trigger"
@@ -324,7 +324,7 @@
                             <span class="french-kicker">Daily Rule · 3 Picks</span>
                             <div class="rt-title-row">
                                 <h2 class="section-title">今日のバスケ1分ルール</h2>
-                                <span class="rt-daily-sub">毎日違う3問を出題</span>
+                                <span class="rt-daily-sub">毎日ランダムに<br class="rt-daily-sub-br">出題</span>
                                 <button type="button" id="rq-rt-rewards-info-btn" class="rt-rewards-info-btn">
                                     <span class="rt-rewards-icon" aria-hidden="true">🎁</span>
                                     <span class="rt-rewards-label">全問クリアの特典</span>
@@ -3079,7 +3079,7 @@
     <!-- 今日のバスケ1分ルール専用JS -->
     <script src="js/rule-quiz.js?v=202612090935"></script>
     <!-- ライト / ダーク テーマ切替コントローラ -->
-    <script src="js/theme-toggle.js?v=202612100935"></script>
+    <script src="js/theme-toggle.js?v=202612101600"></script>
     <!-- モバイルUX・選手カード最上部スクロール制御 -->
     <script src="js/test-ux.js?v=202612100935"></script>
 </body>

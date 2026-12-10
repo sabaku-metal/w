@@ -108,6 +108,10 @@ body.french-casual-theme #home-rule-teaser .rt-head .section-title::before {
     white-space: nowrap;
 }
 
+.rt-daily-sub-br {
+    display: none;
+}
+
 .rt-cat-pill {
     font-size: 10.5px;
     font-weight: 700;
@@ -1124,9 +1128,45 @@ body.french-casual-theme.font-size-large #home-rule-teaser .rt-head .section-tit
         padding: 14px 14px 12px;
     }
 
+    #home-rule-teaser .rt-head {
+        position: relative;
+    }
+
+    #home-rule-teaser .rt-head-left {
+        width: 100%;
+    }
+
+    #home-rule-teaser .rt-title-row {
+        width: 100%;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    body.french-casual-theme #home-rule-teaser .rt-head .section-title {
+        min-width: 0;
+    }
+
+    #home-rule-teaser .rt-daily-sub {
+        margin-left: auto;
+        flex-shrink: 0;
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 10px;
+        line-height: 1.25;
+        text-align: center;
+        white-space: normal;
+    }
+
+    #home-rule-teaser .rt-daily-sub-br {
+        display: inline;
+    }
+
     #home-rule-teaser .rt-head-right {
         width: 100%;
-        gap: 7px 8px;
+        gap: 6px 6px;
     }
 
     #home-rule-teaser .rt-head-right::before {
@@ -1145,12 +1185,31 @@ body.french-casual-theme.font-size-large #home-rule-teaser .rt-head .section-tit
         order: 3;
     }
 
-    #home-rule-teaser #rq-rt-total-progress {
-        order: 4;
+    #home-rule-teaser .rt-q-tab {
+        padding: 0 6px;
     }
 
-    .rt-rewards-info-btn {
-        margin-left: 2px;
+    #home-rule-teaser #rq-rt-total-progress {
+        order: 4;
+        font-size: 11.5px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser #rq-rt-total-progress {
+        font-size: 12.5px;
+    }
+
+    #home-rule-teaser .rt-rewards-info-btn {
+        position: absolute;
+        bottom: 12px;
+        right: 0;
+        margin-left: 0;
+        padding: 3px 9px 3px 7px;
+        gap: 4px;
+        z-index: 2;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser #rq-rt-rewards-info-btn {
+        font-size: 11.5px;
     }
 
     .rt-body {

@@ -1,6 +1,6 @@
 /* =========================================================================
    モバイルUX・レイアウト改善スタイル (css/test-ux.css)
-   1. ディビジョンを1行1列、その下に文字サイズ＋JP/ENを1行2列で配置
+   1. 1行目にディビジョン＋JP/EN、2行目に文字サイズ(スマホはフォント)＋ライト/ダークを配置
    2. メニュー展開時（1023px以下）にメニューの上へ「管理人からのメッセージ」を表示
    3. スマホ表示（<= 640px）でサイト全体の文字サイズをひと回り大きく読みやすく調整
    ========================================================================= */
@@ -37,11 +37,13 @@ body.french-casual-theme .last-updated-badge {
 }
 
 /* -------------------------------------------------------------------------
-   1. ヘッダー操作コントロール配置（ディビジョン 1行1列 → 文字サイズ & JP/EN 1行2列）
+   1. ヘッダー操作コントロール配置（ディビジョン & JP/EN → 文字サイズ/フォント & ライト/ダーク）
    ------------------------------------------------------------------------- */
 .header-div-row {
     display: flex;
     align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
     width: 100%;
 }
 
@@ -54,8 +56,9 @@ body.french-casual-theme .last-updated-badge {
 }
 
 .header-div-row .league-division-toggle,
+.header-div-row .lang-toggle,
 .header-font-lang-row .font-size-toggle,
-.header-font-lang-row .lang-toggle {
+.header-font-lang-row .theme-toggle {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
@@ -71,8 +74,29 @@ body.french-casual-theme .last-updated-badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    line-height: 1.2;
+    line-height: 1;
     margin: 0;
+}
+
+body.french-casual-theme .header-font-lang-row .font-size-toggle .toggle-label,
+body.french-casual-theme .header-font-lang-row .font-size-toggle .pill-font-size span {
+    font-family: var(--fc-font-jp);
+    line-height: 1;
+}
+
+body.french-casual-theme .header-font-lang-row .font-size-toggle .toggle-label {
+    padding-top: 5px;
+    padding-bottom: 5px;
+}
+
+.font-label-desktop,
+.font-label-mobile {
+    line-height: 1;
+}
+
+/* スマホ・iPhone版アプリのみ「フォント:」、PC・タブレットは「文字サイズ:」 */
+.font-label-mobile {
+    display: none;
 }
 
 /* -------------------------------------------------------------------------
@@ -203,15 +227,19 @@ body.french-casual-theme .last-updated-badge {
 
 /* -------------------------------------------------------------------------
    3. スマホ表示 (640px以下):
-      - 1行目: ディビジョン (1行1列)
-      - 2行目: 文字サイズ + JP/EN (1行2列)
+      - 1行目: ディビジョン + JP/EN (1行2列)
+      - 2行目: フォント + ライト/ダーク (1行2列)
       - サイト全体の文字サイズを全体的に大きく読みやすく調整
    ------------------------------------------------------------------------- */
 @media (max-width: 640px) {
-    /* 1行目: ディビジョン（1行1列・コンパクト幅） */
+    /* 1行目: ディビジョン + JP/EN（1行2列・コンパクト幅） */
     .header-div-row {
         width: 100%;
+        display: flex;
+        align-items: center;
         justify-content: flex-start;
+        gap: 6px;
+        flex-wrap: nowrap;
     }
 
     .header-div-row .league-division-toggle {
@@ -233,12 +261,24 @@ body.french-casual-theme .last-updated-badge {
     }
 
     .header-div-row .pill-league span {
-        padding: 4px 8px;
+        padding: 4px 7px;
         font-size: 12px;
         white-space: nowrap;
     }
 
-    /* 2行目: 文字サイズ + JP/EN（1行2列） */
+    .header-div-row .lang-toggle {
+        flex: 0 0 auto;
+        padding: 3px 4px;
+        gap: 2px;
+    }
+
+    body.french-casual-theme .header-div-row .lang-toggle .pill-lang span {
+        min-width: 26px;
+        padding: 4px 7px;
+        font-size: 12px;
+    }
+
+    /* 2行目: フォント + ライト/ダーク（1行2列） */
     .header-rule-and-links {
         width: 100%;
         gap: 6px;
@@ -249,7 +289,7 @@ body.french-casual-theme .last-updated-badge {
         display: flex;
         align-items: center;
         justify-content: flex-start;
-        gap: 8px;
+        gap: 6px;
         flex-wrap: nowrap;
     }
 
@@ -260,46 +300,63 @@ body.french-casual-theme .last-updated-badge {
         padding: 3px 5px;
     }
 
-    .header-font-lang-row .font-size-toggle .toggle-label {
+    body.french-casual-theme .header-font-lang-row .font-size-toggle .toggle-label {
         font-size: 12px;
         font-weight: 700;
         color: var(--fc-ink-sub, #4B5870);
-        padding-left: 2px;
-        padding-right: 2px;
+        padding: 4px 2px;
+        line-height: 1;
         white-space: nowrap;
+    }
+
+    .font-label-desktop {
+        display: none;
+    }
+
+    .font-label-mobile {
+        display: inline-flex;
+        align-items: center;
+        line-height: 1;
     }
 
     body.french-casual-theme .header-font-lang-row .font-size-toggle .pill-font-size span {
         min-width: 26px;
         padding: 4px 7px;
         font-size: 12px;
+        line-height: 1;
     }
 
-    .header-font-lang-row .lang-toggle {
-        flex: 0 0 auto;
-        padding: 3px 4px;
+    .header-font-lang-row .theme-toggle {
+        flex: 0 1 auto;
+        min-width: 0;
+        gap: 2px;
+        padding: 3px 5px;
     }
 
-    body.french-casual-theme .header-font-lang-row .lang-toggle .pill-lang span {
-        min-width: 26px;
+    body.french-casual-theme .header-font-lang-row .theme-toggle .pill-theme > span {
+        min-width: 0;
         padding: 4px 7px;
         font-size: 12px;
+        white-space: nowrap;
+        gap: 2px;
     }
 
-    /* スマホでの文字サイズ S / L 切替時もディビジョン・文字サイズ・JP/ENボタンが連動 */
+    /* スマホでの文字サイズ S / L 切替時もディビジョン・JP/EN・フォント・ライト/ダークボタンが連動 */
     body.french-casual-theme.font-size-small .header-div-row .league-division-toggle .toggle-label,
     body.french-casual-theme.font-size-small .header-div-row .pill-league span,
+    body.french-casual-theme.font-size-small .header-div-row .lang-toggle .pill-lang span,
     body.french-casual-theme.font-size-small .header-font-lang-row .font-size-toggle .toggle-label,
     body.french-casual-theme.font-size-small .header-font-lang-row .font-size-toggle .pill-font-size span,
-    body.french-casual-theme.font-size-small .header-font-lang-row .lang-toggle .pill-lang span {
+    body.french-casual-theme.font-size-small .header-font-lang-row .theme-toggle .pill-theme > span {
         font-size: 10.5px;
     }
 
     body.french-casual-theme.font-size-large .header-div-row .league-division-toggle .toggle-label,
     body.french-casual-theme.font-size-large .header-div-row .pill-league span,
+    body.french-casual-theme.font-size-large .header-div-row .lang-toggle .pill-lang span,
     body.french-casual-theme.font-size-large .header-font-lang-row .font-size-toggle .toggle-label,
     body.french-casual-theme.font-size-large .header-font-lang-row .font-size-toggle .pill-font-size span,
-    body.french-casual-theme.font-size-large .header-font-lang-row .lang-toggle .pill-lang span {
+    body.french-casual-theme.font-size-large .header-font-lang-row .theme-toggle .pill-theme > span {
         font-size: 13.5px;
     }
 

@@ -345,7 +345,14 @@
     // ラジオボタンのイベント登録（手動切替）
     document.querySelectorAll('input[name="site_theme"]').forEach(radio => {
         radio.addEventListener('change', (e) => {
-            applyTheme(e.target.value, true);
+            const nextTheme = e.target.value === 'dark' ? 'dark' : 'light';
+            applyTheme(nextTheme, true);
+            try {
+                const plugins = window.Capacitor && window.Capacitor.Plugins;
+                if (plugins && plugins.AppState && typeof plugins.AppState.sync === 'function') {
+                    plugins.AppState.sync({ appearanceMode: nextTheme }).catch(function () { });
+                }
+            } catch (_) { }
         });
     });
 

@@ -88,6 +88,7 @@
         'Wリーグ': 'W-League',
         'NBAルール': 'NBA Rules',
         '文字サイズ:': 'Text:',
+        'フォント:': 'Font:',
         'メニュー': 'Menu',
         '🎯 NBAルール特化分析': 'NBA Heave Rule Analysis',
         '📖 EFF・TS％等の用語集はこちら': 'Stats Glossary (EFF / TS% / WIA+)',
