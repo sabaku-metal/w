@@ -1951,7 +1951,9 @@ html[data-theme="dark"] .rm-explanation {
     border: 1px solid var(--fc-border, var(--fc-border));
 }
 html[data-theme="dark"] .rm-watch-tip {
-    background: var(--dm-bg-card);
+    background: rgba(251, 191, 36, 0.12);
+    border-left-color: #FCD34D;
+    color: #FDE68A;
 }
 html[data-theme="dark"] .rm-report-row {
     border: 1px solid var(--fc-primary-border, var(--fc-border));
