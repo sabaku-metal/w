@@ -22,6 +22,7 @@
     const STATE = {
         loaded: false,
         loading: false,
+        homeEventsBound: false,
         updatedAt: '',
         homeUpdatedAt: '',
         allVideos: [],
@@ -178,17 +179,96 @@
         box.innerHTML = '';
     }
 
-    async function loadVideosIfNeeded() {
-        if (STATE.loaded || STATE.loading) return;
+    function getHomeSourceVideos() {
+        return STATE.allVideos.length > 0 ? STATE.allVideos : STATE.homeVideos;
+    }
+
+    function renderHomeFromState() {
+        const section = document.getElementById('home-video-section');
+        const grid = document.getElementById('home-video-feature-grid');
+        if (!section || !grid) return;
+
+        const source = getHomeSourceVideos();
+        if (!source || source.length === 0) {
+            section.hidden = true;
+            return;
+        }
+
+        section.hidden = false;
+        const { featured, subs } = selectHomePickupVideos(source);
+        if (featured) {
+            renderHomeFeatureGrid(grid, featured, subs);
+        }
+    }
+
+    function applyFullVideosData(data) {
+        if (!data || !Array.isArray(data.videos)) return false;
+
+        const rawList = data.videos;
+        STATE.updatedAt = data.updated_at || '';
+        if (STATE.updatedAt) {
+            STATE.homeUpdatedAt = STATE.updatedAt;
+        }
+        STATE.allVideos = rawList.map(enrichVideo);
+        STATE.homeVideos = STATE.allVideos.slice(0, 12);
+        STATE.loaded = true;
+        STATE.loading = false;
+
+        initFilterOptions();
+        updateHeaderBadges();
+        renderSpotlight();
+        applyFiltersAndRender();
+        hideStateBox();
+        renderHomeFromState();
+        return true;
+    }
+
+    function applyHomeVideosData(data) {
+        if (!data || !Array.isArray(data.videos)) return false;
+
+        const incoming = data.videos.map(enrichVideo);
+        if (data.updated_at) {
+            STATE.homeUpdatedAt = data.updated_at;
+        }
+
+        if (STATE.allVideos.length > 0) {
+            const incomingMap = new Map(incoming.map(v => [v.video_id, v]));
+            const merged = STATE.allVideos.map(v => incomingMap.get(v.video_id) || v);
+            const existingIds = new Set(STATE.allVideos.map(v => v.video_id));
+            const newItems = incoming.filter(v => !existingIds.has(v.video_id));
+            STATE.allVideos = newItems.concat(merged);
+            STATE.homeVideos = STATE.allVideos.slice(0, 12);
+            if (data.updated_at && (!STATE.updatedAt || data.updated_at > STATE.updatedAt)) {
+                STATE.updatedAt = data.updated_at;
+            }
+            initFilterOptions();
+            updateHeaderBadges();
+            renderSpotlight();
+            applyFiltersAndRender();
+        } else {
+            STATE.homeVideos = incoming;
+        }
+
+        renderHomeFromState();
+        return true;
+    }
+
+    async function loadVideosIfNeeded(options) {
+        const force = Boolean(options && options.force);
+        if (!force && (STATE.loaded || STATE.loading)) return;
+        if (STATE.loading) return;
         STATE.loading = true;
 
-        showStateBox('<div class="vt-spinner" aria-hidden="true"></div><p>Wリーグ公式動画データを読み込んでいます...</p>', false);
+        if (!STATE.loaded) {
+            showStateBox('<div class="vt-spinner" aria-hidden="true"></div><p>Wリーグ公式動画データを読み込んでいます...</p>', false);
+        }
 
         try {
-            let data = window.W_LEAGUE_VIDEOS_DATA || null;
+            let data = !force ? (window.W_LEAGUE_VIDEOS_DATA || null) : null;
             if (!data) {
-                const resp = await fetch(`${JSON_URL}?v=${getFullVideoCacheKey()}`, {
-                    cache: 'default'
+                const queryParam = force ? `t=${Date.now()}` : `v=${getFullVideoCacheKey()}`;
+                const resp = await fetch(`${JSON_URL}?${queryParam}`, {
+                    cache: force ? 'no-store' : 'default'
                 });
                 if (!resp.ok) {
                     throw new Error(`HTTP ${resp.status}`);
@@ -196,29 +276,21 @@
                 data = await resp.json();
             }
 
-            const rawList = Array.isArray(data && data.videos) ? data.videos : [];
-            STATE.updatedAt = (data && data.updated_at) || '';
-            STATE.allVideos = rawList.map(enrichVideo);
-            STATE.loaded = true;
-            STATE.loading = false;
-
-            initFilterOptions();
-            updateHeaderBadges();
-            renderSpotlight();
-            applyFiltersAndRender();
-            hideStateBox();
+            applyFullVideosData(data);
         } catch (err) {
             STATE.loading = false;
             console.error('[VideoTheater] データ読込エラー:', err);
-            showStateBox(
-                `<p><strong>動画データの読み込みに失敗しました</strong> (${escapeHtml(err.message || 'Fetch Error')})</p>
-                 <p class="vt-state-sub">ローカルファイル直開き（file://）ではブラウザ制限によりJSONを読み込めない場合があります。ローカルサーバーまたは公開URLからご覧ください。</p>
-                 <button type="button" class="vt-retry-btn" id="vt-retry-fetch-btn">再読み込み</button>`,
-                true
-            );
-            const retryBtn = document.getElementById('vt-retry-fetch-btn');
-            if (retryBtn) {
-                retryBtn.addEventListener('click', () => loadVideosIfNeeded());
+            if (!STATE.loaded) {
+                showStateBox(
+                    `<p><strong>動画データの読み込みに失敗しました</strong> (${escapeHtml(err.message || 'Fetch Error')})</p>
+                     <p class="vt-state-sub">ローカルファイル直開き（file://）ではブラウザ制限によりJSONを読み込めない場合があります。ローカルサーバーまたは公開URLからご覧ください。</p>
+                     <button type="button" class="vt-retry-btn" id="vt-retry-fetch-btn">再読み込み</button>`,
+                    true
+                );
+                const retryBtn = document.getElementById('vt-retry-fetch-btn');
+                if (retryBtn) {
+                    retryBtn.addEventListener('click', () => loadVideosIfNeeded({ force: true }));
+                }
             }
         }
     }
@@ -912,10 +984,9 @@
         }
     }
 
-    async function initHomeMiniTheater() {
-        const section = document.getElementById('home-video-section');
-        const grid = document.getElementById('home-video-feature-grid');
-        if (!section || !grid) return;
+    function bindHomeEvents(section) {
+        if (STATE.homeEventsBound || !section) return;
+        STATE.homeEventsBound = true;
 
         const moreBtn = document.getElementById('home-video-more-btn');
         if (moreBtn) {
@@ -955,20 +1026,48 @@
                 openVideoModal(host.getAttribute('data-vt-play'));
             }
         });
+    }
+
+    async function initHomeMiniTheater(options) {
+        const force = Boolean(options && options.force);
+        const section = document.getElementById('home-video-section');
+        const grid = document.getElementById('home-video-feature-grid');
+        if (!section || !grid) return;
+
+        bindHomeEvents(section);
 
         try {
             let data = null;
-            const cacheKey = getHourlyCacheKey();
-            const resp = await fetch(`${HOME_JSON_URL}?v=${cacheKey}`, { cache: 'default' });
-            if (resp.ok) {
-                data = await resp.json();
-            } else {
-                const fallbackResp = await fetch(`${JSON_URL}?v=${cacheKey}`, { cache: 'default' });
-                if (fallbackResp.ok) data = await fallbackResp.json();
+            let isFull = false;
+            const queryParam = force ? `t=${Date.now()}` : `v=${getHourlyCacheKey()}`;
+            const fetchOpts = { cache: force ? 'no-store' : 'default' };
+
+            // 既に全件データがロード済みかつ通常描画なら単一ストアから直接描画
+            if (!force && STATE.allVideos.length > 0) {
+                renderHomeFromState();
+                return;
             }
 
-            if (data && data.updated_at) {
-                STATE.homeUpdatedAt = data.updated_at;
+            // 強制更新時は動画シアターと同一の最新全件JSONを優先取得して完全統一する
+            if (force) {
+                const fullResp = await fetch(`${JSON_URL}?${queryParam}`, fetchOpts);
+                if (fullResp.ok) {
+                    data = await fullResp.json();
+                    isFull = true;
+                }
+            }
+
+            if (!data) {
+                const resp = await fetch(`${HOME_JSON_URL}?${queryParam}`, fetchOpts);
+                if (resp.ok) {
+                    data = await resp.json();
+                } else {
+                    const fallbackResp = await fetch(`${JSON_URL}?${queryParam}`, fetchOpts);
+                    if (fallbackResp.ok) {
+                        data = await fallbackResp.json();
+                        isFull = true;
+                    }
+                }
             }
 
             const raw = Array.isArray(data && data.videos) ? data.videos : [];
@@ -977,13 +1076,16 @@
                 return;
             }
 
-            STATE.homeVideos = raw.map(enrichVideo);
-
-            const { featured, subs } = selectHomePickupVideos(STATE.homeVideos);
-            renderHomeFeatureGrid(grid, featured, subs);
+            if (isFull) {
+                applyFullVideosData(data);
+            } else {
+                applyHomeVideosData(data);
+            }
         } catch (err) {
             console.warn('[VideoTheater] HOMEミニ動画の読み込みをスキップしました:', err);
-            section.hidden = true;
+            if (getHomeSourceVideos().length === 0) {
+                section.hidden = true;
+            }
         }
     }
 
@@ -1178,6 +1280,25 @@
 
         grid.innerHTML = `${mainHtml}<div class="hv-sub-list">${subHtml}</div>`;
     }
+
+    async function reloadAll(options) {
+        const force = options ? options.force !== false : true;
+        if (STATE.loaded) {
+            await loadVideosIfNeeded({ force });
+        } else {
+            await initHomeMiniTheater({ force });
+        }
+    }
+
+    window.WLeagueVideoTheater = {
+        applyVideosData: (data, options) => {
+            const isFull = Boolean(options && options.isFull);
+            return isFull ? applyFullVideosData(data) : applyHomeVideosData(data);
+        },
+        reloadAll,
+        renderHome: renderHomeFromState,
+        formatViews
+    };
 
     document.addEventListener('DOMContentLoaded', () => {
         bindEvents();
