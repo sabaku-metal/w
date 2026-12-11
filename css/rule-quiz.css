@@ -2215,3 +2215,223 @@ body.french-casual-theme.font-size-large #rq-rewards-info-backdrop .rq-rewards-f
 body.french-casual-theme.font-size-large #rq-rewards-info-backdrop .rq-rewards-progress-top {
     font-size: 14.5px;
 }
+
+/* ============================================================
+   「今日のバスケ1分ルール」モバイル限定4行最適化レイアウト (.rt-head--v2)
+   - PC / タブレット (> 640px): 元の2段横並び表示をそのまま維持
+   - スマホ (<= 640px):
+     1行目: Daily Rule · 3 Picks + 全問クリアの特典 (左右両端揃え)
+     2行目: 今日のバスケ1分ルール (タイトル単独)
+     3行目: カテゴリバッジ (+ RULE MASTER)
+     4行目: Q1 Q2 Q3 ピル + 45問中 ○問正解 (左) / 毎日ランダム出題 (右寄せ)
+   ============================================================ */
+#home-rule-teaser .rt-head--v2 .rt-meta-left,
+#home-rule-teaser .rt-head--v2 .rt-controls-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+@media (max-width: 640px) {
+    #home-rule-teaser .rt-head.rt-head--v2 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 7px 6px;
+        position: static;
+    }
+
+    #home-rule-teaser .rt-head--v2 .rt-head-left,
+    #home-rule-teaser .rt-head--v2 .rt-title-row,
+    #home-rule-teaser .rt-head--v2 .rt-head-right {
+        display: contents;
+    }
+
+    #home-rule-teaser .rt-head--v2 .rt-head-right::before {
+        display: none;
+        content: none;
+    }
+
+    body.french-casual-theme #home-rule-teaser .rt-head.rt-head--v2 .french-kicker {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        margin-bottom: 0;
+        white-space: nowrap;
+        min-width: 0;
+        line-height: 1.2;
+    }
+
+    #home-rule-teaser .rt-head--v2 .rt-rewards-info-btn {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        position: static;
+        bottom: auto;
+        right: auto;
+        margin-left: 0;
+        padding: 3px 9px 3px 7px;
+        gap: 4px;
+        font-size: 11px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    body.french-casual-theme #home-rule-teaser .rt-head.rt-head--v2 .section-title {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: start;
+        min-width: 0;
+        line-height: 1.3;
+    }
+
+    #home-rule-teaser .rt-head--v2 .rt-meta-left {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+
+    #home-rule-teaser .rt-head--v2 .rt-controls-left {
+        grid-column: 1;
+        grid-row: 4;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px;
+        min-width: 0;
+        flex-wrap: nowrap;
+    }
+
+    #home-rule-teaser .rt-head--v2 #rq-rt-daily-tabs,
+    #home-rule-teaser .rt-head--v2 #rq-rt-total-progress,
+    #home-rule-teaser .rt-head--v2 #rq-rt-master-btn,
+    #home-rule-teaser .rt-head--v2 #rq-rt-cat-pill {
+        order: initial;
+    }
+
+    #home-rule-teaser .rt-head--v2 .rt-daily-sub {
+        grid-column: 2;
+        grid-row: 4;
+        justify-self: end;
+        margin-left: 0;
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        line-height: 1.4;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    #home-rule-teaser .rt-head--v2 .rt-daily-sub-ni {
+        display: none;
+    }
+
+    #home-rule-teaser .rt-head--v2 .rt-cat-pill {
+        padding: 2px 8px;
+        font-size: 10.5px;
+        line-height: 1.4;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    #home-rule-teaser .rt-head--v2 #rq-rt-total-progress {
+        font-size: 11px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 .french-kicker {
+        font-size: 17px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 #rq-rt-rewards-info-btn {
+        font-size: 11px;
+        padding: 3px 8px 3px 7px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 .rt-cat-pill {
+        font-size: 11px;
+        padding: 2px 7px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 .rt-daily-sub {
+        font-size: 10.5px;
+        padding: 2px 7px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 .rt-q-tab {
+        font-size: 11px;
+        padding: 0 5px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 #rq-rt-total-progress {
+        font-size: 11.5px;
+    }
+}
+
+@media (max-width: 390px) {
+    body.french-casual-theme #home-rule-teaser .rt-head.rt-head--v2 .french-kicker {
+        font-size: 15.5px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 .french-kicker {
+        font-size: 16px;
+    }
+
+    #home-rule-teaser .rt-head.rt-head--v2 .rt-rewards-info-btn,
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 #rq-rt-rewards-info-btn {
+        font-size: 10.5px;
+        padding: 3px 8px 3px 6px;
+        gap: 3px;
+    }
+
+    #home-rule-teaser .rt-head.rt-head--v2 .rt-cat-pill {
+        font-size: 10px;
+        padding: 1.5px 7px;
+    }
+
+    #home-rule-teaser .rt-head.rt-head--v2 .rt-daily-sub {
+        font-size: 9.5px;
+        padding: 1.5px 6px;
+    }
+
+    #home-rule-teaser .rt-head.rt-head--v2 .rt-controls-left {
+        gap: 5px;
+    }
+
+    #home-rule-teaser .rt-head.rt-head--v2 .rt-daily-tabs {
+        gap: 2px;
+    }
+
+    #home-rule-teaser .rt-head.rt-head--v2 .rt-q-tab {
+        padding: 0 5px;
+        font-size: 10px;
+    }
+
+    #home-rule-teaser .rt-head.rt-head--v2 #rq-rt-total-progress {
+        font-size: 10.5px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 .rt-cat-pill {
+        font-size: 10.5px;
+        padding: 1.5px 7px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 .rt-daily-sub {
+        font-size: 10px;
+        padding: 1.5px 6px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 .rt-q-tab {
+        font-size: 10.5px;
+        padding: 0 5px;
+    }
+
+    body.french-casual-theme.font-size-large #home-rule-teaser .rt-head.rt-head--v2 #rq-rt-total-progress {
+        font-size: 11px;
+    }
+}
