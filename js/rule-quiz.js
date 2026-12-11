@@ -206,10 +206,32 @@
             <g data-role="trail-layer"></g>
             <g data-role="reveal-layer" style="display:none;"></g>
 
+            <g data-role="extra-player-d" transform="translate(200,120)" style="display:none;">
+                <circle cx="0" cy="2.2" r="19" fill="rgba(27,39,66,0.12)" />
+                <circle cx="0" cy="0" r="19" fill="#FDFAF6" stroke="#1B2742" stroke-width="2.4" />
+                <text x="0" y="5.6" text-anchor="middle" font-family="'Josefin Sans', sans-serif" font-size="14" font-weight="700" fill="#1B2742">D</text>
+            </g>
+
+            <g data-role="extra-player-o" transform="translate(200,190)" style="display:none;">
+                <circle cx="0" cy="2.2" r="19" fill="rgba(27,39,66,0.14)" />
+                <circle cx="0" cy="0" r="19" fill="#1B2742" stroke="#FDFAF6" stroke-width="2.2" />
+                <text x="0" y="5.6" text-anchor="middle" font-family="'Josefin Sans', sans-serif" font-size="14" font-weight="700" fill="#FDFAF6">O</text>
+            </g>
+
             <g data-role="player-d" transform="translate(200,120)">
+                <g data-role="d-wide-arms" style="display:none;">
+                    <rect data-role="d-arm-l" x="-36" y="-4" width="18" height="8" rx="4" fill="#D63649" stroke="#FDFAF6" stroke-width="1.2" />
+                    <rect data-role="d-arm-r" x="18" y="-4" width="18" height="8" rx="4" fill="#D63649" stroke="#FDFAF6" stroke-width="1.2" />
+                </g>
+                <g data-role="d-kick-leg" style="display:none;">
+                    <rect data-role="d-kick-bar" x="14" y="-4" width="22" height="8" rx="4" fill="#D63649" stroke="#FDFAF6" stroke-width="1.2" />
+                    <circle data-role="d-kick-tip" cx="37" cy="0" r="4.2" fill="#FBBF24" stroke="#1B2742" stroke-width="1" />
+                </g>
                 <circle cx="0" cy="2.2" r="21" fill="rgba(27,39,66,0.13)" />
                 <circle cx="0" cy="0" r="21" fill="#FDFAF6" stroke="#1B2742" stroke-width="2.8" />
-                <path d="M -8 15.2 L 0 21.2 L 8 15.2" fill="none" stroke="#1B2742" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <g data-role="d-facing">
+                    <path d="M -8 15.2 L 0 21.2 L 8 15.2" fill="none" stroke="#1B2742" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
                 <text x="0" y="6.2" text-anchor="middle" font-family="'Josefin Sans', sans-serif" font-size="18" font-weight="700" fill="#1B2742">D</text>
             </g>
 
@@ -323,15 +345,289 @@
         return keyframes[keyframes.length - 1];
     }
 
+    const RIM_2D = { x: 200, y: 42 };
+    const BOARD_LEFT_2D = { x: 178, y: 30 };
+
+    // 3D版と整合させた2Dボード個別の駒配置・モーション・ボール軌道オーバーライド
+    // （共通JSONの座標は変更せず、iOS 3D版への影響ゼロで2D表現を統一）
+    const CASE_2D_OVERRIDES = {
+        // #05: ボール地点にオフェンス1名＋ディフェンス1名を追加
+        "block-offball-space": { extraBallMatchup: true },
+        // #06: ディフェンス両腕広げ表現
+        "block-hip-arm": { defMotion: "wide-arms" },
+        // #13: O1とDの駒・役割入れ替え＋ボール保持オフェンス追加
+        "moving-screen": { swapMainTokens: true, extraBallHandler: true },
+        // #14: ボール保持オフェンス追加＋ディフェンス振り向き
+        "blind-screen": { extraBallHandler: true, defTurnAround: true },
+        // #15: ボール保持オフェンス追加
+        "wide-stance-screen": { extraBallHandler: true },
+        // #22: ボール削除（1対1のシンプル配置）
+        "three-second-one-foot": { hideBall: true },
+        // #23: 3Pライン内側付近にシューター追加＋シュート軌道
+        "three-second-shot-air": { shooterInside3P: { x: 296, y: 136, mode: "shot-to-rim" } },
+        // #24: エンドライン外（y < 18）へオフェンス配置＋重なりマーカー整理
+        "five-second-inbound": { inboundOutside: true },
+        // #25: オフェンス左右ピボット／ボールフェイク動作
+        "five-second-closely-guarded": { offFakePivot: true },
+        // #26: 3Pライン内側付近にシューター追加＋リング跳ね返りORB軌道
+        "shotclock-orb-14": { shooterInside3P: { x: 296, y: 136, mode: "shot-orb" } },
+        // #27: 3Pライン内側付近にシューター追加＋エアボール軌道
+        "shotclock-airball-continue": { shooterInside3P: { x: 296, y: 136, mode: "shot-airball" } },
+        // #29: ディフェンス足出し表現＋足方向へのパス軌道
+        "shotclock-kickball-front": { defMotion: "kick-leg", ballArc: "kick-pass", kickHitT: 0.72 },
+        // #30: ディフェンス足出し表現＋足方向へのパス軌道
+        "shotclock-kickball-back": { defMotion: "kick-leg", ballArc: "kick-pass", kickHitT: 0.74 },
+        // #31: 実際にリング位置を通過する軌道
+        "buzzer-beater-release": { ballArc: "swish", swishReleaseT: 0.25, swishRimT: 0.84 },
+        // #37: 実際にリング位置を通過する軌道
+        "four-point-play": { ballArc: "swish", swishReleaseT: 0.22, swishRimT: 0.82 },
+        // #38: オフェンス・ディフェンスをコート奥側（リング方向）へシフト
+        "ft-airball-violation": { shiftY: -24, ballArc: "ft-airball" },
+        // #41: 実際にリング位置を通過＋ディフェンスをオフェンスから離す
+        "three-point-line-step": { ballArc: "swish", swishReleaseT: 0.2, swishRimT: 0.84, defOffset: { x: 24, y: 14 } },
+        // #42: オフェンス・ディフェンスをコート奥側へシフト＋ディフェンスをさらに離す
+        "three-point-land-inside": { shiftY: -28, defOffset: { x: 0, y: -18 }, ballArc: "swish", swishReleaseT: 0.35, swishRimT: 0.86 },
+        // #44: バックボード左側面（フチ）に当たってコート内へ跳ね返る軌道
+        "backboard-edge-in": { ballArc: "backboard-bounce" }
+    };
+
+    function clamp2D(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+    }
+
+    function smoothstep2D(edge0, edge1, x) {
+        const u = clamp2D((x - edge0) / Math.max(0.0001, edge1 - edge0), 0, 1);
+        return u * u * (3 - 2 * u);
+    }
+
+    function lerpAngleDeg(a, b, t) {
+        let diff = ((b - a + 180) % 360) - 180;
+        if (diff < -180) diff += 360;
+        return a + diff * t;
+    }
+
+    function evaluate2DSim(c, progress) {
+        const ov = (c && c.id && CASE_2D_OVERRIDES[c.id]) || null;
+        const f = sampleCaseFrame(c.keyframes, progress);
+
+        let ox = f.ox;
+        let oy = f.oy;
+        let dx = f.dx;
+        let dy = f.dy;
+        let bx = f.bx;
+        let by = f.by;
+        let ballVisible = !(ov && ov.hideBall);
+        let extraOff = null;
+        let extraDef = null;
+        let ballArcLift = 0;
+        let dFacingDeg = 0; // 0deg = 下向き(+Y)
+        let dFacingVisible = true;
+        let kickDirRad = 0;
+        let kickExt = 0;
+        let wideArmsExt = 0;
+
+        if (ov && typeof ov.shiftY === "number") {
+            oy = clamp2D(oy + ov.shiftY, 22, 236);
+            dy = clamp2D(dy + ov.shiftY, 22, 236);
+        }
+        if (ov && ov.defOffset) {
+            dx = clamp2D(dx + (ov.defOffset.x || 0), 22, 378);
+            dy = clamp2D(dy + (ov.defOffset.y || 0), 22, 236);
+        }
+        if (ov && ov.inboundOutside) {
+            // #24: エンドライン(y=18)の外側インバウンズ位置に配置し、重なりマーカーを整理
+            ox = 200;
+            oy = 11;
+            dx = 200;
+            dy = 56;
+            dFacingVisible = false;
+            bx = 200 + Math.sin(progress * Math.PI * 3) * 9;
+            by = 28;
+        }
+
+        // ディフェンスの基本向き（オフェンス方向）
+        const baseDToODeg = Math.atan2(oy - dy, ox - dx) * (180 / Math.PI) - 90;
+        dFacingDeg = baseDToODeg;
+
+        if (ov && ov.defMotion === "wide-arms") {
+            wideArmsExt = smoothstep2D(0.28, 0.82, progress);
+        }
+
+        if (ov && ov.offFakePivot) {
+            // #25: オフェンスがボール保持のまま左右にピボット＆ボールフェイク
+            const swing = Math.sin(progress * Math.PI * 5);
+            ox = ox + swing * 6.5;
+            const baseRad = Math.atan2(dy - oy, dx - ox);
+            const ballRad = baseRad + swing * 0.85;
+            bx = clamp2D(ox + Math.cos(ballRad) * 34, 14, 386);
+            by = clamp2D(oy + Math.sin(ballRad) * 34, 14, 242);
+            ballArcLift = Math.abs(swing) * 0.14;
+        } else if (ov && ov.ballArc === "kick-pass") {
+            // #29, #30: ディフェンスが横へ足を出し、オフェンスがその足方向へ投げて弾かれる軌道
+            const dToORad = Math.atan2(oy - dy, ox - dx);
+            // ディフェンスから見て横方向（+90度）へ足を出す
+            kickDirRad = dToORad + Math.PI / 2;
+            kickExt = smoothstep2D(0.35, 0.74, progress);
+            const kickTipX = dx + Math.cos(kickDirRad) * 36;
+            const kickTipY = dy + Math.sin(kickDirRad) * 36;
+            const hitT = ov.kickHitT || 0.72;
+            const startX = ox + Math.cos(dToORad + Math.PI) * 14;
+            const startY = oy + Math.sin(dToORad + Math.PI) * 14;
+            if (progress <= hitT) {
+                const u = progress / Math.max(0.001, hitT);
+                bx = lerp(startX, kickTipX, u);
+                by = lerp(startY, kickTipY, u);
+            } else {
+                const u = clamp2D((progress - hitT) / Math.max(0.001, 1 - hitT), 0, 1);
+                const deflX = clamp2D(kickTipX + Math.cos(kickDirRad) * 42 + Math.cos(dToORad) * 26, 16, 384);
+                const deflY = clamp2D(kickTipY + Math.sin(kickDirRad) * 42 + Math.sin(dToORad) * 26, 16, 240);
+                bx = lerp(kickTipX, deflX, u);
+                by = lerp(kickTipY, deflY, u);
+            }
+        } else if (ov && ov.extraBallMatchup) {
+            // #05: ボール地点にオフェンス(O2)＋ディフェンス(D2)を配置
+            extraOff = { x: f.bx, y: f.by };
+            extraDef = { x: f.bx + 30, y: f.by - 34 };
+            bx = f.bx + 24;
+            by = f.by - 14;
+        } else if (ov && ov.extraBallHandler) {
+            // #13, #14, #15: ボール保持オフェンス(O2)を追加
+            extraOff = { x: f.bx, y: f.by };
+            const ang = Math.atan2(oy - f.by, ox - f.bx);
+            bx = clamp2D(f.bx + Math.cos(ang) * 26, 14, 386);
+            by = clamp2D(f.by + Math.sin(ang) * 26, 14, 242);
+            if (ov.defTurnAround) {
+                // #14: 最初はボール保持者側を向き、後半で背後のスクリーナー(O)へ振り向く
+                const startDeg = Math.atan2(extraOff.y - dy, extraOff.x - dx) * (180 / Math.PI) - 90;
+                const endDeg = baseDToODeg;
+                dFacingDeg = lerpAngleDeg(startDeg, endDeg, smoothstep2D(0.48, 0.84, progress));
+            }
+        } else if (ov && ov.shooterInside3P) {
+            // #23, #26, #27: 3Pライン内側付近にシューター(O2)を追加
+            const sh = ov.shooterInside3P;
+            extraOff = { x: sh.x, y: sh.y };
+            const sx = sh.x - 16;
+            const sy = sh.y - 16;
+            if (sh.mode === "shot-to-rim") {
+                const u = clamp2D(progress / 0.88, 0, 1);
+                bx = lerp(sx, RIM_2D.x, u);
+                by = lerp(sy, RIM_2D.y, u);
+                ballArcLift = Math.sin(u * Math.PI) * 0.32;
+            } else if (sh.mode === "shot-orb") {
+                if (progress <= 0.45) {
+                    const u = progress / 0.45;
+                    bx = lerp(sx, RIM_2D.x, u);
+                    by = lerp(sy, RIM_2D.y, u);
+                    ballArcLift = Math.sin(u * Math.PI) * 0.3;
+                } else {
+                    const u = clamp2D((progress - 0.45) / 0.4, 0, 1);
+                    bx = lerp(RIM_2D.x, ox + 16, u);
+                    by = lerp(RIM_2D.y, oy - 12, u);
+                    ballArcLift = Math.sin(u * Math.PI) * 0.16;
+                }
+            } else if (sh.mode === "shot-airball") {
+                const u = clamp2D(progress / 0.85, 0, 1);
+                bx = lerp(sx, ox + 16, u);
+                by = lerp(sy, oy - 12, u);
+                ballArcLift = Math.sin(u * Math.PI) * 0.28;
+            }
+        } else if (ov && ov.ballArc === "swish") {
+            // #31, #37, #41, #42: シューター手元から実際にリング中心を通過してネット下へ抜ける軌道
+            const f0 = sampleCaseFrame(c.keyframes, 0);
+            const sx = f0.ox;
+            const sy = clamp2D(f0.oy + (typeof ov.shiftY === "number" ? ov.shiftY : 0), 22, 236);
+            const relT = ov.swishReleaseT || 0.22;
+            const rimT = ov.swishRimT || 0.84;
+            if (progress <= relT) {
+                bx = sx;
+                by = sy - 16;
+            } else if (progress <= rimT) {
+                const u = (progress - relT) / Math.max(0.001, rimT - relT);
+                bx = lerp(sx, RIM_2D.x, u);
+                by = lerp(sy - 16, RIM_2D.y, u);
+                ballArcLift = Math.sin(u * Math.PI) * 0.36;
+            } else {
+                const u = clamp2D((progress - rimT) / Math.max(0.001, 1 - rimT), 0, 1);
+                bx = RIM_2D.x;
+                by = lerp(RIM_2D.y, RIM_2D.y + 11, u);
+                ballArcLift = -0.06 * u;
+            }
+        } else if (ov && ov.ballArc === "ft-airball") {
+            // #38: フリースローラインからリング手前で落ちるエアボール
+            const u = clamp2D(progress / 0.85, 0, 1);
+            bx = ox;
+            by = lerp(oy - 18, 64, u);
+            ballArcLift = Math.sin(u * Math.PI) * 0.28;
+        } else if (ov && ov.ballArc === "backboard-bounce") {
+            // #44: 左ベースラインからバックボード左側面(178,30)に当たってコート内へ跳ね返る軌道
+            const f0 = sampleCaseFrame(c.keyframes, 0);
+            const sx = f0.ox + 16;
+            const sy = f0.oy - 4;
+            const endX = 148;
+            const endY = 82;
+            if (progress <= 0.55) {
+                const u = progress / 0.55;
+                bx = lerp(sx, BOARD_LEFT_2D.x, u);
+                by = lerp(sy, BOARD_LEFT_2D.y, u);
+                ballArcLift = Math.sin(u * Math.PI) * 0.26;
+            } else {
+                const u = clamp2D((progress - 0.55) / 0.45, 0, 1);
+                bx = lerp(BOARD_LEFT_2D.x, endX, u);
+                by = lerp(BOARD_LEFT_2D.y, endY, u);
+                ballArcLift = Math.sin(u * Math.PI) * 0.14;
+            }
+        } else if (ballVisible && !(ov && ov.inboundOutside)) {
+            // 既存のクリアランス補正
+            const vx = bx - ox;
+            const vy = by - oy;
+            const dist = Math.hypot(vx, vy);
+            const minClearance = 35.5;
+            const blendEnd = 42;
+            if (dist < blendEnd) {
+                const ux = dist > 0.1 ? vx / dist : 0.8;
+                const uy = dist > 0.1 ? vy / dist : -0.6;
+                const targetDist = dist < 24
+                    ? minClearance
+                    : lerp(minClearance, dist, (dist - 24) / (blendEnd - 24));
+                bx = clamp2D(ox + ux * targetDist, 14, 386);
+                by = clamp2D(oy + uy * targetDist, 14, 242);
+            }
+        }
+
+        return {
+            f, ov, ox, oy, dx, dy, bx, by, ballVisible, ballArcLift,
+            extraOff, extraDef, dFacingDeg, dFacingVisible,
+            kickDirRad, kickExt, wideArmsExt
+        };
+    }
+
     function buildTrailSvg(c) {
         const kfs = c.keyframes || [];
         if (kfs.length < 2) return "";
-        const oPts = kfs.map(k => `${k.ox},${k.oy}`).join(" L ");
+        const ov = (c && c.id && CASE_2D_OVERRIDES[c.id]) || null;
+        const shiftY = ov && typeof ov.shiftY === "number" ? ov.shiftY : 0;
+        const defOffX = ov && ov.defOffset ? (ov.defOffset.x || 0) : 0;
+        const defOffY = ov && ov.defOffset ? (ov.defOffset.y || 0) : 0;
+
+        const oPts = kfs.map(k => `${k.ox},${clamp2D(k.oy + shiftY, 22, 236)}`).join(" L ");
         const dMoved = kfs.some(k => k.dx !== kfs[0].dx || k.dy !== kfs[0].dy);
-        const dPts = kfs.map(k => `${k.dx},${k.dy}`).join(" L ");
-        let html = `<path d="M ${oPts}" fill="none" stroke="rgba(27,39,66,0.22)" stroke-width="1.8" stroke-dasharray="4 4" stroke-linecap="round" />`;
-        if (dMoved) {
+        const dPts = kfs.map(k => `${clamp2D(k.dx + defOffX, 22, 378)},${clamp2D(k.dy + shiftY + defOffY, 22, 236)}`).join(" L ");
+
+        let html = "";
+        if (!(ov && ov.inboundOutside)) {
+            html += `<path d="M ${oPts}" fill="none" stroke="rgba(27,39,66,0.22)" stroke-width="1.8" stroke-dasharray="4 4" stroke-linecap="round" />`;
+        }
+        if (dMoved && !(ov && ov.inboundOutside)) {
             html += `<path d="M ${dPts}" fill="none" stroke="rgba(114,128,153,0.34)" stroke-width="1.6" stroke-dasharray="3 4" stroke-linecap="round" />`;
+        }
+        // 2D平面図ではシュート・パス・反射方向が見やすいようカスタムボール軌道の点線を残す
+        if (ov && (ov.ballArc || ov.shooterInside3P)) {
+            const bPts = [];
+            for (let i = 0; i <= 16; i++) {
+                const s = evaluate2DSim(c, i / 16);
+                bPts.push(`${s.bx.toFixed(1)},${s.by.toFixed(1)}`);
+            }
+            html += `<path d="M ${bPts.join(" L ")}" fill="none" stroke="rgba(204,105,50,0.42)" stroke-width="1.8" stroke-dasharray="4 4" stroke-linecap="round" />`;
         }
         return html;
     }
@@ -350,6 +646,15 @@
                 oBody: q("o-body"),
                 oShadow: q("o-shadow"),
                 playerD: q("player-d"),
+                dFacing: q("d-facing"),
+                dWideArms: q("d-wide-arms"),
+                dArmL: q("d-arm-l"),
+                dArmR: q("d-arm-r"),
+                dKickLeg: q("d-kick-leg"),
+                dKickBar: q("d-kick-bar"),
+                dKickTip: q("d-kick-tip"),
+                extraPlayerO: q("extra-player-o"),
+                extraPlayerD: q("extra-player-d"),
                 ballGroup: q("ball-group"),
                 ballBody: q("ball-body"),
                 ballShadow: q("ball-shadow"),
@@ -383,30 +688,75 @@
         renderProgress(progress) {
             const c = this.currentCase;
             if (!c) return;
-            const f = sampleCaseFrame(c.keyframes, progress);
+            const sim = evaluate2DSim(c, progress);
+            const { f, ov, ox, oy, dx, dy, bx, by, ballVisible, ballArcLift, extraOff, extraDef, dFacingDeg, dFacingVisible, kickDirRad, kickExt, wideArmsExt } = sim;
 
-            this.els.playerO.setAttribute("transform", `translate(${f.ox.toFixed(1)}, ${f.oy.toFixed(1)})`);
-            this.els.playerD.setAttribute("transform", `translate(${f.dx.toFixed(1)}, ${f.dy.toFixed(1)})`);
+            // #13: 動き・軌道はそのままに O1 と D の駒・役割を入れ替えて描画
+            const swap = Boolean(ov && ov.swapMainTokens);
+            const posO = swap ? { x: dx, y: dy } : { x: ox, y: oy };
+            const posD = swap ? { x: ox, y: oy } : { x: dx, y: dy };
 
-            let bx = f.bx;
-            let by = f.by;
-            const vx = bx - f.ox;
-            const vy = by - f.oy;
-            const dist = Math.hypot(vx, vy);
-            const minClearance = 35.5;
-            const blendEnd = 42;
-            if (dist < blendEnd) {
-                const ux = dist > 0.1 ? vx / dist : 0.8;
-                const uy = dist > 0.1 ? vy / dist : -0.6;
-                const targetDist = dist < 24
-                    ? minClearance
-                    : lerp(minClearance, dist, (dist - 24) / (blendEnd - 24));
-                bx = Math.max(14, Math.min(386, f.ox + ux * targetDist));
-                by = Math.max(14, Math.min(242, f.oy + uy * targetDist));
+            this.els.playerO.setAttribute("transform", `translate(${posO.x.toFixed(1)}, ${posO.y.toFixed(1)})`);
+            this.els.playerD.setAttribute("transform", `translate(${posD.x.toFixed(1)}, ${posD.y.toFixed(1)})`);
+
+            if (this.els.dFacing) {
+                this.els.dFacing.style.display = dFacingVisible ? "block" : "none";
+                this.els.dFacing.setAttribute("transform", `rotate(${dFacingDeg.toFixed(1)})`);
             }
-            this.els.ballGroup.setAttribute("transform", `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`);
 
-            if (f.airborne) {
+            // #06: ディフェンス両腕広げ（2D表現）
+            if (this.els.dWideArms) {
+                if (wideArmsExt > 0.02) {
+                    const w = 10 + wideArmsExt * 14;
+                    this.els.dWideArms.style.display = "block";
+                    this.els.dArmL.setAttribute("x", (-18 - w).toFixed(1));
+                    this.els.dArmL.setAttribute("width", w.toFixed(1));
+                    this.els.dArmR.setAttribute("x", "18");
+                    this.els.dArmR.setAttribute("width", w.toFixed(1));
+                } else {
+                    this.els.dWideArms.style.display = "none";
+                }
+            }
+
+            // #29, #30: ディフェンス足出し（2D表現）
+            if (this.els.dKickLeg) {
+                if (kickExt > 0.02) {
+                    const deg = kickDirRad * (180 / Math.PI);
+                    const len = 10 + kickExt * 18;
+                    this.els.dKickLeg.style.display = "block";
+                    this.els.dKickLeg.setAttribute("transform", `rotate(${deg.toFixed(1)})`);
+                    this.els.dKickBar.setAttribute("width", len.toFixed(1));
+                    this.els.dKickTip.setAttribute("cx", (14 + len + 2).toFixed(1));
+                } else {
+                    this.els.dKickLeg.style.display = "none";
+                }
+            }
+
+            // 追加オフェンス・ディフェンス駒（#05, #13, #14, #15, #23, #26, #27）
+            if (this.els.extraPlayerO) {
+                if (extraOff) {
+                    this.els.extraPlayerO.style.display = "block";
+                    this.els.extraPlayerO.setAttribute("transform", `translate(${extraOff.x.toFixed(1)}, ${extraOff.y.toFixed(1)})`);
+                } else {
+                    this.els.extraPlayerO.style.display = "none";
+                }
+            }
+            if (this.els.extraPlayerD) {
+                if (extraDef) {
+                    this.els.extraPlayerD.style.display = "block";
+                    this.els.extraPlayerD.setAttribute("transform", `translate(${extraDef.x.toFixed(1)}, ${extraDef.y.toFixed(1)})`);
+                } else {
+                    this.els.extraPlayerD.style.display = "none";
+                }
+            }
+
+            // ボール描画（#22 は完全非表示）
+            this.els.ballGroup.style.display = ballVisible ? "block" : "none";
+            if (ballVisible) {
+                this.els.ballGroup.setAttribute("transform", `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`);
+            }
+
+            if (f.airborne && !swap) {
                 this.els.oBody.setAttribute("transform", "scale(1.12)");
                 this.els.oShadow.setAttribute("r", "24.5");
                 this.els.oShadow.setAttribute("cy", "5");
@@ -420,9 +770,10 @@
 
             const contactT = c.contact ? c.contact.t : 0.85;
             const isMoving = progress > 0.02 && progress < contactT;
-            const bScale = f.airborne
+            const baseScale = f.airborne
                 ? 1.12
                 : (isMoving ? 1 + Math.abs(Math.sin(progress * Math.PI * 6)) * 0.14 : 1);
+            const bScale = Math.max(0.88, baseScale + ballArcLift);
             this.els.ballBody.setAttribute("transform", `scale(${bScale.toFixed(3)})`);
 
             if (c.contact && progress >= c.contact.t) {

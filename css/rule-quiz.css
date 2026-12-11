@@ -593,19 +593,20 @@ body.french-casual-theme #home-rule-teaser .rt-head .section-title::before {
 .rm-legend {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    font-size: 11px;
-    color: var(--fc-ink-muted, #728099);
-    background: rgba(253, 250, 246, 0.92);
-    border: 1px solid var(--fc-border, #E5DED6);
-    padding: 3px 10px;
+    gap: 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--fc-ink, #151F33);
+    background: rgba(253, 250, 246, 0.96);
+    border: 1px solid var(--fc-border, #D6CCC2);
+    padding: 5px 12px;
     border-radius: 999px;
 }
 
 .rm-legend-item {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
 }
 
 .rm-dot-o,
@@ -613,11 +614,11 @@ body.french-casual-theme #home-rule-teaser .rt-head .section-title::before {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 15px;
-    height: 15px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     font-family: var(--fc-font-en-ui, 'Josefin Sans', sans-serif);
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 700;
     line-height: 1;
     font-style: normal;
