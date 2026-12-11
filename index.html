@@ -83,7 +83,7 @@
     <!-- 動画シアター専用CSS -->
     <link rel="stylesheet" href="css/video-theater.css?v=202612101705">
     <!-- 今日のバスケ1分ルール専用CSS -->
-    <link rel="stylesheet" href="css/rule-quiz.css?v=202612101705">
+    <link rel="stylesheet" href="css/rule-quiz.css?v=202612110953">
     <!-- ダークモード専用CSS (html[data-theme="dark"] 時のみ適用) -->
     <link rel="stylesheet" href="css/dark-mode.css?v=202612110812">
     <!-- モバイルUX・レイアウト調整CSS -->
@@ -394,12 +394,12 @@
 
             <!-- 今日のバスケ1分ルール（省スペース・ティーザー2.5D） -->
             <section id="home-rule-teaser" class="card-section home-rule-teaser" aria-label="今日のバスケ1分ルール" hidden>
-                    <div class="rt-head">
+                    <div class="rt-head rt-head--v2">
                         <div class="rt-head-left">
                             <span class="french-kicker">Daily Rule · 3 Picks</span>
                             <div class="rt-title-row">
                                 <h2 class="section-title">今日のバスケ1分ルール</h2>
-                                <span class="rt-daily-sub">毎日ランダムに<br class="rt-daily-sub-br">出題</span>
+                                <span class="rt-daily-sub">毎日ランダム<span class="rt-daily-sub-ni">に</span>出題</span>
                                 <button type="button" id="rq-rt-rewards-info-btn" class="rt-rewards-info-btn">
                                     <span class="rt-rewards-icon" aria-hidden="true">🎁</span>
                                     <span class="rt-rewards-label">全問クリアの特典</span>
@@ -408,13 +408,17 @@
                             </div>
                         </div>
                         <div class="rt-head-right">
-                            <button type="button" id="rq-rt-master-btn" class="rt-master-badge-btn" hidden>
-                                <span aria-hidden="true">👑</span>
-                                <span>RULE MASTER</span>
-                            </button>
-                            <span id="rq-rt-cat-pill" class="rt-cat-pill">読込中</span>
-                            <div id="rq-rt-daily-tabs" class="rt-daily-tabs" role="tablist" aria-label="今日の3問"></div>
-                            <span id="rq-rt-total-progress" class="rt-total-progress">45問中 0問正解</span>
+                            <div class="rt-meta-left">
+                                <button type="button" id="rq-rt-master-btn" class="rt-master-badge-btn" hidden>
+                                    <span aria-hidden="true">👑</span>
+                                    <span>RULE MASTER</span>
+                                </button>
+                                <span id="rq-rt-cat-pill" class="rt-cat-pill">読込中</span>
+                            </div>
+                            <div class="rt-controls-left">
+                                <div id="rq-rt-daily-tabs" class="rt-daily-tabs" role="tablist" aria-label="今日の3問"></div>
+                                <span id="rq-rt-total-progress" class="rt-total-progress">45問中 0問正解</span>
+                            </div>
                         </div>
                     </div>
 
