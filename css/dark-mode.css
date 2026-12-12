@@ -128,9 +128,9 @@ html[data-theme="dark"][data-dark-variant="carbon"] {
     --fc-accent: #FB7185;
     --fc-accent-soft: rgba(251, 113, 133, 0.15);
     --fc-accent-border: rgba(251, 113, 133, 0.38);
-    --fc-sage: #34D399;
-    --fc-sage-soft: rgba(52, 211, 153, 0.14);
-    --fc-sage-border: rgba(52, 211, 153, 0.36);
+    --fc-sage: #5FA68E;
+    --fc-sage-soft: rgba(95, 166, 142, 0.14);
+    --fc-sage-border: rgba(95, 166, 142, 0.34);
     --fc-shadow-card: 0 4px 18px rgba(var(--dm-shadow-rgb), 0.45);
     --fc-shadow-hover: 0 10px 28px rgba(var(--dm-shadow-rgb), 0.60);
     --fc-stripe-horiz: repeating-linear-gradient(-45deg,
@@ -151,7 +151,7 @@ html[data-theme="dark"][data-dark-variant="carbon"] {
     --primary: var(--accent-primary);
     --primary-light: #B1BAC4;
     --accent: #FB7185;
-    --accent-green: #34D399;
+    --accent-green: #5FA68E;
     --accent-amber: #FBBF24;
     --text-main: var(--text-primary);
     --shadow-sm: 0 2px 6px rgba(var(--dm-shadow-rgb), 0.34);
@@ -215,8 +215,8 @@ html[data-theme="dark"][data-dark-variant="navy"] {
     --fc-primary-border: rgba(96, 165, 250, 0.34);
     --fc-accent-soft: rgba(251, 113, 133, 0.16);
     --fc-accent-border: rgba(251, 113, 133, 0.40);
-    --fc-sage-soft: rgba(52, 211, 153, 0.15);
-    --fc-sage-border: rgba(52, 211, 153, 0.38);
+    --fc-sage-soft: rgba(95, 166, 142, 0.15);
+    --fc-sage-border: rgba(95, 166, 142, 0.36);
     --fc-shadow-card: 0 4px 18px rgba(2, 6, 23, 0.42);
     --fc-shadow-hover: 0 10px 28px rgba(2, 6, 23, 0.56);
     --primary-light: #93C5FD;
@@ -1055,7 +1055,7 @@ html[data-theme="dark"] .best5-date-picker {
 html[data-theme="dark"] .best5-date-picker-label {
     background: linear-gradient(135deg, var(--dm-bg-tint) 0%, var(--dm-amber-soft) 100%);
     border-right: 1px solid var(--dm-amber-border);
-    color: #F0B96B;
+    color: white;
 }
 html[data-theme="dark"] .best5-date-select-wrap {
     background: var(--dm-bg-card);
@@ -1429,6 +1429,10 @@ html[data-theme="dark"] body.french-casual-theme #tab-home .leaders-top5-card.is
 html[data-theme="dark"] body.french-casual-theme #tab-home .leader-mvp-badge.is-wimpact {
     background: var(--dm-primary-bg);
 }
+html[data-theme="dark"] body.french-casual-theme #tab-home .leader-mvp-badge.is-rookie {
+    background: #3A7562;
+    color: #FFFFFF;
+}
 html[data-theme="dark"] body.french-casual-theme #tab-home .home-top5-more-btn:hover {
     background: var(--dm-primary-bg);
 }
@@ -1436,7 +1440,9 @@ html[data-theme="dark"] body.french-casual-theme .best5-date-picker {
     background: var(--dm-bg-card);
 }
 html[data-theme="dark"] body.french-casual-theme .best5-date-picker-label {
-    background: var(--dm-primary-bg);
+    background: linear-gradient(135deg, var(--dm-bg-tint) 0%, var(--dm-amber-soft) 100%);
+    border-right: 1px solid var(--dm-amber-border);
+    color: white;
 }
 html[data-theme="dark"] body.french-casual-theme #fanzone-best5-grid .best5-card {
     background: var(--dm-bg-card);

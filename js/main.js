@@ -3479,8 +3479,8 @@ function renderKpiSummaryBar() {
                     val: wiStr,
                     unit: 'WIA+',
                     primary: wiStr,
-                    secondary: `${bs.avgPts.toFixed(1)} PPG / 計${bs.totPts}点`,
-                    heroSub: `ベンチ ${bs.avgPts.toFixed(1)} PPG・計${bs.totPts}点 (${bs.benchGames}試合)`
+                    secondary: '',
+                    heroSub: ''
                 };
             }
         },
@@ -8473,7 +8473,6 @@ function renderSixthManSection() {
                         </div>
                         <div class="home-top5-val">
                             <div class="home-top5-primary">${item.avgWImpact.toFixed(1)} WIA+</div>
-                            <div class="home-top5-secondary">${item.avgPts.toFixed(1)} PPG / 計${item.totPts}点</div>
                         </div>
                     </div>
                 `;
