@@ -219,6 +219,11 @@ body.french-casual-theme .header-font-lang-row .font-size-toggle .toggle-label {
         display: none;
     }
 
+    /* Web版スマホのみ: 本日誕生日の選手カードから日付部分（例: 12/12）を除外 */
+    body.french-casual-theme:not(.capacitor-ios-app) .bday-status-badge.is-today .bday-today-date {
+        display: none;
+    }
+
     /* スマホのメニュー内ボタンは左揃えで他項目と統一 */
     .nav-accordion-extras .nav-extra-admin-msg {
         justify-content: flex-start;

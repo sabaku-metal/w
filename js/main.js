@@ -969,7 +969,7 @@ function renderBirthdayChipsHtml(items, extraSet, opts = {}) {
             ? '<span class="bday-today-mini-ribbon notranslate" translate="no">Happy Birthday</span>'
             : '';
         const statusText = item.isToday
-            ? `${isCompact ? '★ ' : ''}${item.dateLabel} TODAY`
+            ? `${isCompact ? '★ ' : ''}<span class="bday-today-date">${item.dateLabel} </span>TODAY`
             : `${item.dateLabel}<span class="bday-status-sub"> (${item.statusLabel})</span>`;
         return `
             <button type="button" class="bday-chip ${item.isToday ? 'is-today' : ''}${extraCls}" data-bday-player="${escapeHtmlStr(p['選手名'])}" title="${escapeHtmlStr(p['選手名'])} (${escapeHtmlStr(p['チーム名'])}) の個人詳細を見る">
@@ -1037,7 +1037,7 @@ function openBirthdayListModal(items) {
                 ? 'bday-status-badge is-today'
                 : (item.diffDays > 0 ? 'bday-status-badge is-upcoming' : 'bday-status-badge is-recent');
             const statusText = item.isToday
-                ? `★ ${item.dateLabel} TODAY`
+                ? `★ <span class="bday-today-date">${item.dateLabel} </span>TODAY`
                 : `${item.dateLabel} (${item.statusLabel})`;
             return `
                 <button type="button" class="bday-modal-card${item.isToday ? ' is-today' : ''}" data-bday-player="${escapeHtmlStr(p['選手名'])}">
