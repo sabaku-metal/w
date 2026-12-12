@@ -692,17 +692,41 @@
         }
 
         const embedBase = v.embed_url || `https://www.youtube.com/embed/${encodeURIComponent(v.video_id)}`;
-        iframe.src = `${embedBase}?autoplay=1&rel=0&cc_load_policy=0&hl=ja`;
+        iframe.src = `${embedBase}?autoplay=1&rel=0&cc_load_policy=0&hl=ja&enablejsapi=1`;
         modal.hidden = false;
         document.body.classList.add('vt-modal-open');
+    }
+
+    function sendIframePauseCommand(iframe) {
+        if (!iframe || !iframe.contentWindow) return;
+        try {
+            iframe.contentWindow.postMessage(
+                JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }),
+                '*'
+            );
+        } catch (_) {}
     }
 
     function closeVideoModal() {
         const modal = document.getElementById('vt-player-modal');
         const iframe = document.getElementById('vt-modal-iframe');
-        if (iframe) iframe.src = '';
+        if (iframe) {
+            sendIframePauseCommand(iframe);
+            iframe.src = '';
+        }
         if (modal) modal.hidden = true;
         document.body.classList.remove('vt-modal-open');
+    }
+
+    function stopActiveVideoPlayback() {
+        const modal = document.getElementById('vt-player-modal');
+        const iframe = document.getElementById('vt-modal-iframe');
+        if (modal && !modal.hidden) {
+            closeVideoModal();
+        } else if (iframe && iframe.getAttribute('src')) {
+            sendIframePauseCommand(iframe);
+            iframe.src = '';
+        }
     }
 
     function navigateToPlayerProfile(playerName) {
@@ -1297,8 +1321,24 @@
         },
         reloadAll,
         renderHome: renderHomeFromState,
+        stopPlayback: stopActiveVideoPlayback,
         formatViews
     };
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopActiveVideoPlayback();
+    });
+    window.addEventListener('wleague:appStateChange', (ev) => {
+        if (ev && ev.detail && ev.detail.isActive === false) {
+            stopActiveVideoPlayback();
+        }
+    });
+    window.addEventListener('wleague:tabChange', () => {
+        stopActiveVideoPlayback();
+    });
+    window.addEventListener('pagehide', () => {
+        stopActiveVideoPlayback();
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
         bindEvents();

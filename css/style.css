@@ -12888,3 +12888,36 @@ body.french-casual-theme.font-size-large #home-birthday-banner.bday-ticker-bar .
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================================
+   パフォーマンス最適化（省電力・メモリ削減・描画軽量化）
+   ========================================================================= */
+
+/* バックグラウンド／非表示時はすべてのCSSアニメーションを一時停止しCPU/GPU稼働をゼロ化 */
+html.is-app-background *,
+html.is-app-background *::before,
+html.is-app-background *::after {
+    animation-play-state: paused !important;
+}
+
+/* 長大リスト・カード群の画面外レイアウト＆ペイント計算をスキップ */
+.vt-card,
+.career-club-tier-card,
+.hot-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 180px;
+}
+
+#fanzone-schedule-table tbody tr,
+#highlights-ranking-table tbody tr,
+#league-ranking-table tbody tr {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
+}
+
+.sched-load-more-btn {
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}

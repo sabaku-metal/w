@@ -1139,6 +1139,7 @@ function renderHomeBirthdayBanner() {
     };
 
     let currentIdx = 0;
+    let tickerTimeoutId = null;
     const mountItem = (idx) => {
         if (!stage) return;
         const item = tickerItems[idx];
@@ -1147,6 +1148,55 @@ function renderHomeBirthdayBanner() {
         if (!chip) return;
         stage.innerHTML = '';
         stage.appendChild(chip);
+    };
+
+    const stopBirthdayTicker = () => {
+        if (BIRTHDAY_TICKER_TIMER) {
+            clearInterval(BIRTHDAY_TICKER_TIMER);
+            BIRTHDAY_TICKER_TIMER = null;
+        }
+        if (tickerTimeoutId) {
+            clearTimeout(tickerTimeoutId);
+            tickerTimeoutId = null;
+        }
+    };
+
+    const startBirthdayTicker = () => {
+        if (tickerItems.length <= 1 || !stage || !stage.isConnected) return;
+        if (document.hidden || APP_STATE.isBackground || APP_STATE.activeTab !== 'tab-home') return;
+        if (BIRTHDAY_TICKER_TIMER) return;
+
+        BIRTHDAY_TICKER_TIMER = setInterval(() => {
+            if (BIRTHDAY_TICKER_PAUSED || document.hidden || APP_STATE.isBackground || APP_STATE.activeTab !== 'tab-home' || !stage.isConnected) {
+                if (document.hidden || APP_STATE.isBackground || APP_STATE.activeTab !== 'tab-home' || !stage.isConnected) {
+                    stopBirthdayTicker();
+                }
+                return;
+            }
+            const currentEl = stage.querySelector('.bday-ticker-item');
+            if (currentEl) {
+                currentEl.classList.remove('is-entering');
+                currentEl.classList.add('is-leaving');
+            }
+            if (tickerTimeoutId) clearTimeout(tickerTimeoutId);
+            tickerTimeoutId = setTimeout(() => {
+                tickerTimeoutId = null;
+                if (!stage.isConnected || document.hidden || APP_STATE.isBackground) return;
+                currentIdx = (currentIdx + 1) % tickerItems.length;
+                mountItem(currentIdx);
+            }, 760);
+        }, 5200);
+    };
+
+    window.__wleagueBirthdayTickerControl = {
+        stop: stopBirthdayTicker,
+        sync: () => {
+            if (document.hidden || APP_STATE.isBackground || APP_STATE.activeTab !== 'tab-home') {
+                stopBirthdayTicker();
+            } else {
+                startBirthdayTicker();
+            }
+        }
     };
 
     mountItem(0);
@@ -1159,20 +1209,7 @@ function renderHomeBirthdayBanner() {
             banner.addEventListener('focusin', () => { BIRTHDAY_TICKER_PAUSED = true; });
             banner.addEventListener('focusout', () => { BIRTHDAY_TICKER_PAUSED = false; });
         }
-
-        BIRTHDAY_TICKER_TIMER = setInterval(() => {
-            if (BIRTHDAY_TICKER_PAUSED || document.hidden || !stage.isConnected) return;
-            const currentEl = stage.querySelector('.bday-ticker-item');
-            if (currentEl) {
-                currentEl.classList.remove('is-entering');
-                currentEl.classList.add('is-leaving');
-            }
-            setTimeout(() => {
-                if (!stage.isConnected) return;
-                currentIdx = (currentIdx + 1) % tickerItems.length;
-                mountItem(currentIdx);
-            }, 760);
-        }, 5200);
+        startBirthdayTicker();
     }
 
     const openModalBtn = document.getElementById('bday-open-modal-btn');
@@ -2025,18 +2062,27 @@ function bindGlobalEvents() {
     const noticeModal = document.getElementById('notice-modal');
     const closeNoticeBtn = document.getElementById('close-notice-btn');
 
-    // ページトップへ戻るボタン
+    // ページトップへ戻るボタン（rAFスロットリングでスクロール負荷を最小化）
     const backToTopBtn = document.getElementById('back-to-top-btn');
     if (backToTopBtn) {
-        const toggleBackToTop = () => {
-            if (window.scrollY > 250) {
-                backToTopBtn.classList.add('visible');
-            } else {
-                backToTopBtn.classList.remove('visible');
+        let bttTicking = false;
+        let bttVisible = false;
+        const updateBackToTop = () => {
+            bttTicking = false;
+            const shouldShow = (window.scrollY || 0) > 250;
+            if (shouldShow !== bttVisible) {
+                bttVisible = shouldShow;
+                backToTopBtn.classList.toggle('visible', shouldShow);
             }
         };
-        window.addEventListener('scroll', toggleBackToTop, { passive: true });
-        toggleBackToTop();
+        const scheduleBackToTop = () => {
+            if (!bttTicking) {
+                bttTicking = true;
+                window.requestAnimationFrame(updateBackToTop);
+            }
+        };
+        window.addEventListener('scroll', scheduleBackToTop, { passive: true });
+        updateBackToTop();
 
         backToTopBtn.addEventListener('click', () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2086,7 +2132,7 @@ function bindGlobalEvents() {
             if (window.innerWidth <= 960) {
                 appHeader.classList.remove('is-header-hidden');
             }
-        });
+        }, { passive: true });
     }
 
     // ウィンドウリサイズ・画面回転時にアクティブタブ内の全Plotlyグラフとテーブルスクロール表示を再計算
@@ -2096,8 +2142,23 @@ function bindGlobalEvents() {
         resizeTimer = setTimeout(() => {
             resizeActiveTabPlots();
             scheduleTableScrollHintsUpdate();
-        }, 100);
+        }, 120);
+    }, { passive: true });
+
+    // グローバル バックグラウンド／フォアグラウンド監視（Web版・iOSアプリ版共通）
+    const applyAppBackgroundState = (isBg) => {
+        APP_STATE.isBackground = Boolean(isBg);
+        document.documentElement.classList.toggle('is-app-background', APP_STATE.isBackground);
+        if (window.__wleagueBirthdayTickerControl) {
+            window.__wleagueBirthdayTickerControl.sync();
+        }
+    };
+    document.addEventListener('visibilitychange', () => applyAppBackgroundState(document.hidden));
+    window.addEventListener('wleague:appStateChange', (ev) => {
+        const isActive = ev && ev.detail ? Boolean(ev.detail.isActive) : !document.hidden;
+        applyAppBackgroundState(!isActive);
     });
+    window.addEventListener('pagehide', () => applyAppBackgroundState(true));
 
     const openGlossaryModal = () => {
         if (!glossaryModal) return;
@@ -2543,8 +2604,18 @@ function switchTab(tabId) {
         panel.classList.toggle('active', panel.id === tabId);
     });
 
+    // 遅延描画: まだ最新データで描画されていないタブのみオンデマンド描画
+    renderTabIfDirty(tabId);
+
     updateBreadcrumb();
     syncUrlQuery();
+
+    if (window.__wleagueBirthdayTickerControl) {
+        window.__wleagueBirthdayTickerControl.sync();
+    }
+    try {
+        window.dispatchEvent(new CustomEvent('wleague:tabChange', { detail: { tabId } }));
+    } catch (_) {}
 
     if (typeof window.trackGaEvent === 'function') {
         window.trackGaEvent('tab_view', {
@@ -2692,8 +2763,13 @@ function initTableScrollHints() {
         wrapper.appendChild(hint);
         wrapper.appendChild(inner);
 
+        let scrollRaf = 0;
         container.addEventListener('scroll', () => {
-            updateSingleTableScrollHint(container);
+            if (scrollRaf) return;
+            scrollRaf = requestAnimationFrame(() => {
+                scrollRaf = 0;
+                updateSingleTableScrollHint(container);
+            });
         }, { passive: true });
     });
 
@@ -2719,6 +2795,7 @@ function jumpToPlayerDetail(playerName) {
     const sel = document.getElementById('detail-player-select');
     if (sel) sel.value = playerName;
     renderTab2PlayerDetail();
+    _dirtyTabs.delete('tab-player');
     switchTab('tab-player');
     if (typeof window.trackGaEvent === 'function' && playerName) {
         const pObj = APP_STATE.players.find(p => p['選手名'] === playerName);
@@ -3212,22 +3289,57 @@ function getStatVal(player, key, modeOverride = null) {
 }
 
 // -------------------------------------------------------------------------
-// 5. 全体描画 (KPIバー + 各タブ更新)
+// 5. 全体描画 (遅延タブ描画 / Lazy Tab Rendering)
+// 起動時・データ更新時は現在アクティブなタブのみ即時描画し、
+// 非表示タブはユーザーが切り替えたタイミングで初回描画することで初期CPU/メモリ負荷を大幅削減
 // -------------------------------------------------------------------------
+const ALL_LAZY_TABS = [
+    'tab-home',
+    'tab-highlights',
+    'tab-fanzone',
+    'tab-player',
+    'tab-club',
+    'tab-compare',
+    'tab-nba',
+    'tab-pbp',
+    'tab-links'
+];
+const _dirtyTabs = new Set(ALL_LAZY_TABS);
+
+function renderTabIfDirty(tabId) {
+    if (!tabId || !_dirtyTabs.has(tabId)) return;
+    _dirtyTabs.delete(tabId);
+
+    if (tabId === 'tab-home') {
+        renderHomeMatchupsBanner();
+        renderHomeBirthdayBanner();
+        renderHomeMilestoneBanner();
+        renderKpiSummaryBar();
+    } else if (tabId === 'tab-highlights') {
+        renderHighlightsPlayerRankingTable();
+        renderTab3TeamTrends();
+    } else if (tabId === 'tab-fanzone') {
+        renderFanZoneTab();
+    } else if (tabId === 'tab-player') {
+        renderTab2PlayerDetail();
+    } else if (tabId === 'tab-club') {
+        renderCareerClubRoster();
+    } else if (tabId === 'tab-compare') {
+        renderPlayerCheckboxList();
+        updateTab1();
+    } else if (tabId === 'tab-nba') {
+        renderNbaTab();
+    } else if (tabId === 'tab-pbp') {
+        renderPbpTeamLauncher();
+    } else if (tabId === 'tab-links') {
+        injectOfficialLinksTeamLogos();
+    }
+}
+
 function renderAll() {
-    renderHomeMatchupsBanner();
-    injectOfficialLinksTeamLogos();
-    renderHomeBirthdayBanner();
-    renderHomeMilestoneBanner();
-    renderKpiSummaryBar();
-    renderPlayerCheckboxList();
-    updateTab1();
-    renderHighlightsPlayerRankingTable();
-    renderTab2PlayerDetail();
-    renderTab3TeamTrends();
-    renderNbaTab();
-    renderFanZoneTab();
-    renderPbpTeamLauncher();
+    ALL_LAZY_TABS.forEach(t => _dirtyTabs.add(t));
+    const currentTab = APP_STATE.activeTab || 'tab-home';
+    renderTabIfDirty(currentTab);
     updateBreadcrumb();
     scheduleTableScrollHintsUpdate();
 }
@@ -4064,7 +4176,29 @@ function formatWImpactTableCell(p, isHighlight) {
 
 function renderLeagueRankingTable() {
     const tbody = document.querySelector('#league-ranking-table tbody');
+    if (!tbody) return;
     tbody.innerHTML = '';
+
+    if (!tbody.dataset.delegated) {
+        tbody.dataset.delegated = '1';
+        tbody.addEventListener('change', (e) => {
+            const cb = e.target.closest('.rank-cb');
+            if (!cb) return;
+            const name = cb.value;
+            if (cb.checked) {
+                if (!APP_STATE.selectedPlayers.includes(name)) APP_STATE.selectedPlayers.push(name);
+            } else {
+                APP_STATE.selectedPlayers = APP_STATE.selectedPlayers.filter(n => n !== name);
+            }
+            renderPlayerCheckboxList();
+            updateTab1();
+        });
+        tbody.addEventListener('click', (e) => {
+            const link = e.target.closest('.player-link');
+            if (!link) return;
+            jumpToPlayerDetail(link.dataset.player);
+        });
+    }
 
     const sortKey = APP_STATE.rankingSortKey || 'W_IMPACT';
     const asc = APP_STATE.rankingSortAsc;
@@ -4083,6 +4217,7 @@ function renderLeagueRankingTable() {
     filtered.sort((a, b) => compareRankingPlayers(a, b, sortKey, asc));
 
     const digits = APP_STATE.statMode === 'total' ? 0 : 1;
+    const frag = document.createDocumentFragment();
 
     filtered.forEach((p, idx) => {
         const isSelected = APP_STATE.selectedPlayers.includes(p['選手名']);
@@ -4124,29 +4259,24 @@ function renderLeagueRankingTable() {
             <td${cellClass('堅実性')}>${p['堅実性'].toFixed(2)}</td>
         `;
 
-        tr.querySelector('.rank-cb').addEventListener('change', (e) => {
-            const name = e.target.value;
-            if (e.target.checked) {
-                if (!APP_STATE.selectedPlayers.includes(name)) APP_STATE.selectedPlayers.push(name);
-            } else {
-                APP_STATE.selectedPlayers = APP_STATE.selectedPlayers.filter(n => n !== name);
-            }
-            renderPlayerCheckboxList();
-            updateTab1();
-        });
-
-        tr.querySelector('.player-link').addEventListener('click', () => {
-            jumpToPlayerDetail(p['選手名']);
-        });
-
-        tbody.appendChild(tr);
+        frag.appendChild(tr);
     });
+    tbody.appendChild(frag);
 }
 
 function renderHighlightsPlayerRankingTable() {
     const tbody = document.querySelector('#highlights-ranking-table tbody');
     if (!tbody) return;
     tbody.innerHTML = '';
+
+    if (!tbody.dataset.delegated) {
+        tbody.dataset.delegated = '1';
+        tbody.addEventListener('click', (e) => {
+            const link = e.target.closest('.player-link');
+            if (!link) return;
+            jumpToPlayerDetail(link.dataset.player);
+        });
+    }
 
     const sortKey = APP_STATE.highlightsRankingSortKey || 'W_IMPACT';
     const asc = !!APP_STATE.highlightsRankingSortAsc;
@@ -4161,6 +4291,7 @@ function renderHighlightsPlayerRankingTable() {
     filtered.sort((a, b) => compareRankingPlayers(a, b, sortKey, asc, mode));
 
     const digits = mode === 'total' ? 0 : 1;
+    const frag = document.createDocumentFragment();
 
     filtered.forEach((p, idx) => {
         const tr = document.createElement('tr');
@@ -4196,12 +4327,9 @@ function renderHighlightsPlayerRankingTable() {
             <td${cellClass('堅実性')}>${p['堅実性'].toFixed(2)}</td>
         `;
 
-        tr.querySelector('.player-link').addEventListener('click', () => {
-            jumpToPlayerDetail(p['選手名']);
-        });
-
-        tbody.appendChild(tr);
+        frag.appendChild(tr);
     });
+    tbody.appendChild(frag);
 }
 
 // -------------------------------------------------------------------------
@@ -7914,10 +8042,141 @@ function renderFanZoneMatchup() {
         : `<div class="story-item">特筆すべき古巣・同窓重複はありません。フレッシュな対決に注目</div>`;
 }
 
+const SCHEDULE_PAGE_SIZE = 40;
+let _scheduleRenderState = { filtered: [], teamObjMap: {}, rendered: 0 };
+
+function createScheduleRowElement(s, teamObjMap) {
+    const homeTeamObj = teamObjMap[s['HOME正式名']];
+    const awayTeamObj = teamObjMap[s['AWAY正式名']];
+    const homeLogo = getTeamLogoHtml(homeTeamObj || s['HOME正式名'] || s['HOME'], 'team-logo-inline');
+    const awayLogo = getTeamLogoHtml(awayTeamObj || s['AWAY正式名'] || s['AWAY'], 'team-logo-inline');
+
+    let scoreHtml = `<span style="color:#64748b; font-size:11.5px; font-weight:700;">開催予定</span>`;
+    if (s['実施済']) {
+        const hWin = (s['HOME得点'] || 0) > (s['AWAY得点'] || 0);
+        scoreHtml = `<span class="wl-badge ${hWin ? 'wl-w' : 'wl-l'}" style="font-size:12px;">${s['HOME得点']} - ${s['AWAY得点']}</span>`;
+    }
+
+    const canPreview = Boolean(homeTeamObj && awayTeamObj);
+    const targetDiv = s['リーグ'] === 'プレミア' ? 'premier' : 'future';
+    const previewBtnHtml = canPreview
+        ? `<button type="button" class="btn-matchup-jump" data-div="${targetDiv}" data-home="${s['HOME正式名']}" data-away="${s['AWAY正式名']}">⚔️ 対戦予習</button>`
+        : `<span style="color:#94a3b8; font-size:11px;">-</span>`;
+
+    const shortDate = String(s['試合日'] || '').replace(/^\d{4}[\/\-]/, '');
+
+    const extBtns = [];
+    if (!s['実施済']) {
+        if (s['チケットURL']) {
+            extBtns.push(`<a href="${escapeHtmlStr(s['チケットURL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-ticket">観戦チケットはこちら ↗</a>`);
+        }
+        if (s['ライブ配信URL']) {
+            extBtns.push(`<a href="${escapeHtmlStr(s['ライブ配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-live">バスケットLIVEで観る ↗</a>`);
+        }
+    } else if (s['見逃し配信URL']) {
+        extBtns.push(`<a href="${escapeHtmlStr(s['見逃し配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-vod">見逃し配信 ↗</a>`);
+    }
+    const watchCellHtml = extBtns.length > 0
+        ? `<div class="sched-ext-wrap">${extBtns.join('')}</div>`
+        : `<span style="color:#94a3b8; font-size:11px;">-</span>`;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td style="text-align:center;">${previewBtnHtml}</td>
+        <td style="text-align:center; font-weight:700;">${s['週']}</td>
+        <td style="text-align:center;">
+            <div class="sched-date-stack">
+                <span class="sched-date-main">${shortDate} (${s['曜日'] === '日' ? '<span class="dow-sun">日</span>' : s['曜日']})</span>
+                <span class="tipoff-pill">🕒 ${s['開始時間']}</span>
+            </div>
+        </td>
+        <td style="text-align:left; font-weight:800;">${homeLogo}${getTeamNickname(s['HOME正式名'] || s['HOME'])}</td>
+        <td style="text-align:center;">${scoreHtml}</td>
+        <td style="text-align:left; font-weight:800;">${awayLogo}${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</td>
+        <td style="text-align:left;"><span class="venue-tag">📍 ${s['会場名']}</span></td>
+        <td style="text-align:center;"><span class="city-pill">${s['開催都市']}</span></td>
+        <td style="text-align:center;">${watchCellHtml}</td>
+    `;
+    return tr;
+}
+
+function appendScheduleBatch(tbody) {
+    const existingMore = tbody.querySelector('.sched-load-more-row');
+    if (existingMore) existingMore.remove();
+
+    const { filtered, teamObjMap, rendered } = _scheduleRenderState;
+    const nextEnd = Math.min(filtered.length, rendered + SCHEDULE_PAGE_SIZE);
+    const frag = document.createDocumentFragment();
+
+    for (let i = rendered; i < nextEnd; i++) {
+        frag.appendChild(createScheduleRowElement(filtered[i], teamObjMap));
+    }
+    _scheduleRenderState.rendered = nextEnd;
+
+    const remaining = filtered.length - nextEnd;
+    if (remaining > 0) {
+        const moreTr = document.createElement('tr');
+        moreTr.className = 'sched-load-more-row';
+        moreTr.innerHTML = `<td colspan="9" style="text-align:center; padding:12px;">
+            <button type="button" class="btn-outline sched-load-more-btn">さらに表示（残り ${remaining} 試合）</button>
+        </td>`;
+        frag.appendChild(moreTr);
+    }
+    tbody.appendChild(frag);
+}
+
 function renderFanZoneSchedule() {
     const tbody = document.querySelector('#fanzone-schedule-table tbody');
     if (!tbody) return;
     tbody.innerHTML = '';
+
+    if (!tbody.dataset.delegated) {
+        tbody.dataset.delegated = '1';
+        tbody.addEventListener('click', (e) => {
+            const moreBtn = e.target.closest('.sched-load-more-btn');
+            if (moreBtn) {
+                appendScheduleBatch(tbody);
+                return;
+            }
+            const btn = e.target.closest('.btn-matchup-jump');
+            if (!btn) return;
+            e.preventDefault();
+            const targetDiv = btn.dataset.div;
+            const homeTeam = btn.dataset.home;
+            const awayTeam = btn.dataset.away;
+
+            if (typeof btn.blur === 'function') btn.blur();
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
+
+            if (targetDiv && targetDiv !== APP_STATE.league) {
+                applyLeagueDivision(targetDiv);
+            }
+            const selA = document.getElementById('matchup-team-a');
+            const selB = document.getElementById('matchup-team-b');
+            if (selA && selB) {
+                selA.value = homeTeam;
+                selB.value = awayTeam;
+                renderFanZoneMatchup();
+            }
+
+            setTimeout(() => {
+                requestAnimationFrame(() => {
+                    const sec = document.getElementById('fanzone-matchup-section');
+                    if (!sec) return;
+                    const rect = sec.getBoundingClientRect();
+                    const currentY = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+                    const targetY = Math.max(0, Math.round(rect.top + currentY - 12));
+                    try {
+                        window.scrollTo({ top: targetY, behavior: 'smooth' });
+                    } catch (_) {
+                        window.scrollTo(0, targetY);
+                    }
+                });
+            }, 60);
+        });
+    }
 
     const leagueVal = document.getElementById('fanzone-sched-league')?.value || 'プレミア';
     const weekVal = document.getElementById('fanzone-sched-week')?.value || 'all';
@@ -7942,110 +8201,13 @@ function renderFanZoneSchedule() {
     });
 
     if (filtered.length === 0) {
+        _scheduleRenderState = { filtered: [], teamObjMap: {}, rendered: 0 };
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">条件に一致する試合スケジュールがありません。</td></tr>`;
         return;
     }
 
-    filtered.forEach(s => {
-        const homeTeamObj = teamObjMap[s['HOME正式名']];
-        const awayTeamObj = teamObjMap[s['AWAY正式名']];
-        const homeLogo = getTeamLogoHtml(homeTeamObj || s['HOME正式名'] || s['HOME'], 'team-logo-inline');
-        const awayLogo = getTeamLogoHtml(awayTeamObj || s['AWAY正式名'] || s['AWAY'], 'team-logo-inline');
-
-        let scoreHtml = `<span style="color:#64748b; font-size:11.5px; font-weight:700;">開催予定</span>`;
-        if (s['実施済']) {
-            const hWin = (s['HOME得点'] || 0) > (s['AWAY得点'] || 0);
-            scoreHtml = `<span class="wl-badge ${hWin ? 'wl-w' : 'wl-l'}" style="font-size:12px;">${s['HOME得点']} - ${s['AWAY得点']}</span>`;
-        }
-
-        const canPreview = Boolean(homeTeamObj && awayTeamObj);
-        const targetDiv = s['リーグ'] === 'プレミア' ? 'premier' : 'future';
-        const previewBtnHtml = canPreview
-            ? `<button type="button" class="btn-matchup-jump" data-div="${targetDiv}" data-home="${s['HOME正式名']}" data-away="${s['AWAY正式名']}">⚔️ 対戦予習</button>`
-            : `<span style="color:#94a3b8; font-size:11px;">-</span>`;
-
-        const shortDate = String(s['試合日'] || '').replace(/^\d{4}[\/\-]/, '');
-
-        const extBtns = [];
-        if (!s['実施済']) {
-            if (s['チケットURL']) {
-                extBtns.push(`<a href="${escapeHtmlStr(s['チケットURL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-ticket">観戦チケットはこちら ↗</a>`);
-            }
-            if (s['ライブ配信URL']) {
-                extBtns.push(`<a href="${escapeHtmlStr(s['ライブ配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-live">バスケットLIVEで観る ↗</a>`);
-            }
-        } else if (s['見逃し配信URL']) {
-            extBtns.push(`<a href="${escapeHtmlStr(s['見逃し配信URL'])}" target="_blank" rel="noopener noreferrer" class="sched-ext-btn is-vod">見逃し配信 ↗</a>`);
-        }
-        const watchCellHtml = extBtns.length > 0
-            ? `<div class="sched-ext-wrap">${extBtns.join('')}</div>`
-            : `<span style="color:#94a3b8; font-size:11px;">-</span>`;
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td style="text-align:center;">${previewBtnHtml}</td>
-            <td style="text-align:center; font-weight:700;">${s['週']}</td>
-            <td style="text-align:center;">
-                <div class="sched-date-stack">
-                    <span class="sched-date-main">${shortDate} (${s['曜日'] === '日' ? '<span class="dow-sun">日</span>' : s['曜日']})</span>
-                    <span class="tipoff-pill">🕒 ${s['開始時間']}</span>
-                </div>
-            </td>
-            <td style="text-align:left; font-weight:800;">${homeLogo}${getTeamNickname(s['HOME正式名'] || s['HOME'])}</td>
-            <td style="text-align:center;">${scoreHtml}</td>
-            <td style="text-align:left; font-weight:800;">${awayLogo}${getTeamNickname(s['AWAY正式名'] || s['AWAY'])}</td>
-            <td style="text-align:left;"><span class="venue-tag">📍 ${s['会場名']}</span></td>
-            <td style="text-align:center;"><span class="city-pill">${s['開催都市']}</span></td>
-            <td style="text-align:center;">${watchCellHtml}</td>
-        `;
-
-        const btn = tr.querySelector('.btn-matchup-jump');
-        if (btn) {
-            btn.addEventListener('click', (e) => {
-                e.preventDefault();
-                const targetDiv = btn.dataset.div;
-                const homeTeam = btn.dataset.home;
-                const awayTeam = btn.dataset.away;
-
-                // スマホ閲覧時、スクロール可能テーブル内のボタンにフォーカスが残ると
-                // 遷移スクロールがキャンセル・引き戻されるのを防ぐため解除する
-                if (typeof btn.blur === 'function') btn.blur();
-                if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                    document.activeElement.blur();
-                }
-
-                if (targetDiv && targetDiv !== APP_STATE.league) {
-                    applyLeagueDivision(targetDiv);
-                }
-                const selA = document.getElementById('matchup-team-a');
-                const selB = document.getElementById('matchup-team-b');
-                if (selA && selB) {
-                    selA.value = homeTeam;
-                    selB.value = awayTeam;
-                    renderFanZoneMatchup();
-                }
-
-                // renderFanZoneMatchup による上部DOMの高さ変化・再描画完了後に
-                // window.scrollTo で確実に「観戦のお供に。対戦カード予習」へ遷移させる
-                // (スマホSafari/Chrome では overflow コンテナ内からの同期 scrollIntoView が効かない場合がある)
-                setTimeout(() => {
-                    requestAnimationFrame(() => {
-                        const sec = document.getElementById('fanzone-matchup-section');
-                        if (!sec) return;
-                        const rect = sec.getBoundingClientRect();
-                        const currentY = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-                        const targetY = Math.max(0, Math.round(rect.top + currentY - 12));
-                        try {
-                            window.scrollTo({ top: targetY, behavior: 'smooth' });
-                        } catch (_) {
-                            window.scrollTo(0, targetY);
-                        }
-                    });
-                }, 60);
-            });
-        }
-        tbody.appendChild(tr);
-    });
+    _scheduleRenderState = { filtered, teamObjMap, rendered: 0 };
+    appendScheduleBatch(tbody);
 }
 
 function renderFanZoneSchoolRanking() {

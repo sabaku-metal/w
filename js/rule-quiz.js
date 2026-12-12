@@ -1549,14 +1549,29 @@
             if (withConfetti) launchMasterCelebrationFx();
         }
 
+        function stopMasterCelebrationFx() {
+            if (celebRaf) {
+                cancelAnimationFrame(celebRaf);
+                celebRaf = null;
+            }
+            const canvas = dom.masterConfettiCanvas;
+            if (canvas) {
+                const ctx = canvas.getContext("2d");
+                if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+                canvas.hidden = true;
+            }
+        }
+
         function closeMasterModal() {
             if (!dom.masterBackdrop) return;
             isMasterModalOpen = false;
+            stopMasterCelebrationFx();
             dom.masterBackdrop.classList.remove("is-open");
             if (!isModalOpen && !isRewardsInfoOpen) document.body.style.overflow = "";
             setTimeout(() => {
                 if (!isMasterModalOpen) dom.masterBackdrop.hidden = true;
             }, 220);
+            ensureTickRunning();
         }
 
         function openRewardsInfoModal() {
@@ -1605,6 +1620,7 @@
             dom.backdrop.hidden = false;
             requestAnimationFrame(() => dom.backdrop.classList.add("is-open"));
             document.body.style.overflow = "hidden";
+            ensureTickRunning();
         }
 
         function closeModal() {
@@ -1616,7 +1632,42 @@
             }, 220);
         }
 
+        let tickRafId = 0;
+        let isAppBackground = document.hidden;
+
+        function shouldRun2DTick() {
+            if (window.__WLEAGUE_QUIZ_3D__) return false;
+            if (document.hidden || isAppBackground) return false;
+            if (isModalOpen) return true;
+            const homeVisible = !dom.homePanel || dom.homePanel.classList.contains("active");
+            return homeVisible && !isMasterModalOpen;
+        }
+
+        function stopTick() {
+            if (tickRafId) {
+                cancelAnimationFrame(tickRafId);
+                tickRafId = 0;
+            }
+            lastTimestamp = null;
+        }
+
+        function ensureTickRunning() {
+            if (shouldRun2DTick()) {
+                if (!tickRafId) {
+                    lastTimestamp = null;
+                    tickRafId = requestAnimationFrame(tick);
+                }
+            } else {
+                stopTick();
+            }
+        }
+
         function tick(ts) {
+            tickRafId = 0;
+            if (!shouldRun2DTick()) {
+                lastTimestamp = null;
+                return;
+            }
             if (lastTimestamp === null) lastTimestamp = ts;
             const dt = Math.min(ts - lastTimestamp, 60);
             lastTimestamp = ts;
@@ -1624,7 +1675,7 @@
             const c = isModalOpen ? getCurrentModalCase() : dailyCases[currentDailyIdx];
             const homeVisible = !dom.homePanel || dom.homePanel.classList.contains("active");
 
-            if (c && !document.hidden) {
+            if (c) {
                 const totalCycle = (c.durationMs || 2400) + PAUSE_END_MS;
                 if (isModalOpen) {
                     if (isPlaying) {
@@ -1639,8 +1690,24 @@
                 }
             }
 
-            requestAnimationFrame(tick);
+            tickRafId = requestAnimationFrame(tick);
         }
+
+        const handleQuizBgState = (isBg) => {
+            isAppBackground = Boolean(isBg);
+            if (isAppBackground) {
+                stopTick();
+                stopMasterCelebrationFx();
+            } else {
+                ensureTickRunning();
+            }
+        };
+        document.addEventListener("visibilitychange", () => handleQuizBgState(document.hidden));
+        window.addEventListener("wleague:appStateChange", (ev) => {
+            const active = ev && ev.detail ? Boolean(ev.detail.isActive) : !document.hidden;
+            handleQuizBgState(!active);
+        });
+        window.addEventListener("wleague:tabChange", () => ensureTickRunning());
 
         document.querySelectorAll(".rq-master-tab").forEach(btn => {
             btn.addEventListener("click", () => switchMasterTab(btn.dataset.masterTab || "encyclopedia"));
